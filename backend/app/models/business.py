@@ -58,6 +58,7 @@ class Service(IdMixin, Base):
         CheckConstraint("(price_type = 'quote') = (price_cents IS NULL)", name="price_given"),
         CheckConstraint("price_cents > 0", name="price_positive"),
         CheckConstraint("callout_fee_cents >= 0", name="callout_fee_not_negative"),
+        CheckConstraint("duration_minutes BETWEEN 15 AND 720", name="duration_minutes"),
     )
 
     business_id: Mapped[uuid.UUID] = mapped_column(
@@ -67,6 +68,7 @@ class Service(IdMixin, Base):
     price_type: Mapped[str] = mapped_column(String(8))
     price_cents: Mapped[int | None]
     callout_fee_cents: Mapped[int | None]
+    duration_minutes: Mapped[int] = mapped_column(default=60, server_default="60")
     position: Mapped[int]
 
 

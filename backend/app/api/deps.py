@@ -9,6 +9,10 @@ from app.models import Business, Role, User
 from app.services import auth, businesses
 
 
+def client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
 async def current_user(request: Request, db: Db) -> User:
     token = request.cookies.get(get_settings().cookie_name)
     user = await auth.user_for_token(db, token) if token else None

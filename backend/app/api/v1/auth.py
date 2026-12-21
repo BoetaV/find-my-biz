@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Request, Response, status
 
-from app.api.deps import CurrentUser
+from app.api.deps import CurrentUser, client_ip
 from app.core.config import get_settings
 from app.core.db import Db
 from app.models import Role, User
@@ -8,10 +8,6 @@ from app.schemas.auth import LoginIn, RegisterIn, UserOut
 from app.services import auth, rate_limit
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-
-
-def _client_ip(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
 
 
 async def _log_in(response: Response, db: Db, user: User) -> None:
@@ -30,7 +26,7 @@ async def _log_in(response: Response, db: Db, user: User) -> None:
 @router.post("/register", status_code=status.HTTP_201_CREATED, operation_id="register")
 async def register(data: RegisterIn, request: Request, response: Response, db: Db) -> UserOut:
     await rate_limit.hit(
-        db, "register-ip", _client_ip(request), get_settings().register_attempts_per_ip
+        db, "register-ip", client_ip(request), get_settings().register_attempts_per_ip
     )
     try:
         user = await auth.create_user(db, data, Role.owner)
@@ -45,7 +41,7 @@ async def register(data: RegisterIn, request: Request, response: Response, db: D
 @router.post("/login", operation_id="login")
 async def login(data: LoginIn, request: Request, response: Response, db: Db) -> UserOut:
     settings = get_settings()
-    await rate_limit.hit(db, "login-ip", _client_ip(request), settings.login_attempts_per_ip)
+    await rate_limit.hit(db, "login-ip", client_ip(request), settings.login_attempts_per_ip)
     await rate_limit.hit(db, "login-account", data.email, settings.login_attempts_per_account)
     user = await auth.authenticate(db, data.email, data.password)
     if user is None:

@@ -39,6 +39,7 @@ class ServiceIn(Strict):
     price_type: PriceType
     price_cents: Cents | None = None
     callout_fee_cents: Annotated[int, Field(ge=0, le=100_000_000)] | None = None
+    duration_minutes: Annotated[int, Field(ge=15, le=720, multiple_of=15)] = 60
 
     @model_validator(mode="after")
     def price_matches_type(self) -> Self:
@@ -89,6 +90,7 @@ class ServiceOut(FromRow):
     price_type: PriceType
     price_cents: int | None
     callout_fee_cents: int | None
+    duration_minutes: int
 
 
 class HoursOut(FromRow):

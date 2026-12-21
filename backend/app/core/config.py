@@ -15,7 +15,17 @@ class Settings(BaseSettings):
     media_dir: Path = Path("media")
     max_photos: int = 10
     max_photo_bytes: int = 8 * 1024 * 1024
+    site_url: str = "http://localhost:3100"
     session_days: int = 14
+    booking_attempts_per_ip: int = 20
+    booking_attempts_per_phone: int = 5
+    # Email goes to an SMTP server, or to files in email_outbox_dir while developing.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    email_from: str = "Khangela <bookings@khangela.example>"
+    email_outbox_dir: Path = Path("outbox")
     login_attempts_per_account: int = 5
     login_attempts_per_ip: int = 30
     register_attempts_per_ip: int = 10

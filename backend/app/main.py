@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.v1 import admin, auth, catalog, directory, owner
+from app.api.v1 import admin, auth, bookings, catalog, directory, owner
 from app.core.config import get_settings
 from app.core.db import Db
 from app.services.businesses import NotFoundError, RuleError
@@ -62,7 +62,15 @@ async def invalid_request(_: Request, exc: RequestValidationError) -> JSONRespon
     return JSONResponse({"detail": errors}, status_code=422)
 
 
-for router in (auth.router, catalog.router, directory.router, owner.router, admin.router):
+for router in (
+    auth.router,
+    catalog.router,
+    directory.router,
+    bookings.router,
+    owner.router,
+    bookings.owner_router,
+    admin.router,
+):
     app.include_router(router, prefix="/api/v1")
 
 
