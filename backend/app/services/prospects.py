@@ -15,6 +15,8 @@ from app.models import (
     AuditLog,
     Business,
     BusinessStatus,
+    Campaign,
+    CampaignStatus,
     Place,
     Prospect,
     ProspectConsent,
@@ -35,6 +37,7 @@ from app.schemas.prospect import (
     ProspectPage,
     StageCount,
 )
+from app.services import reports
 from app.services.businesses import NotFoundError, RuleError
 
 PILOT_AREA = "nelson-mandela-bay"
@@ -222,6 +225,9 @@ async def overview(db: AsyncSession) -> OverviewOut:
     due = await db.scalar(
         select(func.count()).select_from(Prospect).where(is_open, Prospect.next_action_on <= today)
     )
+    to_change = await db.scalar(
+        select(func.count()).select_from(Campaign).where(Campaign.status == CampaignStatus.changes)
+    )
     trades = {t.slug: t for t in await db.scalars(select(Trade).where(Trade.slug.in_(CORE_TRADES)))}
     core = [trades[slug] for slug in CORE_TRADES if slug in trades]
     pilot = aliased(Place)
@@ -245,6 +251,11 @@ async def overview(db: AsyncSession) -> OverviewOut:
     )
     return OverviewOut(
         due_today=due or 0,
+        ads_to_change=to_change or 0,
+        reports_to_write=sum(
+            row.state != "published" and not row.is_demo
+            for row in await reports.list_for_month(db, None)
+        ),
         stages=[StageCount(stage=stage, count=stages.get(stage, 0)) for stage in S],
         towns=[NameCount(name=name, count=number) for name, number in by_town],
         core_trades=[trade.name for trade in core],

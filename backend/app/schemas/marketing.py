@@ -2,16 +2,22 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated, Self
 
-from pydantic import Field, StringConstraints, model_validator
+from pydantic import StringConstraints, model_validator
 
-from app.models.marketing import Channel, ClickType, LeadSource, LeadStatus, LostReason
+from app.models.marketing import (
+    CampaignKind,
+    Channel,
+    ClickType,
+    LeadSource,
+    LeadStatus,
+    LostReason,
+)
 from app.schemas.auth import Name, Phone
 from app.schemas.business import FromRow, Strict
 
 Code = Annotated[
     str, StringConstraints(to_upper=True, max_length=12, pattern=r"^[A-Za-z0-9]{4,12}$")
 ]
-Rand = Annotated[int, Field(ge=0, le=100_000_000)]
 
 
 class ClickIn(Strict):
@@ -91,6 +97,7 @@ class CampaignCounts(FromRow):
 class CampaignResult(CampaignCounts):
     id: uuid.UUID
     name: str
+    kind: CampaignKind
     channel: Channel
     starts_on: date
     ends_on: date
@@ -104,37 +111,3 @@ class ResultsOut(CampaignCounts):
     # Median over the last 30 days, with the number of leads it is based on.
     reply_minutes: int | None
     replies: int
-
-
-class CampaignIn(Strict):
-    business_id: uuid.UUID
-    name: Annotated[str, StringConstraints(min_length=2, max_length=80)]
-    channel: Channel
-    starts_on: date
-    ends_on: date
-    budget_cents: Rand = 0
-
-    @model_validator(mode="after")
-    def in_order(self) -> Self:
-        if self.starts_on > self.ends_on:
-            raise ValueError("The end must not be before the start")
-        return self
-
-
-class SpendIn(Strict):
-    spend_cents: Rand
-
-
-class CampaignOut(CampaignResult):
-    code: str
-    business_name: str
-    business_slug: str
-    budget_cents: int
-    spend_cents: int
-    # Empty while there is no confirmed booking.
-    cost_per_booking_cents: int | None
-
-
-class CampaignPage(FromRow):
-    total: int
-    items: list[CampaignOut]

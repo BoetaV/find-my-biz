@@ -19,6 +19,7 @@ import {
   STAGES,
 } from "@/lib/lead-forms";
 import { useFieldError } from "@/lib/use-field-error";
+import { useReady } from "@/lib/use-ready";
 import { useSend } from "@/lib/use-send";
 
 type Prospect = components["schemas"]["ProspectOut"];
@@ -57,6 +58,7 @@ export function ProspectForm({ prospect, trades, towns }: Props) {
   const t = useTranslations("Prospects");
   const tf = useTranslations("Form");
   const router = useRouter();
+  const ready = useReady();
   const errorText = useFieldError();
   const { busy, failure, send } = useSend();
   const [removing, setRemoving] = useState(false);
@@ -93,127 +95,124 @@ export function ProspectForm({ prospect, trades, towns }: Props) {
   }
 
   return (
-    <form
-      method="post"
-      noValidate
-      onSubmit={handleSubmit(save)}
-      className="grid gap-4 pb-4 sm:grid-cols-2"
-    >
-      <FormField
-        id={id("name")}
-        label={t("businessName")}
-        error={errorText(errors.business_name)}
-        {...register("business_name")}
-      />
-      <FormField
-        id={id("phone")}
-        label={t("phone")}
-        type="tel"
-        inputMode="tel"
-        error={errorText(errors.phone)}
-        {...register("phone")}
-      />
-      <SelectField
-        id={id("trade")}
-        label={t("trade")}
-        options={choices(trades)}
-        error={errorText(errors.trade)}
-        {...register("trade")}
-      />
-      <SelectField
-        id={id("town")}
-        label={t("town")}
-        options={choices(towns)}
-        error={errorText(errors.town)}
-        {...register("town")}
-      />
-      <FormField
-        id={id("contact")}
-        label={t("contact")}
-        error={errorText(errors.contact_name)}
-        {...register("contact_name")}
-      />
-      <SelectField
-        id={id("source")}
-        label={t("source")}
-        options={PROSPECT_SOURCES.map((source) => [source, t(`sources.${source}`)] as const)}
-        {...register("source")}
-      />
-      <FormField
-        id={id("found")}
-        label={t("foundOn")}
-        type="date"
-        error={errorText(errors.found_on)}
-        {...register("found_on")}
-      />
-      <SelectField
-        id={id("stage")}
-        label={t("stage")}
-        options={STAGES.map((stage) => [stage, t(`stages.${stage}`)] as const)}
-        {...register("stage")}
-      />
-      <FormField
-        id={id("next")}
-        label={t("nextStep")}
-        type="date"
-        error={errorText(errors.next_action_on)}
-        {...register("next_action_on")}
-      />
-      <SelectField
-        id={id("consent")}
-        label={t("consent")}
-        options={CONSENTS.map((consent) => [consent, t(`consents.${consent}`)] as const)}
-        {...register("consent")}
-      />
-      <div className="sm:col-span-2">
+    <form method="post" noValidate onSubmit={handleSubmit(save)}>
+      <fieldset disabled={!ready} className="grid gap-4 pb-4 sm:grid-cols-2 min-w-0">
         <FormField
-          id={id("consent-note")}
-          label={t("consentNote")}
-          hint={t("consentHint")}
-          error={errorText(errors.consent_note)}
-          {...register("consent_note")}
+          id={id("name")}
+          label={t("businessName")}
+          error={errorText(errors.business_name)}
+          {...register("business_name")}
         />
-      </div>
-      {(["is_busy", "no_online_booking"] as const).map((field) => (
-        <label key={field} className="flex min-h-11 items-center gap-3">
-          <input
-            type="checkbox"
-            className="size-5 shrink-0 accent-primary"
-            {...register(field)}
+        <FormField
+          id={id("phone")}
+          label={t("phone")}
+          type="tel"
+          inputMode="tel"
+          error={errorText(errors.phone)}
+          {...register("phone")}
+        />
+        <SelectField
+          id={id("trade")}
+          label={t("trade")}
+          options={choices(trades)}
+          error={errorText(errors.trade)}
+          {...register("trade")}
+        />
+        <SelectField
+          id={id("town")}
+          label={t("town")}
+          options={choices(towns)}
+          error={errorText(errors.town)}
+          {...register("town")}
+        />
+        <FormField
+          id={id("contact")}
+          label={t("contact")}
+          error={errorText(errors.contact_name)}
+          {...register("contact_name")}
+        />
+        <SelectField
+          id={id("source")}
+          label={t("source")}
+          options={PROSPECT_SOURCES.map((source) => [source, t(`sources.${source}`)] as const)}
+          {...register("source")}
+        />
+        <FormField
+          id={id("found")}
+          label={t("foundOn")}
+          type="date"
+          error={errorText(errors.found_on)}
+          {...register("found_on")}
+        />
+        <SelectField
+          id={id("stage")}
+          label={t("stage")}
+          options={STAGES.map((stage) => [stage, t(`stages.${stage}`)] as const)}
+          {...register("stage")}
+        />
+        <FormField
+          id={id("next")}
+          label={t("nextStep")}
+          type="date"
+          error={errorText(errors.next_action_on)}
+          {...register("next_action_on")}
+        />
+        <SelectField
+          id={id("consent")}
+          label={t("consent")}
+          options={CONSENTS.map((consent) => [consent, t(`consents.${consent}`)] as const)}
+          {...register("consent")}
+        />
+        <div className="sm:col-span-2">
+          <FormField
+            id={id("consent-note")}
+            label={t("consentNote")}
+            hint={t("consentHint")}
+            error={errorText(errors.consent_note)}
+            {...register("consent_note")}
           />
-          {t(field)}
-        </label>
-      ))}
-      <div className="grid gap-2 sm:col-span-2">
-        <Label htmlFor={id("notes")} className="text-base">
-          {t("notes")}
-        </Label>
-        <textarea
-          id={id("notes")}
-          rows={3}
-          maxLength={1000}
-          className="w-full rounded-lg border border-input p-3 text-base"
-          {...register("notes")}
-        />
-      </div>
-      <p role="alert" className="font-medium text-destructive empty:hidden sm:col-span-2">
-        {failure ?? (Object.keys(errors).length > 0 ? tf("errors.invalid") : undefined)}
-      </p>
-      <div className="flex flex-wrap gap-2 sm:col-span-2">
-        <Button type="submit" disabled={busy}>
-          {prospect ? t("save") : t("add")}
-        </Button>
-        {prospect &&
-          (removing ? (
-            <Button variant="destructive" disabled={busy} onClick={() => remove(prospect.id)}>
-              {t("removeSure")}
-            </Button>
-          ) : (
-            <Button variant="outline" disabled={busy} onClick={() => setRemoving(true)}>
-              {t("remove")}
-            </Button>
-          ))}
-      </div>
+        </div>
+        {(["is_busy", "no_online_booking"] as const).map((field) => (
+          <label key={field} className="flex min-h-11 items-center gap-3">
+            <input
+              type="checkbox"
+              className="size-5 shrink-0 accent-primary"
+              {...register(field)}
+            />
+            {t(field)}
+          </label>
+        ))}
+        <div className="grid gap-2 sm:col-span-2">
+          <Label htmlFor={id("notes")} className="text-base">
+            {t("notes")}
+          </Label>
+          <textarea
+            id={id("notes")}
+            rows={3}
+            maxLength={1000}
+            className="w-full rounded-lg border border-input p-3 text-base"
+            {...register("notes")}
+          />
+        </div>
+        <p role="alert" className="font-medium text-destructive empty:hidden sm:col-span-2">
+          {failure ?? (Object.keys(errors).length > 0 ? tf("errors.invalid") : undefined)}
+        </p>
+        <div className="flex flex-wrap gap-2 sm:col-span-2">
+          <Button type="submit" disabled={busy}>
+            {prospect ? t("save") : t("add")}
+          </Button>
+          {prospect &&
+            (removing ? (
+              <Button variant="destructive" disabled={busy} onClick={() => remove(prospect.id)}>
+                {t("removeSure")}
+              </Button>
+            ) : (
+              <Button variant="outline" disabled={busy} onClick={() => setRemoving(true)}>
+                {t("remove")}
+              </Button>
+            ))}
+        </div>
+      </fieldset>
     </form>
   );
 }

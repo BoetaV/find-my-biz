@@ -14,6 +14,9 @@ from app.models.business import (
 from app.models.catalog import Place, Trade, TradeCategory
 from app.models.marketing import (
     Campaign,
+    CampaignFigures,
+    CampaignKind,
+    CampaignStatus,
     Channel,
     ClickEvent,
     ClickType,
@@ -21,6 +24,8 @@ from app.models.marketing import (
     LeadSource,
     LeadStatus,
     LostReason,
+    Report,
+    Theme,
 )
 from app.models.prospect import Prospect, ProspectConsent, ProspectStage, SearchMiss
 from app.models.system import AuditLog, RateLimit
@@ -35,6 +40,9 @@ __all__ = [
     "Business",
     "BusinessStatus",
     "Campaign",
+    "CampaignFigures",
+    "CampaignKind",
+    "CampaignStatus",
     "Channel",
     "ClickEvent",
     "ClickType",
@@ -51,9 +59,11 @@ __all__ = [
     "ProspectStage",
     "RateLimit",
     "RegistrationType",
+    "Report",
     "Role",
     "SearchMiss",
     "Service",
+    "Theme",
     "TimeOff",
     "Trade",
     "TradeCategory",

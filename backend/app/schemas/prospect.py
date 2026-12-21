@@ -86,6 +86,9 @@ class MissedSearch(FromRow):
 
 class OverviewOut(FromRow):
     due_today: int
+    # Ads an owner wants changed, and reports for last month that are not published yet.
+    ads_to_change: int
+    reports_to_write: int
     stages: list[StageCount]
     towns: list[NameCount]
     core_trades: list[str]

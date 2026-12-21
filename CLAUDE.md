@@ -92,7 +92,9 @@ make api-client  # regenerate frontend client from OpenAPI
 - `Booking` – customer details, time range, status, source, campaign
 - `Lead` – a **customer** enquiry for a business
 - `Prospect` – a **business** we want to sign up. Never mix with `Lead`
-- `Campaign` – business, channel, dates, budget, spend, short code
+- `Campaign` – one ad or post: business, channel, text, photo, dates, budget, status, short code
+- `CampaignFigures` – spend, reach and link clicks of one ad in one month
+- `Report` – one business and month: what worked, what changes next, when published
 - `ClickEvent` – append-only: business, campaign, type (`view|whatsapp|call|book`), timestamp
 - `Consent` – person, channel, purpose, wording shown, granted/withdrawn timestamps
 - `Review`, `Subscription`, `Invoice`, `AuditLog`
@@ -147,7 +149,10 @@ make api-client  # regenerate frontend client from OpenAPI
 - A repeat contact within 30 days updates the same lead, unless that job is done. While a lead has an open booking, the booking decides its status.
 - "Confirmed bookings" in reports come only from bookings on Khangela. A lead the owner marks as booked counts as a lead.
 - Owners see their ads' results but not the spend, until pricing is decided.
-- Run ads manually in Meta Ads Manager at first and record spend in `Campaign`. Build Marketing API integration only when volume justifies it.
+- An ad or post runs only after the owner approves its text, photo, dates and budget in their dashboard. The approval is logged word for word, and any edit cancels it. Once it runs it cannot be edited: make a new one with its own code.
+- Enter spend, reach and link clicks per month (`CampaignFigures`). Never add up the reach of several ads: the same people see them.
+- A monthly report is published once its month is over. Its numbers always come from the records, and "cost per booking" counts only bookings from paid ads.
+- Run ads manually in Meta Ads Manager at first. Build Marketing API integration only when volume justifies it.
 
 ## Frontend standards
 

@@ -14,6 +14,8 @@ export const LOST_REASONS = [
 /** What an owner can choose. The booking form and ads fill in the others. */
 export const LEAD_SOURCES = ["whatsapp", "call", "referral", "direct"] as const;
 export const CHANNELS = ["facebook", "instagram", "qr", "referral"] as const;
+export const KINDS = ["ad", "post"] as const;
+export const THEMES = ["problem", "finished_job", "offer", "team", "tip"] as const;
 
 export const STAGES = [
   "identified",
@@ -67,6 +69,10 @@ export const campaignSchema = z
     starts_on: day,
     ends_on: day,
     budget: amount,
+    kind: z.enum(KINDS),
+    theme: z.enum(THEMES),
+    message: z.string().trim().max(600, "long"),
+    photo_id: z.string(),
   })
   .refine((c) => !c.starts_on || !c.ends_on || c.starts_on <= c.ends_on, {
     path: ["ends_on"],

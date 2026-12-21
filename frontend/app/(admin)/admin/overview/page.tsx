@@ -44,15 +44,24 @@ async function Overview() {
   const stages = data.stages.filter(({ count }) => count > 0);
   return (
     <div className="grid gap-10">
-      <Link
-        href="/admin/prospects?due=1"
-        className={cn(
-          buttonVariants({ variant: data.due_today ? "default" : "outline" }),
-          "justify-self-start",
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href="/admin/prospects?due=1"
+          className={cn(buttonVariants({ variant: data.due_today ? "default" : "outline" }))}
+        >
+          {t("due", { count: data.due_today })}
+        </Link>
+        {data.ads_to_change > 0 && (
+          <Link href="/admin/campaigns?status=changes" className={cn(buttonVariants())}>
+            {t("adsToChange", { count: data.ads_to_change })}
+          </Link>
         )}
-      >
-        {t("due", { count: data.due_today })}
-      </Link>
+        {data.reports_to_write > 0 && (
+          <Link href="/admin/reports" className={cn(buttonVariants())}>
+            {t("reportsToWrite", { count: data.reports_to_write })}
+          </Link>
+        )}
+      </div>
       <Block title={t("coverage")} hint={t("coverageHint", { target: data.coverage_target })}>
         {/* Focusable, so people without a mouse can scroll it too. */}
         <div

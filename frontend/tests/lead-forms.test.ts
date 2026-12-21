@@ -12,6 +12,10 @@ const campaign = {
   starts_on: "2026-12-21",
   ends_on: "2026-12-28",
   budget: "500",
+  kind: "ad",
+  theme: "problem",
+  message: "",
+  photo_id: "",
 };
 const prospect = {
   business_name: "Bongani Roofing",

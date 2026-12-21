@@ -18,6 +18,8 @@ export default function PrivateLayout({ children }: { children: ReactNode }) {
           items={[
             { href: "/admin", text: t("businesses") },
             { href: "/admin/campaigns", text: t("campaigns") },
+            { href: "/admin/calendar", text: t("calendar") },
+            { href: "/admin/reports", text: t("reports") },
             { href: "/admin/prospects", text: t("prospects") },
             { href: "/admin/overview", text: t("overview") },
           ]}

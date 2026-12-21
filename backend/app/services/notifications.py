@@ -4,7 +4,15 @@ from dataclasses import dataclass
 
 from app.core.clock import local_text, utc_now
 from app.core.config import get_settings
-from app.models import Booking, BookingStatus, Lead, LeadStatus
+from app.models import (
+    Booking,
+    BookingStatus,
+    Campaign,
+    CampaignStatus,
+    Lead,
+    LeadStatus,
+    Report,
+)
 
 
 @dataclass(frozen=True)
@@ -34,6 +42,27 @@ def lead_waiting(lead: Lead, owner_email: str) -> Email | None:
         "Someone asked for your help more than an hour ago and has no answer yet. "
         "A quick reply makes it more likely that you get the job.\n\n"
         f"Open your leads: {_site()}/dashboard/leads\n",
+    )
+
+
+def ad_waiting(campaign: Campaign, owner_email: str) -> Email | None:
+    if campaign.status != CampaignStatus.sent:
+        return None
+    return Email(
+        owner_email,
+        f"Please check this {campaign.kind}: {campaign.name}",
+        f"We prepared a new {campaign.kind} for your business. It does not run until you approve "
+        "it. Please check the text, the dates and the budget.\n\n"
+        f"Approve it or ask for changes: {_site()}/dashboard/ads\n",
+    )
+
+
+def report_ready(report: Report, owner_email: str) -> Email:
+    return Email(
+        owner_email,
+        f"Your report for {report.month:%B %Y}",
+        "See what your page and ads brought in, what worked and what we will change next.\n\n"
+        f"Open the report: {_site()}/dashboard/reports/{report.month:%Y-%m}\n",
     )
 
 
