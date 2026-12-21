@@ -184,6 +184,8 @@ make translations # write the texts to spreadsheets for a fluent speaker to chec
 
 ## Frontend standards
 
+- The look comes from `brand/Khangela logo and landing page.html`: blue hero, navy and orange bands, Bricolage Grotesque headings, Instrument Sans text. Its colours are the tokens in `frontend/app/globals.css`. Where its words differ from this file (prices, extras, photo limits), this file wins.
+- Orange with navy text (`highlight`) is the customer's next step: Search, Book, Send request. Blue is for everything else, green outline only for WhatsApp.
 - Mobile first at 360px on slow, costly data. Public pages: LCP under 2.5s on 4G, compressed images, minimal JavaScript.
 - Server Components by default; `"use client"` only for interaction.
 - Business profile: **Book** and **WhatsApp** buttons always visible on mobile.

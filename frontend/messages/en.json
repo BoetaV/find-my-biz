@@ -7,18 +7,81 @@
     "home": "Khangela home",
     "skip": "Skip to content",
     "login": "Log in",
-    "logout": "Log out"
+    "logout": "Log out",
+    "main": "Main menu",
+    "find": "Find a service",
+    "business": "For businesses",
+    "pricing": "Pricing"
+  },
+  "Footer": {
+    "label": "More pages",
+    "about": "Khangela is isiXhosa for “look for”. Made in the Eastern Cape."
   },
   "Home": {
-    "heading": "Local help, from people near you",
-    "intro": "Search small service businesses in the Eastern Cape and contact them directly.",
+    "heading": "Find local hands. Book the time.",
+    "intro": "Plumbers, electricians, painters, builders and more, right here in the Eastern Cape. Choose a time online or send a WhatsApp.",
     "cta": "List your business",
-    "tradesHeading": "Trades you can search for",
+    "tradesHeading": "Whatever needs doing",
     "error": "We could not load the trades. Please refresh the page.",
-    "ctaHeading": "Do you run a service business?",
-    "ctaBody": "List it on Khangela. It is free to add your profile.",
     "loading": "Loading…",
-    "prices": "See what it costs"
+    "stepsHeading": "Free for customers, no account needed",
+    "businessHeading": "You do the work. We help people find you.",
+    "pricesHeading": "Start free. Pay when you want ads.",
+    "pricesIntro": "Month to month. Cancel any time. No commission on your jobs.",
+    "ctaHeading": "Put your business on Khangela",
+    "ctaBody": "Have your business name, your WhatsApp number and a few photos of your work ready.",
+    "example": {
+      "label": "Example listing",
+      "name": "Your Plumbing Business",
+      "services": "Leaks, geysers, blocked drains",
+      "day": "Tuesday",
+      "request": "Request 10:30",
+      "whatsapp": "WhatsApp instead"
+    },
+    "steps": {
+      "search": {
+        "title": "Search",
+        "text": "Pick the service and your town."
+      },
+      "choose": {
+        "title": "Choose",
+        "text": "See their work, prices, areas and what we have checked."
+      },
+      "book": {
+        "title": "Book",
+        "text": "Request a time or WhatsApp them. They confirm with you."
+      }
+    },
+    "business": {
+      "page": {
+        "title": "Your own page",
+        "text": "Services, prices, photos, hours and the areas you serve, on one link you can share."
+      },
+      "bookings": {
+        "title": "Online bookings",
+        "text": "Customers request a time when you are free. You confirm it or say no."
+      },
+      "whatsapp": {
+        "title": "WhatsApp link",
+        "text": "One tap from Facebook or your page opens a chat with you, with the message already started."
+      },
+      "ads": {
+        "title": "Ads made for you",
+        "text": "We design and run weekly or monthly ads on Facebook and Instagram. You approve each one first."
+      },
+      "results": {
+        "title": "Results you can read",
+        "text": "One page a month: what you spent, how many people tapped, asked and booked."
+      }
+    },
+    "report": {
+      "label": "Example of a monthly report",
+      "title": "January: geyser repair ad",
+      "taps": "WhatsApp taps",
+      "leads": "Enquiries",
+      "bookings": "Confirmed bookings",
+      "note": "We never count a tap as a booking."
+    }
   },
   "Form": {
     "name": "Your name",
@@ -132,7 +195,7 @@
     "trade": "What do you need?",
     "tradePlaceholder": "Choose a trade",
     "place": "Where are you?",
-    "placeHint": "Your town or suburb, for example Gqeberha",
+    "placeHint": "Town or suburb",
     "submit": "Search",
     "notFoundHeading": "We could not find that place",
     "notFoundBody": "Check the spelling, or try the name of the nearest town. Old and new town names both work.",
@@ -851,7 +914,18 @@
       "approve": "No ad runs before you approve its text, photo, dates and budget.",
       "honest": "We cannot promise a number of jobs. We show you what each ad brought in, also when it was little."
     },
-    "cta": "Add your business for free"
+    "cta": "Add your business for free",
+    "priceLine": "<big>{price}</big> a month",
+    "tagline": {
+      "free": "Get found",
+      "promote": "One ad every month",
+      "grow": "A new ad every week"
+    },
+    "choose": {
+      "free": "List for free",
+      "promote": "Choose Promote",
+      "grow": "Choose Grow"
+    }
   },
   "Billing": {
     "title": "Plan and invoices",

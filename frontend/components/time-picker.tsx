@@ -20,7 +20,7 @@ type Props = {
 };
 
 const choice =
-  "min-h-11 rounded-lg border border-input px-2 hover:bg-muted aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground";
+  "min-h-12 rounded-lg border border-input bg-muted px-1 font-semibold hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground";
 
 /** The date in South Africa, some days from now, as "2026-12-21". */
 function dayFromNow(days: number) {

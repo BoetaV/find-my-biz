@@ -2,26 +2,30 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Khangela design tokens. Components use these names, never raw colour values. */
+/* Khangela design tokens, from "brand/Khangela logo and landing page.html". Components use these names, never raw colour values. */
 :root {
   --background: #ffffff;
   --foreground: #0e1a3c; /* logo navy */
   --primary: #1438a6; /* logo blue: the main action, such as Book */
   --primary-foreground: #ffffff;
-  --highlight: #ff7a1f; /* logo orange: accents only, too light for text on white */
-  --whatsapp: #0b7a43; /* reserved for WhatsApp buttons */
+  --on-primary-soft: #e3e9fb; /* quieter text on blue */
+  --highlight: #ff7a1f; /* logo orange: the customer's next step, with navy text. Never text on white */
+  --on-dark-soft: #c9d2ec; /* quieter text on navy */
+  --on-dark-line: #3a4770;
+  --chart-soft: #8fa6ea;
+  --whatsapp: #0b6b3a; /* reserved for WhatsApp buttons */
   --whatsapp-foreground: #ffffff;
   --secondary: #e9eefb;
   --secondary-foreground: #0e1a3c;
-  --muted: #f3f5fa;
-  --muted-foreground: #4b5675;
+  --muted: #f1f4fb;
+  --muted-foreground: #4a5574;
   --accent: #e9eefb;
   --accent-foreground: #0e1a3c;
   --destructive: #b3261e;
-  --border: #d5dbe9;
-  --input: #7a86a6;
+  --border: #d5dcee;
+  --input: #8793b5;
   --ring: #1438a6;
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 }
 
 @theme inline {
@@ -29,7 +33,11 @@
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-on-primary-soft: var(--on-primary-soft);
   --color-highlight: var(--highlight);
+  --color-on-dark-soft: var(--on-dark-soft);
+  --color-on-dark-line: var(--on-dark-line);
+  --color-chart-soft: var(--chart-soft);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-foreground: var(--whatsapp-foreground);
   --color-secondary: var(--secondary);
@@ -43,11 +51,17 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --font-heading: var(--font-bricolage), system-ui, sans-serif;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-instrument), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-xl: calc(var(--radius) * 1.6);
+  --radius-2xl: calc(var(--radius) * 2);
+}
+
+/* The width of every page, with a margin on small screens. */
+@utility container-page {
+  @apply mx-auto w-full max-w-290 px-4 sm:px-6;
 }
 
 @layer base {
@@ -59,7 +73,7 @@
   }
   h1,
   h2 {
-    @apply font-heading font-bold text-balance;
+    @apply font-heading font-extrabold tracking-[-0.02em] text-balance;
   }
   /* The usual triangle disappears when a summary is a flex row. */
   summary::after {

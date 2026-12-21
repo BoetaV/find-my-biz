@@ -13,7 +13,7 @@ export function BookButton({ name, slug, className }: Props) {
       aria-label={t("bookLabel", { name })}
       rel="nofollow"
       prefetch={false}
-      className={cn(buttonVariants(), className)}
+      className={cn(buttonVariants({ variant: "highlight" }), className)}
     >
       {t("book")}
     </Link>

@@ -16,7 +16,7 @@ export function BusinessCard({ business }: { business: components["schemas"]["Bu
   const shown = business.areas.slice(0, SHOWN_AREAS).join(", ");
   const more = business.areas.length - SHOWN_AREAS;
   return (
-    <li className="grid grid-rows-[auto_1fr] overflow-hidden rounded-xl border">
+    <li className="grid grid-rows-[auto_1fr] overflow-hidden rounded-2xl border-2">
       {business.photo ? (
         <Photo
           photo={business.photo}

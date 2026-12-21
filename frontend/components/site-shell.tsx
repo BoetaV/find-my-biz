@@ -3,9 +3,16 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { Link } from "@/lib/navigation";
 
-type Props = { action: ReactNode; below?: ReactNode; children: ReactNode };
+type Props = {
+  action: ReactNode;
+  below?: ReactNode;
+  footer?: ReactNode;
+  /** The page sets its own margins. */
+  wide?: boolean;
+  children: ReactNode;
+};
 
-export function SiteShell({ action, below, children }: Props) {
+export function SiteShell({ action, below, footer, wide, children }: Props) {
   const t = useTranslations("Nav");
   return (
     <>
@@ -16,13 +23,14 @@ export function SiteShell({ action, below, children }: Props) {
         {t("skip")}
       </a>
       <header className="border-b print:hidden">
-        <div className="mx-auto flex min-h-16 max-w-5xl items-center justify-between gap-4 px-4">
+        <div className="container-page flex min-h-16 items-center justify-between gap-4 md:min-h-20">
           <Link href="/" aria-label={t("home")} className="flex min-h-11 items-center">
             <Image
               src="/khangela-logo.svg"
               alt=""
-              width={145}
-              height={32}
+              width={181}
+              height={40}
+              className="h-8 w-auto md:h-10"
               loading="eager"
               unoptimized
             />
@@ -31,9 +39,10 @@ export function SiteShell({ action, below, children }: Props) {
         </div>
       </header>
       {below}
-      <main id="content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:py-12">
+      <main id="content" className={wide ? "flex-1" : "container-page flex-1 py-8 md:py-12"}>
         {children}
       </main>
+      {footer}
     </>
   );
 }

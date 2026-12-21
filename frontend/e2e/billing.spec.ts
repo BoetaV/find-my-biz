@@ -4,7 +4,7 @@ import { expectAccessible, expectNoOverflow, liveBusiness, phone } from "./helpe
 test("the prices are public", async ({ page }) => {
   await page.setViewportSize(phone.viewport);
   await page.goto("/");
-  await page.getByRole("link", { name: "See what it costs" }).click();
+  await page.getByRole("contentinfo").getByRole("link", { name: "Pricing" }).click();
   await expect(page.getByText(/R349\.00 a month/)).toBeVisible();
   await expect(page.getByText(/R999\.00 a month/)).toBeVisible();
   await expectAccessible(page);

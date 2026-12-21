@@ -4,10 +4,7 @@ import { whatsappLink } from "@/lib/format";
 import { languageOf } from "@/lib/languages";
 import { cn } from "@/lib/utils";
 
-export const whatsappClass = cn(
-  buttonVariants(),
-  "bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90",
-);
+export const whatsappClass = buttonVariants({ variant: "whatsapp" });
 
 type Props = { name: string; className?: string } & (
   | { slug: string } // A new enquiry: goes through our tracked link.

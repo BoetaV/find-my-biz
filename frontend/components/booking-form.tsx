@@ -231,7 +231,7 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
             <span className="min-w-0 break-words">{t("whatsappConsent", { name })}</span>
           </label>
         )}
-        <Button type="submit" className="sm:justify-self-start">
+        <Button type="submit" variant="highlight" className="sm:justify-self-start">
           {t("check")}
         </Button>
       </form>
@@ -272,7 +272,12 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
             {failure}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button className="w-full sm:w-auto" disabled={sending} onClick={send}>
+            <Button
+              variant="highlight"
+              className="w-full sm:w-auto"
+              disabled={sending}
+              onClick={send}
+            >
               {sending ? t("sending") : t("send")}
             </Button>
             <Button variant="outline" disabled={sending} onClick={() => go("time")}>

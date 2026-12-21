@@ -11,18 +11,81 @@
     "home": "Iphepha lokuqala leKhangela",
     "skip": "Yiya kumxholo",
     "login": "Ngena",
-    "logout": "Phuma"
+    "logout": "Phuma",
+    "main": "Imenyu",
+    "find": "Fumana inkonzo",
+    "business": "Ezamashishini",
+    "pricing": "Amaxabiso"
+  },
+  "Footer": {
+    "label": "Amanye amaphepha",
+    "about": "“Khangela” ligama lesiXhosa. Yenziwe eMpuma Koloni."
   },
   "Home": {
-    "heading": "Uncedo lwasekuhlaleni, kubantu abakufutshane nawe",
-    "intro": "Khangela amashishini amancinci eenkonzo eMpuma Koloni uze uqhagamshelane nawo ngqo.",
+    "heading": "Fumana abantu bendawo. Bhukisha ixesha.",
+    "intro": "Abatywini bemibhobho, oosombane, abapeyinti, abakhi nabanye, apha kanye eMpuma Koloni. Khetha ixesha kwi-intanethi okanye uthumele i-WhatsApp.",
     "cta": "Faka ishishini lakho",
-    "tradesHeading": "Iinkonzo onokuzikhangela",
+    "tradesHeading": "Nantoni na efuna ukwenziwa",
     "error": "Asikwazanga ukuzisa iinkonzo. Nceda uvule iphepha kwakhona.",
-    "ctaHeading": "Ingaba uneshishini leenkonzo?",
-    "ctaBody": "Lifake kwiKhangela. Akuhlawulwa ukufaka iprofayile yakho.",
     "loading": "Iyavuleka…",
-    "prices": "Jonga ukuba kuxabisa malini"
+    "stepsHeading": "Simahla kubathengi, akufuneki akhawunti",
+    "businessHeading": "Wena yenza umsebenzi. Thina sinceda abantu bakufumane.",
+    "pricesHeading": "Qala simahla. Hlawula xa ufuna iintengiso.",
+    "pricesIntro": "Inyanga nenyanga. Rhoxisa nanini na. Asithathi khomishini kwimisebenzi yakho.",
+    "ctaHeading": "Faka ishishini lakho kwiKhangela",
+    "ctaBody": "Lungisa igama leshishini lakho, inombolo yakho ye-WhatsApp neefoto ezimbalwa zomsebenzi wakho.",
+    "example": {
+      "label": "Umzekelo wephepha",
+      "name": "Ishishini Lakho Lemibhobho",
+      "services": "Ukuvuza, iigiza, imijelo evalekileyo",
+      "day": "Lwesibini",
+      "request": "Cela 10:30",
+      "whatsapp": "Sebenzisa i-WhatsApp"
+    },
+    "steps": {
+      "search": {
+        "title": "Khangela",
+        "text": "Khetha inkonzo nedolophu yakho."
+      },
+      "choose": {
+        "title": "Khetha",
+        "text": "Jonga umsebenzi wabo, amaxabiso, iindawo nezinto esizijongileyo."
+      },
+      "book": {
+        "title": "Bhukisha",
+        "text": "Cela ixesha okanye ubathumelele i-WhatsApp. Baya kukuqinisekisela."
+      }
+    },
+    "business": {
+      "page": {
+        "title": "Iphepha lakho",
+        "text": "Iinkonzo, amaxabiso, iifoto, iiyure neendawo osebenza kuzo, kwikhonkco elinye onokwabelana ngalo."
+      },
+      "bookings": {
+        "title": "Ukubhukisha kwi-intanethi",
+        "text": "Abathengi bacela ixesha xa ukhululekile. Uyaliqinisekisa okanye uthi hayi."
+      },
+      "whatsapp": {
+        "title": "Ikhonkco le-WhatsApp",
+        "text": "Ukucofa kanye kuFacebook okanye kwiphepha lakho kuvula incoko nawe, umyalezo sele uqalisiwe."
+      },
+      "ads": {
+        "title": "Iintengiso esikwenzela zona",
+        "text": "Siyila size sipapashe iintengiso zeveki okanye zenyanga kuFacebook nakwi-Instagram. Uvuma nganye kuqala."
+      },
+      "results": {
+        "title": "Iziphumo ozifundayo",
+        "text": "Iphepha elinye ngenyanga: imali oyichithileyo, nokuba bangaphi abantu abacofileyo, ababuzileyo nababhukishileyo."
+      }
+    },
+    "report": {
+      "label": "Umzekelo wengxelo yenyanga",
+      "title": "Janyuwari: intengiso yokulungisa iigiza",
+      "taps": "Ukucofa kwi-WhatsApp",
+      "leads": "Imibuzo",
+      "bookings": "Ukubhukisha okuqinisekisiweyo",
+      "note": "Asikubali ukucofa njengokubhukisha."
+    }
   },
   "Form": {
     "name": "Igama lakho",
@@ -71,7 +134,7 @@
     "trade": "Udinga ntoni?",
     "tradePlaceholder": "Khetha inkonzo",
     "place": "Uphi?",
-    "placeHint": "Idolophu okanye ihlomela lakho, umzekelo Gqeberha",
+    "placeHint": "Idolophu okanye ihlomela",
     "submit": "Khangela",
     "notFoundHeading": "Asiyifumananga loo ndawo",
     "notFoundBody": "Jonga upelo, okanye uzame igama ledolophu ekufutshane. Amagama amadala namatsha eedolophu ayasebenza omabini.",
@@ -333,7 +396,18 @@
       "approve": "Akukho ntengiso iphumayo ungekawavumi amazwi, ifoto, imihla nemali yayo.",
       "honest": "Asinakuthembisa inani lemisebenzi. Sikubonisa oko intengiso nganye ikuzisileyo, naxa kukuncinci."
     },
-    "cta": "Faka ishishini lakho simahla"
+    "cta": "Faka ishishini lakho simahla",
+    "priceLine": "<big>{price}</big> ngenyanga",
+    "tagline": {
+      "free": "Fumaneka",
+      "promote": "Intengiso enye ngenyanga",
+      "grow": "Intengiso entsha veki nganye"
+    },
+    "choose": {
+      "free": "Zifake simahla",
+      "promote": "Khetha iPromote",
+      "grow": "Khetha iGrow"
+    }
   },
   "ApiErrors": {
     "taken": "Elo xesha alisakhululekanga. Nceda ukhethe elinye ixesha.",

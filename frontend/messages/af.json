@@ -11,18 +11,81 @@
     "home": "Khangela se tuisblad",
     "skip": "Gaan na die inhoud",
     "login": "Meld aan",
-    "logout": "Meld af"
+    "logout": "Meld af",
+    "main": "Hoofkieslys",
+    "find": "Vind ’n diens",
+    "business": "Vir besighede",
+    "pricing": "Pryse"
+  },
+  "Footer": {
+    "label": "Meer bladsye",
+    "about": "Khangela is isiXhosa vir “soek”. Gemaak in die Oos-Kaap."
   },
   "Home": {
-    "heading": "Plaaslike hulp, van mense naby jou",
-    "intro": "Soek klein diensondernemings in die Oos-Kaap en kontak hulle direk.",
+    "heading": "Vind plaaslike hande. Bespreek die tyd.",
+    "intro": "Loodgieters, elektrisiëns, verwers, bouers en meer, hier in die Oos-Kaap. Kies ’n tyd aanlyn of stuur ’n WhatsApp.",
     "cta": "Lys jou besigheid",
-    "tradesHeading": "Dienste waarna jy kan soek",
+    "tradesHeading": "Wat ook al gedoen moet word",
     "error": "Ons kon nie die dienste laai nie. Verfris asseblief die bladsy.",
-    "ctaHeading": "Het jy ’n diensonderneming?",
-    "ctaBody": "Lys dit op Khangela. Dit kos niks om jou profiel by te voeg nie.",
     "loading": "Laai tans…",
-    "prices": "Kyk wat dit kos"
+    "stepsHeading": "Gratis vir kliënte, geen rekening nodig nie",
+    "businessHeading": "Jy doen die werk. Ons help mense om jou te vind.",
+    "pricesHeading": "Begin gratis. Betaal wanneer jy advertensies wil hê.",
+    "pricesIntro": "Van maand tot maand. Kanselleer enige tyd. Geen kommissie op jou werk nie.",
+    "ctaHeading": "Sit jou besigheid op Khangela",
+    "ctaBody": "Hou jou besigheid se naam, jou WhatsApp-nommer en ’n paar foto’s van jou werk gereed.",
+    "example": {
+      "label": "Voorbeeld van ’n bladsy",
+      "name": "Jou Loodgieterbesigheid",
+      "services": "Lekke, geisers, verstopte dreine",
+      "day": "Dinsdag",
+      "request": "Vra 10:30",
+      "whatsapp": "Eerder WhatsApp"
+    },
+    "steps": {
+      "search": {
+        "title": "Soek",
+        "text": "Kies die diens en jou dorp."
+      },
+      "choose": {
+        "title": "Kies",
+        "text": "Sien hul werk, pryse, gebiede en wat ons nagegaan het."
+      },
+      "book": {
+        "title": "Bespreek",
+        "text": "Vra ’n tyd of stuur ’n WhatsApp. Hulle bevestig met jou."
+      }
+    },
+    "business": {
+      "page": {
+        "title": "Jou eie bladsy",
+        "text": "Dienste, pryse, foto’s, ure en die gebiede waar jy werk, op een skakel wat jy kan deel."
+      },
+      "bookings": {
+        "title": "Aanlyn besprekings",
+        "text": "Kliënte vra ’n tyd wanneer jy beskikbaar is. Jy bevestig dit of sê nee."
+      },
+      "whatsapp": {
+        "title": "WhatsApp-skakel",
+        "text": "Een tik vanaf Facebook of jou bladsy maak ’n gesprek met jou oop, met die boodskap reeds begin."
+      },
+      "ads": {
+        "title": "Advertensies vir jou gemaak",
+        "text": "Ons ontwerp en plaas weeklikse of maandelikse advertensies op Facebook en Instagram. Jy keur elkeen eers goed."
+      },
+      "results": {
+        "title": "Resultate wat jy kan lees",
+        "text": "Een bladsy per maand: wat jy bestee het, en hoeveel mense getik, gevra en bespreek het."
+      }
+    },
+    "report": {
+      "label": "Voorbeeld van ’n maandverslag",
+      "title": "Januarie: advertensie vir geiserherstel",
+      "taps": "WhatsApp-tikke",
+      "leads": "Navrae",
+      "bookings": "Bevestigde besprekings",
+      "note": "Ons tel nooit ’n tik as ’n bespreking nie."
+    }
   },
   "Form": {
     "name": "Jou naam",
@@ -71,7 +134,7 @@
     "trade": "Wat het jy nodig?",
     "tradePlaceholder": "Kies ’n diens",
     "place": "Waar is jy?",
-    "placeHint": "Jou dorp of voorstad, byvoorbeeld Gqeberha",
+    "placeHint": "Dorp of voorstad",
     "submit": "Soek",
     "notFoundHeading": "Ons kon nie daardie plek vind nie",
     "notFoundBody": "Gaan die spelling na, of probeer die naam van die naaste dorp. Ou en nuwe dorpsname werk albei.",
@@ -333,7 +396,18 @@
       "approve": "Geen advertensie verskyn voordat jy die teks, foto, datums en begroting goedgekeur het nie.",
       "honest": "Ons kan nie ’n aantal werke belowe nie. Ons wys jou wat elke advertensie ingebring het, ook wanneer dit min was."
     },
-    "cta": "Voeg jou besigheid gratis by"
+    "cta": "Voeg jou besigheid gratis by",
+    "priceLine": "<big>{price}</big> per maand",
+    "tagline": {
+      "free": "Word gevind",
+      "promote": "Een advertensie elke maand",
+      "grow": "’n Nuwe advertensie elke week"
+    },
+    "choose": {
+      "free": "Lys gratis",
+      "promote": "Kies Promote",
+      "grow": "Kies Grow"
+    }
   },
   "ApiErrors": {
     "taken": "Daardie tyd is nie meer vry nie. Kies asseblief ’n ander tyd.",

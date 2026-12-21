@@ -93,7 +93,7 @@ export default async function BusinessPage({ params }: Props) {
   const dates = makeDates(await getTranslations("Dates"));
   const bookable = business.services.length > 0 && business.hours.length > 0;
   return (
-    <article className="grid max-w-3xl gap-10 pb-20 md:pb-0">
+    <article className="grid max-w-3xl gap-10">
       <TrackClick slug={business.slug} type="view" />
       {!business.is_demo && (
         <script
@@ -116,7 +116,7 @@ export default async function BusinessPage({ params }: Props) {
           <VerifiedBadge key={item.type} type={item.type} />
         ))}
         {/* On a phone the buttons stay at the bottom of the screen. */}
-        <div className="fixed inset-x-0 bottom-0 z-10 flex gap-2 border-t bg-background p-3 empty:hidden md:static md:border-0 md:p-0">
+        <div className="page-actions fixed inset-x-0 bottom-0 z-10 flex gap-2 border-t bg-background p-3 empty:hidden md:static md:border-0 md:p-0">
           {bookable && (
             <BookButton name={business.name} slug={business.slug} className="flex-1 md:flex-none" />
           )}
