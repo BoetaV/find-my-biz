@@ -1181,5 +1181,38 @@
     "noReview": "This booking cannot be reviewed",
     "reviewHidden": "We hid this review, so it cannot be changed",
     "tooMany": "Too many attempts. Please wait a few minutes and try again."
+  },
+  "Legal": {
+    "privacy": "Privacy notice",
+    "terms": "Terms of use",
+    "contact": "Contact us",
+    "date": "Last changed on {date}",
+    "draft": "Draft. A legal adviser still has to check this page, and the marked gaps still have to be filled in.",
+    "englishOnly": "This page is in English only for now.",
+    "signUp": "By creating an account you accept our <terms>terms of use</terms>. Our <privacy>privacy notice</privacy> says how we handle your details.",
+    "booking": "Our <privacy>privacy notice</privacy> says how we handle your details, and our <terms>terms of use</terms> say what a booking means."
+  },
+  "Contact": {
+    "title": "Contact us",
+    "intro": "We run Khangela. The businesses on it are independent.",
+    "reach": "How to reach us",
+    "whatsapp": "WhatsApp us",
+    "message": "Hi Khangela, I have a question.",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "runBy": "Khangela is run by",
+    "booking": {
+      "title": "A question about your booking",
+      "text": "Contact the business itself: use the WhatsApp button on its page, or your booking link. We cannot confirm or change a booking for them."
+    },
+    "page": {
+      "title": "Something wrong on a page",
+      "text": "Tell us if a business is not who it says it is, if information is not true, or if a review breaks the rules. Send us the name of the business and what is wrong."
+    },
+    "privacy": {
+      "title": "Your personal information",
+      "text": "Ask us what we have about you, or ask us to correct or delete it. Correcting and deleting cost nothing, and we answer within 30 days."
+    }
   }
 }

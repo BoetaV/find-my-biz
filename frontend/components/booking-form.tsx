@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { DetailsList } from "@/components/details-list";
 import { FormField } from "@/components/form-field";
+import { LegalLinks } from "@/components/legal-links";
 import { CalloutFee, Price } from "@/components/price";
 import { TimePicker } from "@/components/time-picker";
 import { Button } from "@/components/ui/button";
@@ -231,6 +232,7 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
             <span className="min-w-0 break-words">{t("whatsappConsent", { name })}</span>
           </label>
         )}
+        <LegalLinks sentence="booking" />
         <Button type="submit" variant="highlight" className="sm:justify-self-start">
           {t("check")}
         </Button>

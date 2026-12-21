@@ -58,6 +58,7 @@ frontend/
   app/[locale]/(business)/  # owner dashboard
   app/[locale]/(admin)/     # approvals, campaigns, prospects
   messages/        # texts: en, xh, af, and trade names
+  content/         # privacy notice and terms
   components/ui/   # shadcn
   components/      # our components
   lib/api/         # client generated from OpenAPI
@@ -146,7 +147,9 @@ make translations # write the texts to spreadsheets for a fluent speaker to chec
 - Collect the minimum, state the purpose at collection, support access, correction and deletion.
 - Marketing by WhatsApp, SMS, email or call needs recorded opt-in consent. A pre-ticked box or "reply STOP" is not consent.
 - Booking messages (confirmation, reminder) are separate from marketing. Never add promotion to them.
-- Have a South African legal adviser review the privacy notice, consent wording and terms before launch.
+- Have a South African legal adviser review the privacy notice, consent wording and terms before launch: `docs/legal-review.md`. The texts are in `frontend/content/`. They describe what the code does: when you change what we store, share, delete or charge, change them too, and never promise what the code does not do.
+- Facts about the company go in `frontend/lib/company.ts`. Set `LEGAL_REVIEWED` only after the adviser has approved the texts.
+- Bookings and leads are not deleted yet. Decide the period, build it, then fill in `bookingsKept`.
 
 ## WhatsApp and ad links
 
@@ -244,4 +247,5 @@ Finish and demo one phase before starting the next.
 - [x] Payment gateway: PayFast, with bank transfer beside it
 - [ ] Ask an accountant: VAT, and whether ad money counts as our turnover
 - [ ] Hosting
+- [ ] Company facts, and how long we keep bookings: `docs/legal-review.md`
 - [ ] Whether to connect to Biz-Assist for quotes and invoices, or stay standalone

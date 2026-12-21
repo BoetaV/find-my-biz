@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { FormField } from "@/components/form-field";
+import { LegalLinks } from "@/components/legal-links";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import { loginSchema, registerSchema } from "@/lib/validation";
@@ -153,6 +154,7 @@ export function RegisterForm() {
         {...register("password")}
       />
       <p className="text-sm text-muted-foreground">{t("Form.purpose")}</p>
+      <LegalLinks sentence="signUp" />
       <Button type="submit" disabled={formState.isSubmitting}>
         {formState.isSubmitting ? t("Register.submitting") : t("Register.submit")}
       </Button>
