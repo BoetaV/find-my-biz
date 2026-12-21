@@ -14,12 +14,21 @@ class RateLimitedError(Exception):
         self.retry_after = retry_after
 
 
+def _key(scope: str, identifier: str) -> str:
+    return hashlib.sha256(f"{scope}:{identifier}".encode()).hexdigest()
+
+
+async def clear(db: AsyncSession, scope: str, identifier: str) -> None:
+    await db.execute(delete(RateLimit).where(RateLimit.key == _key(scope, identifier)))
+    await db.commit()
+
+
 async def hit(db: AsyncSession, scope: str, identifier: str, limit: int) -> None:
     """Count one attempt and commit it, so a later rollback cannot undo the count."""
     window = get_settings().rate_window_minutes * 60
     now = datetime.now(UTC)
     start = datetime.fromtimestamp(now.timestamp() // window * window, UTC)
-    key = hashlib.sha256(f"{scope}:{identifier}".encode()).hexdigest()
+    key = _key(scope, identifier)
     count = await db.scalar(
         insert(RateLimit)
         .values(key=key, window_start=start, count=1)

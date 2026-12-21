@@ -50,6 +50,8 @@ async def login(data: LoginIn, request: Request, response: Response, db: Db) -> 
     user = await auth.authenticate(db, data.email, data.password)
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Email or password is incorrect")
+    # Only failed attempts count, so people who log in often are not locked out.
+    await rate_limit.clear(db, "login-account", data.email)
     await _log_in(response, db, user)
     return UserOut.model_validate(user)
 

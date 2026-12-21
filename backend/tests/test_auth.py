@@ -64,6 +64,11 @@ async def test_login_is_rate_limited_per_account(client: AsyncClient) -> None:
     assert codes == [401] * 5 + [429]
 
 
+async def test_successful_logins_do_not_count(client: AsyncClient) -> None:
+    for _ in range(7):
+        await log_in(client, "owner2@demo.example")
+
+
 async def test_logout_ends_the_session_on_the_server(client: AsyncClient) -> None:
     await log_in(client, "owner1@demo.example")
     token = client.cookies["session"]
