@@ -35,11 +35,23 @@ export const newPhone = () =>
 async function send(page: Page, method: string, path: string, data?: object) {
   const response = await page.request.fetch(`/api/v1${path}`, { method, data });
   expect(response.ok(), `${method} ${path}: ${response.status()}`).toBe(true);
-  return response.json();
+  return response.status() === 204 ? null : response.json();
 }
 
+/** Ads only go out on money that is paid in. */
+export const payIn = (admin: Page, businessId: string, cents = 100_000) =>
+  send(admin, "POST", `/admin/businesses/${businessId}/ad-money`, {
+    amount_cents: cents,
+    note: "Paid in for a test",
+  });
+
 /** An ad that the owner approved, made through the API. */
-export async function approvedAd(owner: Page, admin: Page, changes: object) {
+export async function approvedAd(
+  owner: Page,
+  admin: Page,
+  changes: { business_id: string; [key: string]: unknown },
+) {
+  await payIn(admin, changes.business_id);
   const ad = await send(admin, "POST", "/admin/campaigns", {
     channel: "facebook",
     message: "Tap dripping?",
@@ -84,6 +96,7 @@ export async function liveBusiness(browser: Browser, changes: object = {}) {
   return {
     owner,
     admin,
+    id: business.id as string,
     name: business.name as string,
     slug: business.slug as string,
     close: () => setStatus("suspended", "End of test"),

@@ -17,7 +17,8 @@
     "error": "We could not load the trades. Please refresh the page.",
     "ctaHeading": "Do you run a service business?",
     "ctaBody": "List it on Khangela. It is free to add your profile.",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "prices": "See what it costs"
   },
   "Form": {
     "name": "Your name",
@@ -354,7 +355,8 @@
     "late": "{count, plural, one {# customer has} other {# customers have}} waited more than 24 hours for an answer.",
     "adsWaiting": "{count, plural, one {# ad or post to check} other {# ads and posts to check}}",
     "ads": "Ads and posts",
-    "reports": "Reports"
+    "reports": "Reports",
+    "billing": "Plan and invoices"
   },
   "Bookings": {
     "title": "Bookings",
@@ -545,7 +547,8 @@
     "calendar": "Calendar",
     "reports": "Reports",
     "prospects": "Prospects",
-    "overview": "Overview"
+    "overview": "Overview",
+    "billing": "Billing"
   },
   "Campaigns": {
     "title": "Campaigns",
@@ -711,7 +714,9 @@
     "towns": "Open prospects by town",
     "noProspects": "No prospects yet.",
     "adsToChange": "{count, plural, one {# ad to change} other {# ads to change}}",
-    "reportsToWrite": "{count, plural, one {# report to finish} other {# reports to finish}}"
+    "reportsToWrite": "{count, plural, one {# report to finish} other {# reports to finish}}",
+    "overdue": "{count, plural, one {# overdue invoice} other {# overdue invoices}}",
+    "paymentsToCheck": "{count, plural, one {# payment to check} other {# payments to check}}"
   },
   "Months": {
     "previous": "Previous month",
@@ -738,11 +743,6 @@
       "published": "Published"
     },
     "back": "Back to reports",
-    "money": "Spent {spend}.",
-    "cost": "{cost} for each confirmed booking from paid ads ({count}).",
-    "noCost": "No confirmed bookings from paid ads, so no cost per booking.",
-    "adSpend": "Spent {spend}",
-    "private": "The owner does not see what was spent.",
     "worked": "What worked?",
     "next": "What changes next month?",
     "wordsHint": "One honest sentence, also after a weak month.",
@@ -765,7 +765,11 @@
     "noAds": "No ads or posts ran in this month.",
     "reach": "{count, plural, one {# person reached} other {# people reached}}",
     "clicks": "{count, plural, one {# link click} other {# link clicks}}",
-    "live": "Counted by the day each click, lead or booking request came in. The numbers can still change, for example when a booking is cancelled."
+    "live": "Counted by the day each click, lead or booking request came in. The numbers can still change, for example when a booking is cancelled.",
+    "money": "Spent {spend}.",
+    "cost": "{cost} for each confirmed booking from paid ads ({count}).",
+    "noCost": "No confirmed bookings from paid ads, so no cost per booking.",
+    "adSpend": "Spent {spend}"
   },
   "Ads": {
     "title": "Your ads and posts",
@@ -793,6 +797,161 @@
       "running": "Running now",
       "ended": "Ended",
       "stopped": "Stopped"
-    }
+    },
+    "spent": "Spent so far: {spend}"
+  },
+  "Plans": {
+    "title": "What it costs",
+    "intro": "A page on Khangela is free, and stays free. Pay only when you want us to run ads for you.",
+    "loading": "Loading the prices…",
+    "names": {
+      "free": "Free",
+      "promote": "Promote",
+      "grow": "Grow"
+    },
+    "perMonth": "{price} a month",
+    "free": {
+      "page": "Your own page with services, prices and photos",
+      "bookings": "Booking requests and a WhatsApp button",
+      "leads": "A list of your leads and where they came from"
+    },
+    "allOfFree": "Everything in Free",
+    "short": {
+      "promote": "1 ad a month on Facebook or Instagram",
+      "grow": "1 ad and 2 posts every week"
+    },
+    "report": "A report every month: what was spent and which bookings came in",
+    "plusAds": "Plus ad money: you choose the amount, from {min} a month",
+    "howHeading": "How it works",
+    "how": {
+      "monthly": "Month to month. Cancel when you want.",
+      "separate": "Ad money goes to Facebook and Instagram. We bill it apart from our fee, and you see what each ad cost. What is not spent stays yours for later ads.",
+      "approve": "No ad runs before you approve its text, photo, dates and budget.",
+      "honest": "We cannot promise a number of jobs. We show you what each ad brought in, also when it was little."
+    },
+    "cta": "Add your business for free"
+  },
+  "Billing": {
+    "title": "Plan and invoices",
+    "loading": "Loading your plan…",
+    "back": "Back to dashboard",
+    "yourPlan": "Your plan",
+    "free": "You are on the free plan. Your page, bookings and leads cost nothing.",
+    "sum": "{price} for the plan and {ads} for ads: {total} a month.",
+    "endsOn": "Cancelled. It runs until {date}.",
+    "nextInvoice": "Your next invoice comes on {date}.",
+    "hasCard": "We charge your saved card two days after each invoice.",
+    "removeCard": "Remove saved card",
+    "cancel": "Cancel plan",
+    "cancelSure": "Yes, cancel my plan",
+    "keep": "Keep my plan",
+    "cancelHint": "If this month is paid, the plan runs until the month ends. If not, it stops now and you do not owe that invoice. Ad money you paid stays yours.",
+    "toPay": "{total} to pay by {date}.",
+    "overdue": "{total} was due on {date}.",
+    "paused": "New ads are paused until it is paid. Your page and bookings keep working.",
+    "payInvoice": "Pay invoice {number}",
+    "adMoney": "Your ad money",
+    "adMoneyHint": "An ad only runs on money you have paid in. What an ad does not use comes free again once we have its final figures.",
+    "startPlan": "Start a plan",
+    "changePlan": "Change your plan",
+    "notLive": "You can start a plan once your page is live.",
+    "choose": "Choose a plan",
+    "adAmount": "Ad money each month, in rand",
+    "adAmountHint": "At least {min}. This pays Facebook and Instagram, not us.",
+    "adAmountError": "Enter at least {min}",
+    "startHint": "You get an invoice now and have 7 days to pay. Month to month, and you can cancel when you want.",
+    "changeHint": "A change starts with your next invoice.",
+    "start": "Start plan",
+    "restart": "Continue with this plan",
+    "saveChange": "Save change",
+    "saved": "Saved.",
+    "invoices": "Invoices",
+    "noInvoices": "No invoices yet."
+  },
+  "AdMoney": {
+    "available": "Free for new ads",
+    "held": "Kept for approved ads",
+    "spent": "Spent",
+    "paid_in": "Paid in"
+  },
+  "Invoice": {
+    "title": "Invoice",
+    "loading": "Loading the invoice…",
+    "back": "Back to plan and invoices",
+    "heading": "Invoice {number}",
+    "statuses": {
+      "open": "To pay",
+      "overdue": "Overdue",
+      "paid": "Paid",
+      "void": "Cancelled"
+    },
+    "billedTo": "Billed to: {name}",
+    "issued": "Date: {date}",
+    "due": "Pay by: {date}",
+    "period": "For {from} to {to}",
+    "paidOn": "Paid on {date}",
+    "service": "{plan} plan",
+    "ads": "Money for ads on Facebook and Instagram",
+    "total": "Total",
+    "noVat": "No VAT is charged.",
+    "payOnline": "Pay online",
+    "saveCard": "Save my card and charge it every month for my plan and ad money. I get the invoice first and can stop this at any time.",
+    "payNow": "Pay {total}",
+    "methods": "You go to PayFast to pay by card, Instant EFT or Capitec Pay. We never see your card number.",
+    "cardOnly": "You go to PayFast to pay by card. PayFast keeps your card. We never see the number.",
+    "byBank": "Pay by bank transfer",
+    "noBank": "Ask us for our bank details.",
+    "useReference": "Use {number} as the reference. We mark it as paid once it is in our account.",
+    "confirming": "Thank you. We are waiting for PayFast to confirm your payment. This usually takes less than a minute. Refresh the page to check.",
+    "thanks": "Thank you. Your payment is in.",
+    "notPaid": "You did not finish the payment. Nothing was charged.",
+    "charging": "We are charging your saved card for this invoice. Please do not pay it a second time.",
+    "print": "Print or save as PDF"
+  },
+  "AdminBilling": {
+    "title": "Billing",
+    "loading": "Loading billing…",
+    "toCheck": "Payments to check",
+    "problems": {
+      "wrong_amount": "The amount does not match the invoice, so the invoice is still open. Refund it, or sort it out with the owner.",
+      "already_paid": "This invoice was already paid. Refund this second payment.",
+      "invoice_void": "This invoice was cancelled before the money came in. Refund it."
+    },
+    "paymentLine": "Received on {date}, payment number {reference}",
+    "unknownCharge": "We charged the saved card but got no answer. Look it up in PayFast. If it went through, record the payment on the invoice below. If not, ask the owner to pay online.",
+    "resolve": "Mark as sorted out",
+    "resolveSave": "Mark as sorted out",
+    "whatYouDid": "What did you do?",
+    "invoices": "Invoices",
+    "filter": "Filter invoices",
+    "noInvoices": "No invoices here.",
+    "newestOnly": "Showing the newest {count} of {total}.",
+    "invoiceLine": "{total}: {service} for the plan and {ads} for ads.",
+    "charges": {
+      "started": "Saved card: waiting for an answer",
+      "paid": "Paid with the saved card",
+      "failed": "Saved card refused. The owner was told."
+    },
+    "transfer": "Record a payment",
+    "transferHint": "Only once the full amount is in our bank account.",
+    "receivedOn": "Received on",
+    "bankReference": "Reference on the bank statement",
+    "transferSave": "Mark {total} as paid",
+    "void": "Cancel this invoice",
+    "voidHint": "The owner then does not have to pay this month. The plan goes on.",
+    "voidSave": "Cancel invoice",
+    "reason": "Reason",
+    "accounts": "Plans and ad money",
+    "noAccounts": "No business has a plan yet.",
+    "noPlan": "No plan at the moment.",
+    "overspent": "More was spent than this business paid in.",
+    "correct": "Correct ad money",
+    "correctSave": "Save correction",
+    "direction": "What happened?",
+    "directions": {
+      "add": "Money added",
+      "take": "Money refunded or taken out"
+    },
+    "amount": "Amount in rand"
   }
 }

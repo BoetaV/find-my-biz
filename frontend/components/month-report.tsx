@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { components } from "@/lib/api/schema";
+import { formatRand } from "@/lib/format";
 import { formatMonth } from "@/lib/month";
 
 const COUNTS = ["views", "whatsapp_taps", "leads", "bookings"] as const;
@@ -9,6 +10,7 @@ export function MonthReport({ report }: { report: components["schemas"]["ReportO
   const t = useTranslations("Report");
   const tm = useTranslations("MonthResults");
   const ts = useTranslations("Source");
+  const cost = report.cost_per_booking_cents;
   return (
     <section className="grid gap-5 rounded-xl border p-5">
       <h2 className="text-2xl">{t("heading", { month: formatMonth(report.month) })}</h2>
@@ -20,6 +22,14 @@ export function MonthReport({ report }: { report: components["schemas"]["ReportO
           </div>
         ))}
       </dl>
+      {(report.spend_cents > 0 || cost !== null) && (
+        <p>
+          {t("money", { spend: formatRand(report.spend_cents) })}{" "}
+          {cost === null
+            ? t("noCost")
+            : t("cost", { cost: formatRand(cost), count: report.ad_bookings })}
+        </p>
+      )}
       {(["worked", "next"] as const).map((key) => {
         const words = key === "worked" ? report.worked : report.next_change;
         return (
@@ -42,6 +52,7 @@ export function MonthReport({ report }: { report: components["schemas"]["ReportO
               </span>
               <span className="text-muted-foreground">
                 {[
+                  ad.kind === "ad" && t("adSpend", { spend: formatRand(ad.spend_cents) }),
                   ad.reach !== null && t("reach", { count: ad.reach }),
                   ad.link_clicks !== null && t("clicks", { count: ad.link_clicks }),
                   tm("adLine", {

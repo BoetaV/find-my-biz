@@ -50,6 +50,9 @@ export default function HomePage() {
         <Link href="/register" className={buttonVariants()}>
           {t("cta")}
         </Link>
+        <Link href="/pricing" className="inline-flex min-h-11 items-center text-primary underline">
+          {t("prices")}
+        </Link>
       </section>
     </div>
   );

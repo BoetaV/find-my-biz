@@ -1,4 +1,17 @@
 from app.models.base import Base
+from app.models.billing import (
+    PLANS,
+    AdMoney,
+    CardCharge,
+    Invoice,
+    InvoiceStatus,
+    Payment,
+    PaymentMethod,
+    PaymentProblem,
+    Plan,
+    Subscription,
+    SubscriptionStatus,
+)
 from app.models.booking import Booking, BookingStatus, Job, TimeOff
 from app.models.business import (
     AvailabilityRule,
@@ -32,6 +45,8 @@ from app.models.system import AuditLog, RateLimit
 from app.models.user import Role, User, UserSession
 
 __all__ = [
+    "PLANS",
+    "AdMoney",
     "AuditLog",
     "AvailabilityRule",
     "Base",
@@ -43,16 +58,23 @@ __all__ = [
     "CampaignFigures",
     "CampaignKind",
     "CampaignStatus",
+    "CardCharge",
     "Channel",
     "ClickEvent",
     "ClickType",
+    "Invoice",
+    "InvoiceStatus",
     "Job",
     "Lead",
     "LeadSource",
     "LeadStatus",
     "LostReason",
+    "Payment",
+    "PaymentMethod",
+    "PaymentProblem",
     "Photo",
     "Place",
+    "Plan",
     "PriceType",
     "Prospect",
     "ProspectConsent",
@@ -63,6 +85,8 @@ __all__ = [
     "Role",
     "SearchMiss",
     "Service",
+    "Subscription",
+    "SubscriptionStatus",
     "Theme",
     "TimeOff",
     "Trade",

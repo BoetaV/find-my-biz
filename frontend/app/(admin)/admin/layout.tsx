@@ -20,6 +20,7 @@ export default function PrivateLayout({ children }: { children: ReactNode }) {
             { href: "/admin/campaigns", text: t("campaigns") },
             { href: "/admin/calendar", text: t("calendar") },
             { href: "/admin/reports", text: t("reports") },
+            { href: "/admin/billing", text: t("billing") },
             { href: "/admin/prospects", text: t("prospects") },
             { href: "/admin/overview", text: t("overview") },
           ]}

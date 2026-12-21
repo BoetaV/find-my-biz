@@ -20,7 +20,6 @@ from app.models import (
 )
 from app.schemas.promotion import (
     AdminReportOut,
-    AdSpend,
     ReportAd,
     ReportIn,
     ReportOut,
@@ -50,7 +49,7 @@ async def _find(db: AsyncSession, business_id: uuid.UUID, month: date) -> Report
 
 async def _build(
     db: AsyncSession, business: Business, month: date, report: Report | None
-) -> tuple[ReportOut, dict[uuid.UUID, CampaignFigures]]:
+) -> ReportOut:
     results = await leads.results(db, business, month)
     rows = await db.scalars(
         select(CampaignFigures).where(
@@ -65,11 +64,14 @@ async def _build(
         ads.append(
             ReportAd(
                 **dict(ad),
+                spend_cents=row.spend_cents if row else 0,
                 reach=row.reach if row else None,
                 link_clicks=row.link_clicks if row else None,
             )
         )
-    out = ReportOut(
+    spend = sum(ad.spend_cents for ad in ads)
+    ad_bookings = sum(ad.bookings for ad in ads if ad.kind is CampaignKind.ad)
+    return ReportOut(
         business_name=business.name,
         month=month,
         views=results.views,
@@ -77,11 +79,13 @@ async def _build(
         leads=results.leads,
         bookings=results.bookings,
         ads=ads,
+        spend_cents=spend,
+        ad_bookings=ad_bookings,
+        cost_per_booking_cents=cost_per_booking(spend, ad_bookings),
         worked=report.worked if report else "",
         next_change=report.next_change if report else "",
         published_at=report.published_at if report else None,
     )
-    return out, figures
 
 
 # --- Owner ---
@@ -101,7 +105,7 @@ async def for_owner(db: AsyncSession, business: Business, month: date) -> Report
     report = await _find(db, business.id, month)
     if report is None or report.published_at is None:
         raise NotFoundError
-    return (await _build(db, business, month, report))[0]
+    return await _build(db, business, month, report)
 
 
 # --- Admin ---
@@ -112,19 +116,8 @@ async def for_admin(db: AsyncSession, business_id: uuid.UUID, month: date) -> Ad
     business = await db.get(Business, business_id)
     if business is None:
         raise NotFoundError
-    out, figures = await _build(db, business, month, await _find(db, business_id, month))
-    spend = sum(row.spend_cents for row in figures.values())
-    ad_bookings = sum(ad.bookings for ad in out.ads if ad.kind is CampaignKind.ad)
-    return AdminReportOut(
-        report=out,
-        spend=[
-            AdSpend(campaign_id=key, spend_cents=row.spend_cents) for key, row in figures.items()
-        ],
-        spend_cents=spend,
-        ad_bookings=ad_bookings,
-        cost_per_booking_cents=cost_per_booking(spend, ad_bookings),
-        can_publish=_is_over(month),
-    )
+    report = await _build(db, business, month, await _find(db, business_id, month))
+    return AdminReportOut(report=report, can_publish=_is_over(month))
 
 
 async def save(

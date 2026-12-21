@@ -7,7 +7,6 @@ import { Suspense } from "react";
 import { MonthReport } from "@/components/month-report";
 import { ReportForm } from "@/components/report-form";
 import { requireRole, sessionApi } from "@/lib/api/server";
-import { formatRand } from "@/lib/format";
 import { parseMonth } from "@/lib/month";
 
 type Props = PageProps<"/admin/reports/[business]/[month]">;
@@ -28,29 +27,11 @@ async function Report({ params }: Pick<Props, "params">) {
   });
   if (response.status === 404 || response.status === 422) notFound();
   if (!data) throw new Error("Report request failed");
-  const t = await getTranslations("Reports");
-  const { report, cost_per_booking_cents: cost } = data;
-  const names = new Map(report.ads.map((ad) => [ad.id, ad.name]));
+  const { report } = data;
   return (
     <>
       <h1 className="text-3xl break-words">{report.business_name}</h1>
       <MonthReport report={report} />
-      <section className="grid gap-2 rounded-xl bg-secondary p-5">
-        <p>
-          {t("money", { spend: formatRand(data.spend_cents) })}{" "}
-          {cost === null
-            ? t("noCost")
-            : t("cost", { cost: formatRand(cost), count: data.ad_bookings })}
-        </p>
-        <ul className="empty:hidden">
-          {data.spend.map((row) => (
-            <li key={row.campaign_id} className="break-words">
-              {names.get(row.campaign_id)}: {t("adSpend", { spend: formatRand(row.spend_cents) })}
-            </li>
-          ))}
-        </ul>
-        <p className="text-sm">{t("private")}</p>
-      </section>
       <ReportForm businessId={path.business} month={month} report={data} />
     </>
   );

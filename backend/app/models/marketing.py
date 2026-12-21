@@ -112,6 +112,7 @@ class Campaign(IdMixin, TimestampMixin, Base):
         CheckConstraint("budget_cents >= 0", name="money_not_negative"),
         CheckConstraint("kind = 'ad' OR budget_cents = 0", name="posts_are_free"),
         CheckConstraint("status <> 'approved' OR approved_at IS NOT NULL", name="approval_dated"),
+        CheckConstraint("(status = 'stopped') = (stopped_on IS NOT NULL)", name="stop_dated"),
         _one_of("kind", CampaignKind),
         _one_of("theme", Theme),
         _one_of("status", CampaignStatus),
@@ -134,6 +135,8 @@ class Campaign(IdMixin, TimestampMixin, Base):
     sent_at: Mapped[datetime | None]
     # The owner agreed to this text, budget and these dates. Emptied by every edit.
     approved_at: Mapped[datetime | None]
+    # It costs nothing after this day, even if its dates say otherwise.
+    stopped_on: Mapped[date | None]
     owner_note: Mapped[str] = mapped_column(String(300), default="", server_default="")
 
     business: Mapped[Business] = relationship(lazy="raise")

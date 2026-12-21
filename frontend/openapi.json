@@ -2571,6 +2571,560 @@
         }
       }
     },
+    "/api/v1/plans": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "List Plans",
+        "operationId": "listPlans",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanOut"
+                  },
+                  "type": "array",
+                  "title": "Response Listplans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/billing": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Get Billing",
+        "operationId": "getBilling",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/subscription": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Choose Plan",
+        "operationId": "choosePlan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/subscription/cancel": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Cancel Plan",
+        "operationId": "cancelPlan",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/card": {
+      "delete": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Remove Card",
+        "operationId": "removeCard",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/invoices/{invoice_id}": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Get Own Invoice",
+        "operationId": "getOwnInvoice",
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Invoice Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/invoices/{invoice_id}/checkout": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Pay Invoice",
+        "operationId": "payInvoice",
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Invoice Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/billing": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Accounts",
+        "operationId": "listAccounts",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountOut"
+                  },
+                  "type": "array",
+                  "title": "Response Listaccounts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/invoices": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Invoices",
+        "operationId": "listInvoices",
+        "parameters": [
+          {
+            "name": "show",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "overdue",
+                    "paid",
+                    "void"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Show"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/invoices/{invoice_id}/transfer": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Record Transfer",
+        "operationId": "recordTransfer",
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Invoice Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminInvoiceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/invoices/{invoice_id}/void": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Void Invoice",
+        "operationId": "voidInvoice",
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Invoice Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminInvoiceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/payments/to-check": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Payments To Check",
+        "operationId": "listPaymentsToCheck",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToCheckOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/payments/{payment_id}/resolve": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Resolve Payment",
+        "operationId": "resolvePayment",
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Payment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToCheckOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/businesses/{business_id}/ad-money": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Correct Ad Money",
+        "operationId": "correctAdMoney",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdMoneyIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -2599,24 +3153,97 @@
   },
   "components": {
     "schemas": {
-      "AdSpend": {
+      "AccountOut": {
         "properties": {
-          "campaign_id": {
+          "business_id": {
             "type": "string",
             "format": "uuid",
-            "title": "Campaign Id"
+            "title": "Business Id"
           },
-          "spend_cents": {
-            "type": "integer",
-            "title": "Spend Cents"
+          "business_name": {
+            "type": "string",
+            "title": "Business Name"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
+          "subscription": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ad_money": {
+            "$ref": "#/components/schemas/AdBalance"
           }
         },
         "type": "object",
         "required": [
-          "campaign_id",
-          "spend_cents"
+          "business_id",
+          "business_name",
+          "is_demo",
+          "subscription",
+          "ad_money"
         ],
-        "title": "AdSpend"
+        "title": "AccountOut"
+      },
+      "AdBalance": {
+        "properties": {
+          "paid_in_cents": {
+            "type": "integer",
+            "title": "Paid In Cents"
+          },
+          "spent_cents": {
+            "type": "integer",
+            "title": "Spent Cents"
+          },
+          "held_cents": {
+            "type": "integer",
+            "title": "Held Cents"
+          },
+          "available_cents": {
+            "type": "integer",
+            "title": "Available Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paid_in_cents",
+          "spent_cents",
+          "held_cents",
+          "available_cents"
+        ],
+        "title": "AdBalance",
+        "description": "Paid in = spent + kept for ads + free to use. Free is below zero after overspending."
+      },
+      "AdMoneyIn": {
+        "properties": {
+          "amount_cents": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": -10000000.0,
+            "title": "Amount Cents"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount_cents",
+          "note"
+        ],
+        "title": "AdMoneyIn",
+        "description": "More than zero adds money, less than zero takes it out, for example after a refund."
       },
       "AdminBusinessOut": {
         "properties": {
@@ -2766,36 +3393,121 @@
         ],
         "title": "AdminBusinessOut"
       },
-      "AdminReportOut": {
+      "AdminInvoiceOut": {
         "properties": {
-          "report": {
-            "$ref": "#/components/schemas/ReportOut"
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
           },
-          "spend": {
-            "items": {
-              "$ref": "#/components/schemas/AdSpend"
-            },
-            "type": "array",
-            "title": "Spend"
+          "reference": {
+            "type": "string",
+            "title": "Reference"
           },
-          "spend_cents": {
+          "billed_to": {
+            "type": "string",
+            "title": "Billed To"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "service_cents": {
             "type": "integer",
-            "title": "Spend Cents"
+            "title": "Service Cents"
           },
-          "ad_bookings": {
+          "ad_cents": {
             "type": "integer",
-            "title": "Ad Bookings"
+            "title": "Ad Cents"
           },
-          "cost_per_booking_cents": {
+          "total_cents": {
+            "type": "integer",
+            "title": "Total Cents"
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Issued On"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          },
+          "is_overdue": {
+            "type": "boolean",
+            "title": "Is Overdue"
+          },
+          "paid_at": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string",
+                "format": "date-time"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Cost Per Booking Cents"
+            "title": "Paid At"
+          },
+          "card_charge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardCharge"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "billed_to",
+          "plan",
+          "service_cents",
+          "ad_cents",
+          "total_cents",
+          "issued_on",
+          "due_on",
+          "period_start",
+          "period_end",
+          "status",
+          "is_overdue",
+          "paid_at",
+          "card_charge",
+          "business_id",
+          "is_demo"
+        ],
+        "title": "AdminInvoiceOut"
+      },
+      "AdminReportOut": {
+        "properties": {
+          "report": {
+            "$ref": "#/components/schemas/ReportOut"
           },
           "can_publish": {
             "type": "boolean",
@@ -2805,14 +3517,9 @@
         "type": "object",
         "required": [
           "report",
-          "spend",
-          "spend_cents",
-          "ad_bookings",
-          "cost_per_booking_cents",
           "can_publish"
         ],
-        "title": "AdminReportOut",
-        "description": "Spend stands apart, so it cannot slip into what the owner sees."
+        "title": "AdminReportOut"
       },
       "AnswerIn": {
         "properties": {
@@ -2843,6 +3550,42 @@
           "sent_at"
         ],
         "title": "AnswerIn"
+      },
+      "BillingOut": {
+        "properties": {
+          "subscription": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "can_start": {
+            "type": "boolean",
+            "title": "Can Start"
+          },
+          "ad_money": {
+            "$ref": "#/components/schemas/AdBalance"
+          },
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceOut"
+            },
+            "type": "array",
+            "title": "Invoices"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subscription",
+          "can_start",
+          "ad_money",
+          "invoices"
+        ],
+        "title": "BillingOut"
       },
       "BookedOut": {
         "properties": {
@@ -3413,6 +4156,10 @@
             "type": "integer",
             "title": "Budget Cents"
           },
+          "spend_cents": {
+            "type": "integer",
+            "title": "Spend Cents"
+          },
           "state": {
             "$ref": "#/components/schemas/CampaignState"
           },
@@ -3484,10 +4231,6 @@
             "type": "array",
             "title": "Months"
           },
-          "spend_cents": {
-            "type": "integer",
-            "title": "Spend Cents"
-          },
           "cost_per_booking_cents": {
             "anyOf": [
               {
@@ -3516,6 +4259,7 @@
           "starts_on",
           "ends_on",
           "budget_cents",
+          "spend_cents",
           "state",
           "sent_at",
           "approved_at",
@@ -3528,7 +4272,6 @@
           "can_edit",
           "figures",
           "months",
-          "spend_cents",
           "cost_per_booking_cents"
         ],
         "title": "CampaignOut"
@@ -3638,6 +4381,16 @@
         "title": "CampaignStatus",
         "description": "Whether an approved one is planned, running or over follows from its dates."
       },
+      "CardCharge": {
+        "type": "string",
+        "enum": [
+          "started",
+          "paid",
+          "failed"
+        ],
+        "title": "CardCharge",
+        "description": "One try per invoice. \"started\" with no result means: look it up at the provider."
+      },
       "Channel": {
         "type": "string",
         "enum": [
@@ -3648,6 +4401,57 @@
         ],
         "title": "Channel",
         "description": "Where a campaign runs. Each value is also a LeadSource."
+      },
+      "CheckoutField": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "value"
+        ],
+        "title": "CheckoutField"
+      },
+      "CheckoutIn": {
+        "properties": {
+          "save_card": {
+            "type": "boolean",
+            "title": "Save Card",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CheckoutIn"
+      },
+      "CheckoutOut": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/CheckoutField"
+            },
+            "type": "array",
+            "title": "Fields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "fields"
+        ],
+        "title": "CheckoutOut"
       },
       "ClickIn": {
         "properties": {
@@ -4035,6 +4839,256 @@
         ],
         "title": "HoursOut"
       },
+      "InvoiceDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "billed_to": {
+            "type": "string",
+            "title": "Billed To"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "service_cents": {
+            "type": "integer",
+            "title": "Service Cents"
+          },
+          "ad_cents": {
+            "type": "integer",
+            "title": "Ad Cents"
+          },
+          "total_cents": {
+            "type": "integer",
+            "title": "Total Cents"
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Issued On"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          },
+          "is_overdue": {
+            "type": "boolean",
+            "title": "Is Overdue"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "card_charge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardCharge"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seller_name": {
+            "type": "string",
+            "title": "Seller Name"
+          },
+          "seller_details": {
+            "type": "string",
+            "title": "Seller Details"
+          },
+          "bank_details": {
+            "type": "string",
+            "title": "Bank Details"
+          },
+          "can_pay_online": {
+            "type": "boolean",
+            "title": "Can Pay Online"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "billed_to",
+          "plan",
+          "service_cents",
+          "ad_cents",
+          "total_cents",
+          "issued_on",
+          "due_on",
+          "period_start",
+          "period_end",
+          "status",
+          "is_overdue",
+          "paid_at",
+          "card_charge",
+          "seller_name",
+          "seller_details",
+          "bank_details",
+          "can_pay_online"
+        ],
+        "title": "InvoiceDetail"
+      },
+      "InvoiceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "billed_to": {
+            "type": "string",
+            "title": "Billed To"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "service_cents": {
+            "type": "integer",
+            "title": "Service Cents"
+          },
+          "ad_cents": {
+            "type": "integer",
+            "title": "Ad Cents"
+          },
+          "total_cents": {
+            "type": "integer",
+            "title": "Total Cents"
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Issued On"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          },
+          "is_overdue": {
+            "type": "boolean",
+            "title": "Is Overdue"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "card_charge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardCharge"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "billed_to",
+          "plan",
+          "service_cents",
+          "ad_cents",
+          "total_cents",
+          "issued_on",
+          "due_on",
+          "period_start",
+          "period_end",
+          "status",
+          "is_overdue",
+          "paid_at",
+          "card_charge"
+        ],
+        "title": "InvoiceOut"
+      },
+      "InvoicePage": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminInvoiceOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "InvoicePage"
+      },
+      "InvoiceStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "paid",
+          "void"
+        ],
+        "title": "InvoiceStatus"
+      },
       "LeadIn": {
         "properties": {
           "name": {
@@ -4302,6 +5356,22 @@
         ],
         "title": "NameCount"
       },
+      "NoteIn": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "title": "NoteIn"
+      },
       "OverviewOut": {
         "properties": {
           "due_today": {
@@ -4315,6 +5385,14 @@
           "reports_to_write": {
             "type": "integer",
             "title": "Reports To Write"
+          },
+          "invoices_overdue": {
+            "type": "integer",
+            "title": "Invoices Overdue"
+          },
+          "payments_to_check": {
+            "type": "integer",
+            "title": "Payments To Check"
           },
           "stages": {
             "items": {
@@ -4361,6 +5439,8 @@
           "due_today",
           "ads_to_change",
           "reports_to_write",
+          "invoices_overdue",
+          "payments_to_check",
           "stages",
           "towns",
           "core_trades",
@@ -4677,6 +5757,10 @@
             "type": "integer",
             "title": "Budget Cents"
           },
+          "spend_cents": {
+            "type": "integer",
+            "title": "Spend Cents"
+          },
           "state": {
             "$ref": "#/components/schemas/CampaignState"
           },
@@ -4721,13 +5805,85 @@
           "starts_on",
           "ends_on",
           "budget_cents",
+          "spend_cents",
           "state",
           "sent_at",
           "approved_at",
           "owner_note"
         ],
         "title": "OwnerCampaignOut",
-        "description": "What the owner approves. Holds the budget, but never what was spent."
+        "description": "What the owner approves. They pay for the ads, so they see what each one cost."
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "enum": [
+          "payfast",
+          "eft"
+        ],
+        "title": "PaymentMethod"
+      },
+      "PaymentProblem": {
+        "type": "string",
+        "enum": [
+          "wrong_amount",
+          "already_paid",
+          "invoice_void"
+        ],
+        "title": "PaymentProblem",
+        "description": "Money that arrived but does not settle the invoice. An admin refunds or sorts it out."
+      },
+      "PaymentToCheck": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "invoice_reference": {
+            "type": "string",
+            "title": "Invoice Reference"
+          },
+          "business_name": {
+            "type": "string",
+            "title": "Business Name"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "problem": {
+            "$ref": "#/components/schemas/PaymentProblem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "invoice_reference",
+          "business_name",
+          "is_demo",
+          "method",
+          "reference",
+          "amount_cents",
+          "received_at",
+          "problem"
+        ],
+        "title": "PaymentToCheck"
       },
       "PhotoOut": {
         "properties": {
@@ -4813,6 +5969,57 @@
           "name"
         ],
         "title": "PlaceRef"
+      },
+      "Plan": {
+        "type": "string",
+        "enum": [
+          "promote",
+          "grow"
+        ],
+        "title": "Plan",
+        "description": "Paid plans. A business without one is on the free plan."
+      },
+      "PlanIn": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "ad_budget_cents": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Ad Budget Cents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plan",
+          "ad_budget_cents"
+        ],
+        "title": "PlanIn"
+      },
+      "PlanOut": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "min_ad_cents": {
+            "type": "integer",
+            "title": "Min Ad Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "price_cents",
+          "min_ad_cents"
+        ],
+        "title": "PlanOut"
       },
       "PriceType": {
         "type": "string",
@@ -5433,6 +6640,10 @@
             "format": "date",
             "title": "Ends On"
           },
+          "spend_cents": {
+            "type": "integer",
+            "title": "Spend Cents"
+          },
           "reach": {
             "anyOf": [
               {
@@ -5468,6 +6679,7 @@
           "channel",
           "starts_on",
           "ends_on",
+          "spend_cents",
           "reach",
           "link_clicks"
         ],
@@ -5535,6 +6747,25 @@
             "type": "array",
             "title": "Ads"
           },
+          "spend_cents": {
+            "type": "integer",
+            "title": "Spend Cents"
+          },
+          "ad_bookings": {
+            "type": "integer",
+            "title": "Ad Bookings"
+          },
+          "cost_per_booking_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Booking Cents"
+          },
           "worked": {
             "type": "string",
             "title": "Worked"
@@ -5565,6 +6796,9 @@
           "business_name",
           "month",
           "ads",
+          "spend_cents",
+          "ad_bookings",
+          "cost_per_booking_cents",
           "worked",
           "next_change",
           "published_at"
@@ -5986,6 +7220,65 @@
         ],
         "title": "StatusIn"
       },
+      "SubscriptionOut": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "ad_budget_cents": {
+            "type": "integer",
+            "title": "Ad Budget Cents"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SubscriptionStatus"
+          },
+          "next_invoice_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Next Invoice On"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "has_card": {
+            "type": "boolean",
+            "title": "Has Card"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "price_cents",
+          "ad_budget_cents",
+          "status",
+          "next_invoice_on",
+          "ends_on",
+          "has_card"
+        ],
+        "title": "SubscriptionOut"
+      },
+      "SubscriptionStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "cancelled",
+          "ended"
+        ],
+        "title": "SubscriptionStatus"
+      },
       "Theme": {
         "type": "string",
         "enum": [
@@ -6049,6 +7342,30 @@
         ],
         "title": "TimeOffOut"
       },
+      "ToCheckOut": {
+        "properties": {
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentToCheck"
+            },
+            "type": "array",
+            "title": "Payments"
+          },
+          "unknown_charges": {
+            "items": {
+              "$ref": "#/components/schemas/AdminInvoiceOut"
+            },
+            "type": "array",
+            "title": "Unknown Charges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payments",
+          "unknown_charges"
+        ],
+        "title": "ToCheckOut"
+      },
       "TokenIn": {
         "properties": {
           "token": {
@@ -6108,6 +7425,29 @@
           "name"
         ],
         "title": "TradeOut"
+      },
+      "TransferIn": {
+        "properties": {
+          "received_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Received On"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Reference"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "received_on",
+          "reference"
+        ],
+        "title": "TransferIn",
+        "description": "A bank transfer of the full amount, as it stands on our bank statement."
       },
       "UserOut": {
         "properties": {

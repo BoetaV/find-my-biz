@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from app.core.clock import local_today, month_start, next_month, utc_now
+from app.core.text import rand
 from app.models import (
     AuditLog,
     Business,
@@ -34,22 +35,14 @@ from app.schemas.promotion import (
     FiguresOut,
     OwnerCampaignOut,
 )
-from app.services import tracking
+from app.services import billing, tracking
+from app.services.ad_money import balance, months_run, refuse_if_overdue, state_of
 from app.services.businesses import NotFoundError, RuleError
 
 S = CampaignStatus
 # A week can cross into the next month, by up to six days.
 _WEEK = timedelta(days=6)
 _loaded = (joinedload(Campaign.business), joinedload(Campaign.photo))
-
-
-def state_of(campaign: Campaign) -> CampaignState:
-    if campaign.status != S.approved:
-        return CampaignState(campaign.status)
-    today = local_today()
-    if campaign.ends_on < today:
-        return CampaignState.ended
-    return CampaignState.running if campaign.starts_on <= today else CampaignState.planned
 
 
 def _can_edit(campaign: Campaign) -> bool:
@@ -93,21 +86,14 @@ def _content(campaign: Campaign) -> dict[str, Any]:
     }
 
 
-def _months(campaign: Campaign) -> list[date]:
-    if campaign.approved_at is None:
-        return []
-    month, last = month_start(campaign.starts_on), min(campaign.ends_on, local_today())
-    months = []
-    while month <= last:
-        months.append(month)
-        month = next_month(month)
-    return months
-
-
-def _owner_out(row: Campaign) -> OwnerCampaignOut:
-    fields = set(OwnerCampaignOut.model_fields) - {"state"}
+def _owner_out(row: Campaign, spend_cents: int) -> OwnerCampaignOut:
+    fields = set(OwnerCampaignOut.model_fields) - {"state", "spend_cents"}
     return OwnerCampaignOut.model_validate(
-        {**{field: getattr(row, field) for field in fields}, "state": state_of(row)}
+        {
+            **{field: getattr(row, field) for field in fields},
+            "state": state_of(row),
+            "spend_cents": spend_cents,
+        }
     )
 
 
@@ -128,7 +114,7 @@ async def _admin_out(db: AsyncSession, rows: Sequence[Campaign]) -> list[Campaig
         spend = sum(f.spend_cents for f in figures[campaign.id])
         result.append(
             CampaignOut(
-                **dict(_owner_out(campaign)),
+                **dict(_owner_out(campaign, spend)),
                 **counts[campaign.id],
                 code=campaign.code,
                 business_id=campaign.business_id,
@@ -137,8 +123,7 @@ async def _admin_out(db: AsyncSession, rows: Sequence[Campaign]) -> list[Campaig
                 is_demo=campaign.business.is_demo,
                 can_edit=_can_edit(campaign),
                 figures=figures[campaign.id],
-                months=_months(campaign),
-                spend_cents=spend,
+                months=months_run(campaign),
                 cost_per_booking_cents=cost_per_booking(spend, counts[campaign.id]["bookings"]),
             )
         )
@@ -250,6 +235,16 @@ async def send(db: AsyncSession, admin: User, campaign_id: uuid.UUID) -> Campaig
         raise RuleError("Give the ad a budget first")
     if campaign.ends_on < local_today():
         raise RuleError("The last day has passed. Choose new dates first")
+    await billing.lock(db, campaign.business_id)  # so two ads never share the same money
+    await refuse_if_overdue(
+        db, campaign.business_id, "This business has an overdue invoice, so nothing new goes out"
+    )
+    free = (await balance(db, campaign.business_id)).available_cents
+    if campaign.kind == CampaignKind.ad and campaign.budget_cents > free:
+        raise RuleError(
+            f"The budget is {rand(campaign.budget_cents)}, but this business has "
+            f"{rand(max(0, free))} paid in and free for ads"
+        )
     campaign.status, campaign.sent_at, campaign.owner_note = S.sent, utc_now(), ""
     _log(db, admin, "campaign.sent", campaign)
     db.add(Job(kind="owner_approve_ad", campaign_id=campaign.id))
@@ -262,7 +257,7 @@ async def stop(db: AsyncSession, admin: User, campaign_id: uuid.UUID) -> Campaig
     if state_of(campaign) in (CampaignState.stopped, CampaignState.ended):
         raise RuleError("This one is already over")
     _log(db, admin, "campaign.stopped", campaign, old=campaign.status)
-    campaign.status = S.stopped
+    campaign.status, campaign.stopped_on = S.stopped, local_today()
     await db.commit()
     return await get(db, campaign_id)
 
@@ -274,7 +269,7 @@ async def save_figures(
     if campaign.approved_at is None:
         raise RuleError("The owner has not approved this one, so it cannot have run")
     month = month_start(data.month)
-    if month not in _months(campaign):
+    if month not in months_run(campaign):
         raise RuleError("It did not run in that month")
     if campaign.kind == CampaignKind.post and data.spend_cents:
         raise RuleError("A post is free. Make an ad to spend money")
@@ -334,7 +329,14 @@ async def list_for_owner(db: AsyncSession, business: Business) -> list[OwnerCamp
         .order_by((Campaign.status == S.sent).desc(), Campaign.starts_on.desc())
         .limit(100)
     )
-    return [_owner_out(row) for row in rows]
+    ads = rows.all()
+    totals = await db.execute(
+        select(CampaignFigures.campaign_id, func.sum(CampaignFigures.spend_cents))
+        .where(CampaignFigures.campaign_id.in_([ad.id for ad in ads]))
+        .group_by(CampaignFigures.campaign_id)
+    )
+    spend = {key: int(total) for key, total in totals}
+    return [_owner_out(ad, spend.get(ad.id, 0)) for ad in ads]
 
 
 async def answer(
@@ -345,10 +347,12 @@ async def answer(
         raise RuleError("This has changed. Refresh the page and look again")
     if data.answer == "approved" and campaign.ends_on < local_today():
         raise RuleError("The last day of this one has passed")
+    if data.answer == "approved":
+        await refuse_if_overdue(db, business.id, "Please pay your open invoice first")
     campaign.status, campaign.owner_note = S(data.answer), data.note
     if data.answer == "approved":
         campaign.approved_at = utc_now()
     _log(db, owner, f"campaign.{data.answer}", campaign, note=data.note, **_content(campaign))
-    result = _owner_out(campaign)
+    result = _owner_out(campaign, 0)  # it has not run yet
     await db.commit()
     return result
