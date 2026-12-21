@@ -74,7 +74,10 @@ services:
   web:
     build:
       context: ./frontend
-      args: { API_URL: "http://api:8000", SITE_URL: "${SITE_URL:-http://localhost:3100}" }
+      args:
+        API_URL: http://api:8000
+        SITE_URL: ${SITE_URL:-http://localhost:3100}
+        PREVIEW_LANGUAGES: ${PREVIEW_LANGUAGES:-false}
     environment:
       API_URL: http://api:8000
       SITE_URL: ${SITE_URL:-http://localhost:3100}

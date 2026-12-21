@@ -1,0 +1,230 @@
+{
+  "building-repairs": {
+    "xh": "Ulwakhiwo nolungiso",
+    "af": "Bou en herstel"
+  },
+  "power-water-security": {
+    "xh": "Umbane, amanzi nokhuseleko",
+    "af": "Krag, water en sekuriteit"
+  },
+  "home-garden": {
+    "xh": "Ikhaya negadi",
+    "af": "Huis en tuin"
+  },
+  "appliances-tech": {
+    "xh": "Izixhobo zombane neteknoloji",
+    "af": "Toestelle en tegnologie"
+  },
+  "vehicles": {
+    "xh": "Izithuthi",
+    "af": "Voertuie"
+  },
+  "personal-events": {
+    "xh": "Ezobuqu nemisitho",
+    "af": "Persoonlik en geleenthede"
+  },
+  "aircon-refrigeration": {
+    "xh": "Ii-aircon neefriji",
+    "af": "Lugversorging en verkoeling"
+  },
+  "appliance-repair": {
+    "xh": "Ukulungiswa kwezixhobo zombane",
+    "af": "Herstel van toestelle"
+  },
+  "auto-electricians": {
+    "xh": "Oosombane beemoto",
+    "af": "Motorelektrisiëns"
+  },
+  "bakers": {
+    "xh": "Ababhaki",
+    "af": "Bakkers"
+  },
+  "barbers": {
+    "xh": "Abachebi beenwele",
+    "af": "Haarkappers vir mans"
+  },
+  "boreholes-tanks": {
+    "xh": "Imingxuma yamanzi neetanki",
+    "af": "Boorgate en tenks"
+  },
+  "builders": {
+    "xh": "Abakhi",
+    "af": "Bouers"
+  },
+  "cctv-alarms": {
+    "xh": "Iikhamera nee-alam",
+    "af": "Kameras en alarms"
+  },
+  "car-wash": {
+    "xh": "Ukuhlanjwa kweemoto",
+    "af": "Motorwas"
+  },
+  "carpenters": {
+    "xh": "Abachweli",
+    "af": "Skrynwerkers"
+  },
+  "carpet-upholstery-cleaning": {
+    "xh": "Ukucocwa kweekhaphethi neesofa",
+    "af": "Skoonmaak van matte en meubels"
+  },
+  "caterers": {
+    "xh": "Abaphekeli bemisitho",
+    "af": "Spyseniers"
+  },
+  "ceilings-drywall": {
+    "xh": "Iisilingi needonga ezomileyo",
+    "af": "Plafonne en droëmure"
+  },
+  "cellphone-computer-repair": {
+    "xh": "Ukulungiswa kweeselfowuni neekhompyutha",
+    "af": "Herstel van selfone en rekenaars"
+  },
+  "cleaners": {
+    "xh": "Abacoci",
+    "af": "Skoonmakers"
+  },
+  "djs": {
+    "xh": "OoDJ",
+    "af": "DJ’s"
+  },
+  "dstv-satellite": {
+    "xh": "I-DStv nesathelayithi",
+    "af": "DStv en satelliet"
+  },
+  "dressmakers": {
+    "xh": "Abathungi",
+    "af": "Kleremakers"
+  },
+  "driving-schools": {
+    "xh": "Izikolo zokuqhuba",
+    "af": "Bestuurskole"
+  },
+  "electricians": {
+    "xh": "Oosombane",
+    "af": "Elektrisiëns"
+  },
+  "garden-services": {
+    "xh": "Iinkonzo zegadi",
+    "af": "Tuindienste"
+  },
+  "gas-installers": {
+    "xh": "Abafakeli begesi",
+    "af": "Gasinstalleerders"
+  },
+  "gates-garage-doors": {
+    "xh": "Amasango neengcango zegaraji",
+    "af": "Hekke en motorhuisdeure"
+  },
+  "geysers": {
+    "xh": "Iigiza",
+    "af": "Geisers"
+  },
+  "glaziers": {
+    "xh": "Abafaki beeglasi",
+    "af": "Glaswerkers"
+  },
+  "hairdressers": {
+    "xh": "Abalungisi beenwele",
+    "af": "Haarkappers"
+  },
+  "handymen": {
+    "xh": "Abalungisi bezinto ngezinto",
+    "af": "Nutsmanne"
+  },
+  "internet-installers": {
+    "xh": "Abafakeli be-intanethi",
+    "af": "Internetinstalleerders"
+  },
+  "locksmiths": {
+    "xh": "Abalungisi bezitshixo",
+    "af": "Slotmakers"
+  },
+  "mobile-mechanics": {
+    "xh": "Oomakhenikhi abeza kuwe",
+    "af": "Mobiele werktuigkundiges"
+  },
+  "movers": {
+    "xh": "Abathuthi bempahla",
+    "af": "Verhuisers"
+  },
+  "nails-beauty": {
+    "xh": "Iinzipho nobuhle",
+    "af": "Naels en skoonheid"
+  },
+  "painters": {
+    "xh": "Abapeyinti",
+    "af": "Verwers"
+  },
+  "panel-beaters": {
+    "xh": "Abakhandi beemoto",
+    "af": "Paneelkloppers"
+  },
+  "pavers": {
+    "xh": "Abafaki bepeyivingi",
+    "af": "Plaveiers"
+  },
+  "pest-control": {
+    "xh": "Ukubulawa kwezinambuzane",
+    "af": "Plaagbeheer"
+  },
+  "photographers": {
+    "xh": "Abafoti",
+    "af": "Fotograwe"
+  },
+  "plasterers": {
+    "xh": "Abatyabeki",
+    "af": "Pleisteraars"
+  },
+  "plumbers": {
+    "xh": "Abatywini bemibhobho",
+    "af": "Loodgieters"
+  },
+  "pools": {
+    "xh": "Amachibi okuqubha",
+    "af": "Swembaddens"
+  },
+  "roofers": {
+    "xh": "Abafuleli",
+    "af": "Dakwerkers"
+  },
+  "rubble-removal": {
+    "xh": "Ukuthuthwa kwenkunkuma yokwakha",
+    "af": "Rommelverwydering"
+  },
+  "solar-inverters": {
+    "xh": "Umbane welanga nee-inverter",
+    "af": "Sonkrag en omsetters"
+  },
+  "tents-decor": {
+    "xh": "Iintente nomhombiso",
+    "af": "Tente en dekor"
+  },
+  "tilers": {
+    "xh": "Abafaki beethayile",
+    "af": "Teëlers"
+  },
+  "towing": {
+    "xh": "Ukutsalwa kweemoto",
+    "af": "Insleepdienste"
+  },
+  "tree-felling": {
+    "xh": "Ukugawulwa kwemithi",
+    "af": "Boomafsaag"
+  },
+  "tutors": {
+    "xh": "Abafundisi babucala",
+    "af": "Tutors"
+  },
+  "tyres": {
+    "xh": "Amavili",
+    "af": "Bande"
+  },
+  "waterproofing": {
+    "xh": "Ukuvalwa kokuvuza",
+    "af": "Waterdigting"
+  },
+  "welders": {
+    "xh": "Abaweldi",
+    "af": "Sweisers"
+  }
+}

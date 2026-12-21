@@ -2,7 +2,7 @@
 API = docker compose exec -T api
 WEB = cd frontend && npm run -s
 
-.PHONY: up down migrate revision seed admin test test-api test-web e2e lint lint-api lint-web api-client emails
+.PHONY: up down migrate revision seed admin test test-api test-web e2e lint lint-api lint-web api-client translations emails
 
 up:
 	docker compose up -d --build --wait
@@ -44,6 +44,10 @@ lint-web:
 api-client:
 	$(API) python -m app.export_openapi > frontend/openapi.json
 	$(WEB) api-client
+
+# Sheets for the people who check the isiXhosa and Afrikaans texts. See docs/translations.md.
+translations:
+	$(WEB) translations
 
 # Without SMTP_HOST, emails are written to files. This shows the latest five.
 emails:

@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Link } from "@/lib/navigation";
 
 type Props = { name: string; slug: string; className?: string };
 
@@ -13,7 +13,7 @@ export function BookButton({ name, slug, className }: Props) {
       aria-label={t("bookLabel", { name })}
       rel="nofollow"
       prefetch={false}
-      className={cn(buttonVariants(), className)}
+      className={cn(buttonVariants({ variant: "highlight" }), className)}
     >
       {t("book")}
     </Link>

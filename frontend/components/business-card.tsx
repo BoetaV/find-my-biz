@@ -1,5 +1,4 @@
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { BookButton } from "@/components/book-button";
 import { DemoBadge } from "@/components/demo-badge";
 import { Photo } from "@/components/photo";
@@ -8,6 +7,7 @@ import { VerifiedBadge } from "@/components/verified-badge";
 import { WhatsappButton } from "@/components/whatsapp-button";
 import type { components } from "@/lib/api/schema";
 import { formatRand } from "@/lib/format";
+import { Link } from "@/lib/navigation";
 
 const SHOWN_AREAS = 3;
 
@@ -16,7 +16,7 @@ export function BusinessCard({ business }: { business: components["schemas"]["Bu
   const shown = business.areas.slice(0, SHOWN_AREAS).join(", ");
   const more = business.areas.length - SHOWN_AREAS;
   return (
-    <li className="grid grid-rows-[auto_1fr] overflow-hidden rounded-xl border">
+    <li className="grid grid-rows-[auto_1fr] overflow-hidden rounded-2xl border-2">
       {business.photo ? (
         <Photo
           photo={business.photo}

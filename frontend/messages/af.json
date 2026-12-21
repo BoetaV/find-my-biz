@@ -1,0 +1,420 @@
+{
+  "Meta": {
+    "title": "Khangela: plaaslike dienste in die Oos-Kaap",
+    "description": "Vind en bespreek loodgieters, elektrisiëns, skoonmakers en ander plaaslike dienste in die Oos-Kaap."
+  },
+  "Languages": {
+    "label": "Taal",
+    "draft": "Konsepvertaling. Iemand wat Afrikaans vlot praat, moet dit nog nagaan."
+  },
+  "Nav": {
+    "home": "Khangela se tuisblad",
+    "skip": "Gaan na die inhoud",
+    "login": "Meld aan",
+    "logout": "Meld af",
+    "main": "Hoofkieslys",
+    "find": "Vind ’n diens",
+    "business": "Vir besighede",
+    "pricing": "Pryse"
+  },
+  "Footer": {
+    "label": "Meer bladsye",
+    "about": "Khangela is isiXhosa vir “soek”. Gemaak in die Oos-Kaap."
+  },
+  "Home": {
+    "heading": "Vind plaaslike hande. Bespreek die tyd.",
+    "intro": "Loodgieters, elektrisiëns, verwers, bouers en meer, hier in die Oos-Kaap. Kies ’n tyd aanlyn of stuur ’n WhatsApp.",
+    "cta": "Lys jou besigheid",
+    "tradesHeading": "Wat ook al gedoen moet word",
+    "error": "Ons kon nie die dienste laai nie. Verfris asseblief die bladsy.",
+    "loading": "Laai tans…",
+    "stepsHeading": "Gratis vir kliënte, geen rekening nodig nie",
+    "businessHeading": "Jy doen die werk. Ons help mense om jou te vind.",
+    "pricesHeading": "Begin gratis. Betaal wanneer jy advertensies wil hê.",
+    "pricesIntro": "Van maand tot maand. Kanselleer enige tyd. Geen kommissie op jou werk nie.",
+    "ctaHeading": "Sit jou besigheid op Khangela",
+    "ctaBody": "Hou jou besigheid se naam, jou WhatsApp-nommer en ’n paar foto’s van jou werk gereed.",
+    "example": {
+      "label": "Voorbeeld van ’n bladsy",
+      "name": "Jou Loodgieterbesigheid",
+      "services": "Lekke, geisers, verstopte dreine",
+      "day": "Dinsdag",
+      "request": "Vra 10:30",
+      "whatsapp": "Eerder WhatsApp"
+    },
+    "steps": {
+      "search": {
+        "title": "Soek",
+        "text": "Kies die diens en jou dorp."
+      },
+      "choose": {
+        "title": "Kies",
+        "text": "Sien hul werk, pryse, gebiede en wat ons nagegaan het."
+      },
+      "book": {
+        "title": "Bespreek",
+        "text": "Vra ’n tyd of stuur ’n WhatsApp. Hulle bevestig met jou."
+      }
+    },
+    "business": {
+      "page": {
+        "title": "Jou eie bladsy",
+        "text": "Dienste, pryse, foto’s, ure en die gebiede waar jy werk, op een skakel wat jy kan deel."
+      },
+      "bookings": {
+        "title": "Aanlyn besprekings",
+        "text": "Kliënte vra ’n tyd wanneer jy beskikbaar is. Jy bevestig dit of sê nee."
+      },
+      "whatsapp": {
+        "title": "WhatsApp-skakel",
+        "text": "Een tik vanaf Facebook of jou bladsy maak ’n gesprek met jou oop, met die boodskap reeds begin."
+      },
+      "ads": {
+        "title": "Advertensies vir jou gemaak",
+        "text": "Ons ontwerp en plaas weeklikse of maandelikse advertensies op Facebook en Instagram. Jy keur elkeen eers goed."
+      },
+      "results": {
+        "title": "Resultate wat jy kan lees",
+        "text": "Een bladsy per maand: wat jy bestee het, en hoeveel mense getik, gevra en bespreek het."
+      }
+    },
+    "report": {
+      "label": "Voorbeeld van ’n maandverslag",
+      "title": "Januarie: advertensie vir geiserherstel",
+      "taps": "WhatsApp-tikke",
+      "leads": "Navrae",
+      "bookings": "Bevestigde besprekings",
+      "note": "Ons tel nooit ’n tik as ’n bespreking nie."
+    }
+  },
+  "Form": {
+    "name": "Jou naam",
+    "email": "E-pos",
+    "phone": "Selfoonnommer",
+    "phoneHint": "Byvoorbeeld 082 123 4567",
+    "password": "Wagwoord",
+    "passwordHint": "Ten minste 10 karakters",
+    "purpose": "Ons gebruik hierdie besonderhede om jou rekening te bestuur en jou oor jou inskrywing te kontak. Ons stuur nie vir jou bemarking nie.",
+    "errors": {
+      "name": "Tik jou naam in",
+      "email": "Tik ’n geldige e-posadres in, byvoorbeeld naam@voorbeeld.com",
+      "phone": "Tik ’n geldige foonnommer in, byvoorbeeld 082 123 4567",
+      "password": "Gebruik ten minste 10 karakters",
+      "passwordRequired": "Tik jou wagwoord in",
+      "invalid": "Gaan asseblief jou besonderhede na en probeer weer.",
+      "badLogin": "Die e-posadres of wagwoord is verkeerd",
+      "emailTaken": "Daardie e-posadres het reeds ’n rekening. Meld eerder aan.",
+      "tooMany": "Te veel pogings. Wag asseblief ’n paar minute en probeer weer.",
+      "network": "Ons kon nie Khangela bereik nie. Gaan jou verbinding na en probeer weer.",
+      "generic": "Dit het nie gewerk nie. Probeer asseblief weer."
+    }
+  },
+  "Login": {
+    "heading": "Meld aan",
+    "submit": "Meld aan",
+    "submitting": "Meld tans aan…",
+    "switch": "Nuut by Khangela?",
+    "switchLink": "Skep ’n rekening"
+  },
+  "Register": {
+    "heading": "Skep jou besigheidsrekening",
+    "submit": "Skep rekening",
+    "submitting": "Skep tans rekening…",
+    "switch": "Het jy reeds ’n rekening?",
+    "switchLink": "Meld aan"
+  },
+  "Error": {
+    "heading": "Iets het verkeerd geloop",
+    "body": "Hierdie bladsy het nie gelaai nie. Probeer asseblief weer.",
+    "retry": "Probeer weer",
+    "notFound": "Ons kon nie daardie bladsy vind nie",
+    "home": "Gaan na die tuisblad"
+  },
+  "Search": {
+    "trade": "Wat het jy nodig?",
+    "tradePlaceholder": "Kies ’n diens",
+    "place": "Waar is jy?",
+    "placeHint": "Dorp of voorstad",
+    "submit": "Soek",
+    "notFoundHeading": "Ons kon nie daardie plek vind nie",
+    "notFoundBody": "Gaan die spelling na, of probeer die naam van die naaste dorp. Ou en nuwe dorpsname werk albei.",
+    "unavailable": "Jy kan nie nou soek nie. Verfris asseblief die bladsy."
+  },
+  "Results": {
+    "title": "{trade} in {place}",
+    "description": "Vergelyk {trade} in {place}, Oos-Kaap. Sien pryse, gebiede en watter registrasies nagegaan is.",
+    "formerly": "Ook bekend as {names}",
+    "count": "{count, plural, one {# besigheid} other {# besighede}}",
+    "order": "Die volgorde verander elke dag. Dit is nie ’n ranglys nie.",
+    "empty": "Nog geen {trade} in {place} nie.",
+    "nearby": "Probeer ’n plek wat dit het:",
+    "again": "Soek weer",
+    "previous": "Vorige bladsy",
+    "next": "Volgende bladsy",
+    "areas": "Werk in {areas}",
+    "moreAreas": "{areas} en nog {count}",
+    "from": "Vanaf {price}",
+    "quote": "Prys op aanvraag",
+    "view": "Sien profiel",
+    "noPhoto": "Nog geen foto nie"
+  },
+  "Profile": {
+    "whatsapp": "WhatsApp",
+    "whatsappLabel": "WhatsApp {name}",
+    "message": "Hallo {name}, ek het julle op Khangela gekry. Ek wil graag bespreek.",
+    "demoNotice": "Dit is ’n voorbeeld, nie ’n regte besigheid nie.",
+    "services": "Dienste en pryse",
+    "from": "vanaf {price}",
+    "quote": "Kwotasie",
+    "callout": "Uitroepfooi {price}",
+    "photos": "Foto’s van ons werk",
+    "photoAlt": "Foto {number} van werk deur {name}",
+    "verification": "Wat ons nagegaan het",
+    "checkedOn": "Nommer op {date} teen die register nagegaan",
+    "notChecked": "Ons het geen registrasie vir hierdie besigheid nagegaan nie. Vra om dit te sien as jou werk dit vereis.",
+    "hours": "Ure",
+    "closed": "Toe",
+    "areas": "Gebiede",
+    "description": "{trades} in {areas}. Sien dienste, pryse en ure, en kontak {name} op Khangela.",
+    "book": "Bespreek",
+    "bookLabel": "Bespreek {name}",
+    "messageRef": "Hallo {name}, ek het julle op Khangela gekry. Ek wil graag bespreek. Ref: {code}",
+    "reviews": "Resensies",
+    "noReviews": "Nog geen resensies nie. Net kliënte wat hier bespreek het, kan een skryf.",
+    "reviewsHint": "Net kliënte wie se bespreking op Khangela afgehandel is, kan ’n resensie skryf.",
+    "newest": "Dit is die {count} nuutstes."
+  },
+  "Registration": {
+    "electrical": "Geregistreerde elektriese kontrakteur",
+    "plumbing": "Geregistreerde loodgieter (PIRB)",
+    "gas": "Geregistreerde gasinstalleerder (SAQCC Gas)",
+    "home_builder": "Geregistreerde huisbouer (NHBRC)",
+    "badge": "Nagegaan: {name}"
+  },
+  "Status": {
+    "demo": "Voorbeeld"
+  },
+  "Days": {
+    "0": "Maandag",
+    "1": "Dinsdag",
+    "2": "Woensdag",
+    "3": "Donderdag",
+    "4": "Vrydag",
+    "5": "Saterdag",
+    "6": "Sondag"
+  },
+  "Dates": {
+    "days": {
+      "0": "Maandag",
+      "1": "Dinsdag",
+      "2": "Woensdag",
+      "3": "Donderdag",
+      "4": "Vrydag",
+      "5": "Saterdag",
+      "6": "Sondag"
+    },
+    "daysShort": {
+      "0": "Ma",
+      "1": "Di",
+      "2": "Wo",
+      "3": "Do",
+      "4": "Vr",
+      "5": "Sa",
+      "6": "So"
+    },
+    "months": {
+      "1": "Januarie",
+      "2": "Februarie",
+      "3": "Maart",
+      "4": "April",
+      "5": "Mei",
+      "6": "Junie",
+      "7": "Julie",
+      "8": "Augustus",
+      "9": "September",
+      "10": "Oktober",
+      "11": "November",
+      "12": "Desember"
+    },
+    "monthsShort": {
+      "1": "Jan",
+      "2": "Feb",
+      "3": "Mrt",
+      "4": "Apr",
+      "5": "Mei",
+      "6": "Jun",
+      "7": "Jul",
+      "8": "Aug",
+      "9": "Sep",
+      "10": "Okt",
+      "11": "Nov",
+      "12": "Des"
+    }
+  },
+  "Book": {
+    "title": "Bespreek {name}",
+    "toProfile": "Terug na profiel",
+    "unavailable": "Hierdie besigheid neem nie nou aanlyn besprekings nie.",
+    "ask": "Wil jy eers vra?",
+    "progress": "Stap {number} van {total}",
+    "steps": {
+      "service": "Wat het jy nodig?",
+      "time": "Wanneer?",
+      "details": "Jou besonderhede",
+      "confirm": "Gaan na en stuur"
+    },
+    "summary": {
+      "service": "Diens",
+      "time": "Tyd",
+      "contact": "Jy",
+      "area": "Gebied",
+      "problem": "Die probleem",
+      "whatsapp": "WhatsApp"
+    },
+    "loadingTimes": "Laai tans vry tye…",
+    "timesFailed": "Ons kon nie die vry tye laai nie.",
+    "retry": "Probeer weer",
+    "chooseDay": "Kies ’n dag",
+    "timesOn": "Vry tye op {day}",
+    "noTimes": "Geen vry tye in hierdie twee weke nie.",
+    "earlier": "Vroeër datums",
+    "later": "Later datums",
+    "purpose": "Ons gee hierdie besonderhede vir {name} sodat hulle jou kan antwoord en die werk kan doen. Ons stuur nie vir jou bemarking nie.",
+    "suburb": "Voorstad of dorp",
+    "suburbHint": "Waar die werk is. Jy kan die volle adres later gee.",
+    "problem": "Wat is die probleem? (opsioneel)",
+    "problemHint": "’n Sin of twee help hulle om die regte gereedskap te bring",
+    "email": "E-pos (opsioneel)",
+    "emailHint": "Vul dit in as jy die antwoord en ’n herinnering per e-pos wil kry. Ná die werk vra ons een keer hoe dit gegaan het.",
+    "check": "Gaan jou versoek na",
+    "notConfirmed": "Dit is ’n versoek. {name} moet nog die tyd bevestig.",
+    "send": "Stuur versoek",
+    "sending": "Stuur tans…",
+    "changeTime": "Verander tyd",
+    "changeDetails": "Verander besonderhede",
+    "back": "Terug",
+    "errors": {
+      "name": "Tik jou naam in",
+      "phone": "Tik ’n geldige foonnommer in, byvoorbeeld 082 123 4567",
+      "suburb": "Tik die voorstad of dorp in waar die werk is",
+      "details": "Gebruik hoogstens 1000 karakters",
+      "email": "Tik ’n geldige e-posadres in, of los dit leeg"
+    },
+    "whatsappConsent": "Ja, Khangela mag vir my WhatsApp-boodskappe oor hierdie bespreking met {name} stuur: die antwoord, ’n herinnering en veranderinge. Geen advertensies nie. Ek kan dit enige tyd stop.",
+    "whatsappOn": "Stuur vir my boodskappe oor hierdie bespreking"
+  },
+  "Booking": {
+    "title": "Jou bespreking",
+    "heading": {
+      "requested": "Versoek gestuur",
+      "confirmed": "Bespreking bevestig",
+      "completed": "Werk klaar",
+      "declined": "Versoek afgewys",
+      "cancelled": "Bespreking gekanselleer",
+      "no_show": "Bespreking gemis"
+    },
+    "body": {
+      "requested": "Die tyd is nog nie bevestig nie. {name} sal op hierdie bladsy antwoord of jou kontak op die nommer wat jy gegee het.",
+      "confirmed": "{name} het hierdie tyd bevestig.",
+      "completed": "{name} het hierdie werk as klaar gemerk.",
+      "declined": "{name} kan nie op hierdie tyd help nie. Jy kan vir ’n ander tyd vra.",
+      "cancelled": "Hierdie bespreking met {name} gaan nie voort nie.",
+      "no_show": "{name} het hierdie bespreking as gemis gemerk."
+    },
+    "note": "Boodskap van {name}: {note}",
+    "business": "Besigheid",
+    "time": "Tyd",
+    "service": "Diens",
+    "area": "Gebied",
+    "details": "Die probleem",
+    "reference": "Verwysing",
+    "saveLink": "Hou die skakel na hierdie bladsy om die antwoord te sien, te kanselleer, of ná die werk te sê hoe dit gegaan het. Moenie dit deel nie: enigiemand wat dit het, kan jou bespreking kanselleer.",
+    "message": "Hallo {name}, dit gaan oor my bespreking op Khangela. Ref: {reference}",
+    "cancel": "Kanselleer bespreking",
+    "sure": "Wil jy hierdie bespreking kanselleer? Ander mense sal dan die tyd kan neem.",
+    "yesCancel": "Ja, kanselleer dit",
+    "keep": "Hou dit",
+    "yourReview": "Jou resensie",
+    "askReview": "Hoe het dit gegaan?",
+    "hiddenFor": {
+      "abuse": "Ons het hierdie resensie weens die taalgebruik vir die publiek versteek.",
+      "personal_details": "Ons het hierdie resensie vir die publiek versteek omdat dit persoonlike besonderhede bevat.",
+      "fake": "Ons het hierdie resensie vir die publiek versteek omdat dit nie oor regte werk lyk te gaan nie."
+    },
+    "whatsappOn": "Ons stuur vir jou WhatsApp-boodskappe oor hierdie bespreking.",
+    "whatsappStop": "Stop WhatsApp-boodskappe"
+  },
+  "ReviewForm": {
+    "rating": "Jou punt",
+    "ratings": {
+      "1": "1 – Baie sleg",
+      "2": "2 – Sleg",
+      "3": "3 – Gemiddeld",
+      "4": "4 – Goed",
+      "5": "5 – Baie goed"
+    },
+    "choose": "Kies ’n punt van 1 tot 5",
+    "text": "Wat moet ander mense weet? (opsioneel)",
+    "textHint": "Moenie vanne, adresse of foonnommers noem nie.",
+    "public": "Almal kan jou resensie sien, met net “{name}” as jou naam. Jy kan dit hier verander of verwyder.",
+    "replyGoes": "As jy jou resensie verander, val die besigheid se antwoord weg, omdat dit oor die ou teks was.",
+    "save": "Plaas resensie",
+    "change": "Verander resensie",
+    "remove": "Verwyder resensie"
+  },
+  "Reviews": {
+    "average": "{average} uit 5 ({count, plural, one {# resensie} other {# resensies}})",
+    "outOf": "{rating} uit 5",
+    "replyFrom": "Antwoord van {name}"
+  },
+  "Plans": {
+    "title": "Wat dit kos",
+    "intro": "’n Bladsy op Khangela is gratis, en bly gratis. Betaal net as jy wil hê ons moet vir jou adverteer.",
+    "loading": "Laai tans die pryse…",
+    "names": {
+      "free": "Gratis",
+      "promote": "Promote",
+      "grow": "Grow"
+    },
+    "perMonth": "{price} per maand",
+    "free": {
+      "page": "Jou eie bladsy met dienste, pryse en foto’s",
+      "bookings": "Besprekingsversoeke en ’n WhatsApp-knoppie",
+      "leads": "’n Lys van mense wat navraag gedoen het en waar hulle vandaan kom"
+    },
+    "allOfFree": "Alles in Gratis",
+    "short": {
+      "promote": "1 advertensie per maand op Facebook of Instagram",
+      "grow": "1 advertensie en 2 plasings elke week"
+    },
+    "report": "Elke maand ’n verslag: wat bestee is en watter besprekings ingekom het",
+    "plusAds": "Plus advertensiegeld: jy kies die bedrag, vanaf {min} per maand",
+    "howHeading": "Hoe dit werk",
+    "how": {
+      "monthly": "Van maand tot maand. Kanselleer wanneer jy wil.",
+      "separate": "Advertensiegeld gaan na Facebook en Instagram. Ons hef dit apart van ons fooi, en jy sien wat elke advertensie gekos het. Wat oorbly, bly joune vir latere advertensies.",
+      "approve": "Geen advertensie verskyn voordat jy die teks, foto, datums en begroting goedgekeur het nie.",
+      "honest": "Ons kan nie ’n aantal werke belowe nie. Ons wys jou wat elke advertensie ingebring het, ook wanneer dit min was."
+    },
+    "cta": "Voeg jou besigheid gratis by",
+    "priceLine": "<big>{price}</big> per maand",
+    "tagline": {
+      "free": "Word gevind",
+      "promote": "Een advertensie elke maand",
+      "grow": "’n Nuwe advertensie elke week"
+    },
+    "choose": {
+      "free": "Lys gratis",
+      "promote": "Kies Promote",
+      "grow": "Kies Grow"
+    }
+  },
+  "ApiErrors": {
+    "taken": "Daardie tyd is nie meer vry nie. Kies asseblief ’n ander tyd.",
+    "waiting": "Jy het reeds versoeke wat hierdie besigheid nog moet beantwoord.",
+    "changed": "Hierdie bespreking het verander. Verfris die bladsy en probeer weer.",
+    "noReview": "Jy kan nie ’n resensie oor hierdie bespreking skryf nie.",
+    "reviewHidden": "Ons het hierdie resensie versteek, en daarom kan dit nie verander word nie.",
+    "tooMany": "Te veel pogings. Wag asseblief ’n paar minute en probeer weer."
+  }
+}

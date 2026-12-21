@@ -1,27 +1,35 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { components } from "@/lib/api/schema";
+import { languageOf, pathIn } from "@/lib/languages";
+import { tradeName } from "@/lib/trade-names";
+import { cn } from "@/lib/utils";
 
 type Props = {
   categories: components["schemas"]["TradeCategoryOut"][];
   places: components["schemas"]["PlaceOut"][];
   trade?: string;
   place?: string;
+  className?: string;
 };
 
 /** A plain HTML form, so search works before (or without) JavaScript. */
-export function SearchForm({ categories, places, trade, place }: Props) {
+export function SearchForm({ categories, places, trade, place, className }: Props) {
   const t = useTranslations("Search");
+  const language = languageOf(useLocale());
   return (
     <form
-      action="/find"
+      action={pathIn(language, "/find")}
       role="search"
-      className="grid gap-4 rounded-xl bg-secondary p-4 md:grid-cols-[1fr_1fr_auto] md:items-end md:p-6"
+      className={cn(
+        "grid gap-3.5 rounded-xl bg-muted p-5 md:grid-cols-[1fr_1fr_auto] md:items-end",
+        className,
+      )}
     >
       <div className="grid gap-2">
-        <Label htmlFor="trade" className="text-base">
+        <Label htmlFor="trade" className="font-semibold">
           {t("trade")}
         </Label>
         <select
@@ -29,16 +37,16 @@ export function SearchForm({ categories, places, trade, place }: Props) {
           name="trade"
           required
           defaultValue={trade ?? ""}
-          className="h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base"
+          className="h-12 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base"
         >
           <option value="" disabled>
             {t("tradePlaceholder")}
           </option>
           {categories.map((category) => (
-            <optgroup key={category.slug} label={category.name}>
+            <optgroup key={category.slug} label={tradeName(language, category)}>
               {category.trades.map((item) => (
                 <option key={item.slug} value={item.slug}>
-                  {item.name}
+                  {tradeName(language, item)}
                 </option>
               ))}
             </optgroup>
@@ -46,7 +54,7 @@ export function SearchForm({ categories, places, trade, place }: Props) {
         </select>
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="place" className="text-base">
+        <Label htmlFor="place" className="font-semibold">
           {t("place")}
         </Label>
         <Input
@@ -70,7 +78,9 @@ export function SearchForm({ categories, places, trade, place }: Props) {
           ])}
         </datalist>
       </div>
-      <Button type="submit">{t("submit")}</Button>
+      <Button type="submit" variant="highlight" className="md:px-8">
+        {t("submit")}
+      </Button>
     </form>
   );
 }

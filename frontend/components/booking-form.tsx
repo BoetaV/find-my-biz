@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { DetailsList } from "@/components/details-list";
@@ -20,7 +20,10 @@ import {
   type Step,
   STEPS,
 } from "@/lib/booking-form";
-import { formatDay, formatTime } from "@/lib/format";
+import { useApiMessage } from "@/lib/api-message";
+import { useDates } from "@/lib/dates";
+import { formatTime } from "@/lib/format";
+import { useRouter } from "@/lib/navigation";
 import type messages from "@/messages/en.json";
 
 type ErrorKey = keyof (typeof messages)["Book"]["errors"];
@@ -36,6 +39,8 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
   const t = useTranslations("Book");
   const tf = useTranslations("Form");
   const router = useRouter();
+  const dates = useDates();
+  const say = useApiMessage();
   const wanted = useSearchParams().get("step");
   const [serviceId, setServiceId] = useState<string>();
   const [start, setStart] = useState<string>();
@@ -95,7 +100,7 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
         return; // Stay busy until the next page is there, so nobody sends twice.
       }
       const detail: unknown = (error as { detail?: unknown } | undefined)?.detail;
-      setFailure(typeof detail === "string" ? detail : tf("errors.invalid"));
+      setFailure(typeof detail === "string" ? say(detail) : tf("errors.invalid"));
     } catch {
       setFailure(tf("errors.network"));
     }
@@ -226,7 +231,7 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
             <span className="min-w-0 break-words">{t("whatsappConsent", { name })}</span>
           </label>
         )}
-        <Button type="submit" className="sm:justify-self-start">
+        <Button type="submit" variant="highlight" className="sm:justify-self-start">
           {t("check")}
         </Button>
       </form>
@@ -240,7 +245,7 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
             </dd>
             <dt>{t("summary.time")}</dt>
             <dd className="font-semibold">
-              {formatDay(start)}, {formatTime(start)}
+              {dates.day(start)}, {formatTime(start)}
             </dd>
             <dt>{t("summary.contact")}</dt>
             <dd>
@@ -267,7 +272,12 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
             {failure}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button className="w-full sm:w-auto" disabled={sending} onClick={send}>
+            <Button
+              variant="highlight"
+              className="w-full sm:w-auto"
+              disabled={sending}
+              onClick={send}
+            >
               {sending ? t("sending") : t("send")}
             </Button>
             <Button variant="outline" disabled={sending} onClick={() => go("time")}>

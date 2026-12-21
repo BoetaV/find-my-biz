@@ -11,7 +11,7 @@ The user has a burst pipe, a cheap Android phone and little data. The page must 
 - Lead with search: "What do you need?" + "Where are you?"
 - Use real photos of the business's own work. No stock photos presented as their work.
 - Define colour, type, radius and spacing once as CSS variables in the Tailwind theme. No hard-coded hex values in components.
-- One strong primary colour for **Book**. Reserve green for WhatsApp.
+- Follow `brand/Khangela logo and landing page.html`. Orange (`highlight`) for the customer's next step such as **Book**, blue for the rest. Reserve green for WhatsApp.
 - Avoid the default look: purple gradients, glass cards, three identical icon boxes, emoji as icons.
 
 ## Key screens

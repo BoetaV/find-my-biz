@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "translations": "node scripts/translations.mjs xh && node scripts/translations.mjs af",
     "api-client": "openapi-typescript openapi.json -o lib/api/schema.d.ts"
   },
   "dependencies": {

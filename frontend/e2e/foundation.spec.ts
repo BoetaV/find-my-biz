@@ -4,9 +4,17 @@ import { expectAccessible, expectNoOverflow, logIn } from "./helpers";
 for (const width of [360, 768, 1280]) {
   test(`public pages fit and are accessible at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/", "/login", "/register", "/plumbers/gqeberha", "/b/demo-algoa-plumbing"]) {
+    for (const path of [
+      "/",
+      "/login",
+      "/register",
+      "/pricing",
+      "/plumbers/gqeberha",
+      "/b/demo-algoa-plumbing",
+    ]) {
       await page.goto(path);
-      if (path === "/") await expect(page.getByText("Plumbers, Electricians")).toBeVisible();
+      if (path === "/")
+        await expect(page.getByText("Plumbers, Electricians, Builders")).toBeVisible();
       await expectNoOverflow(page);
       await expectAccessible(page);
       await page.screenshot({

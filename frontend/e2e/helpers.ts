@@ -11,6 +11,8 @@ export async function logIn(page: Page, email: string, secret = password) {
 }
 
 export async function expectAccessible(page: Page) {
+  // Next puts the title in just after the page itself.
+  await expect(page).toHaveTitle(/\S/);
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();

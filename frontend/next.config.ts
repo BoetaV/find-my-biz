@@ -4,6 +4,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // Fixed into the build, also for the browser. See lib/languages.ts.
+  env: { PREVIEW_LANGUAGES: process.env.PREVIEW_LANGUAGES === "true" ? "true" : "false" },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -27,7 +29,7 @@ const nextConfig: NextConfig = {
       },
       {
         // A booking's address is a private key. Later rules win over earlier ones.
-        source: "/booking/:path*",
+        source: "/:language(en|xh|af)?/booking/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
     ];
