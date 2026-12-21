@@ -416,5 +416,38 @@
     "noReview": "Awunakubhala luvo ngoku kubhukisha.",
     "reviewHidden": "Olu luvo silufihlile, ngoko ke alunakutshintshwa.",
     "tooMany": "Uzame kaninzi. Nceda ulinde imizuzu embalwa uze uzame kwakhona."
+  },
+  "Legal": {
+    "privacy": "Isaziso sabucala",
+    "terms": "Imiqathango yokusebenzisa",
+    "contact": "Qhagamshelana nathi",
+    "date": "Itshintshwe okokugqibela ngomhla we-{date}",
+    "draft": "Luyilo. Umcebisi wezomthetho kusafuneka alijonge eli phepha, kwaye izithuba eziphawuliweyo kusafuneka zizaliswe.",
+    "englishOnly": "Okwangoku eli phepha lingesiNgesi kuphela.",
+    "signUp": "Ngokuvula iakhawunti uyayamkela <terms>imiqathango yokusebenzisa</terms>. <privacy>Isaziso sabucala</privacy> sichaza indlela esiziphatha ngayo iinkcukacha zakho.",
+    "booking": "<privacy>Isaziso sabucala</privacy> sichaza indlela esiziphatha ngayo iinkcukacha zakho, kwaye <terms>imiqathango yokusebenzisa</terms> ichaza ukuba ukubhukisha kuthetha ntoni."
+  },
+  "Contact": {
+    "title": "Qhagamshelana nathi",
+    "intro": "Thina siqhuba iKhangela. Amashishini akuyo azimele.",
+    "reach": "Indlela yokusifumana",
+    "whatsapp": "Sithumelele i-WhatsApp",
+    "message": "Molo Khangela, ndinombuzo.",
+    "email": "I-imeyile",
+    "phone": "Ifowuni",
+    "address": "Idilesi",
+    "runBy": "IKhangela iqhutywa ngu",
+    "booking": {
+      "title": "Umbuzo malunga nokubhukisha kwakho",
+      "text": "Qhagamshelana neshishini ngokwalo: sebenzisa iqhosha le-WhatsApp kwiphepha lalo, okanye ikhonkco lakho lokubhukisha. Asinakuqinisekisa okanye sitshintshe ukubhukisha egameni lalo."
+    },
+    "page": {
+      "title": "Into engalunganga kwiphepha",
+      "text": "Sixelele ukuba ishishini alilulo eli lithi lilo, ukuba iinkcukacha aziyonyani, okanye ukuba uluvo lwaphula imigaqo. Sithumelele igama leshishini nento engalunganga."
+    },
+    "privacy": {
+      "title": "Iinkcukacha zakho zobuqu",
+      "text": "Sibuze ukuba sinantoni malunga nawe, okanye sicele ukuba siyilungise okanye siyicime. Ukulungisa nokucima akuhlawulelwa, kwaye siphendula zingaphelanga iintsuku ezingama-30."
+    }
   }
 }

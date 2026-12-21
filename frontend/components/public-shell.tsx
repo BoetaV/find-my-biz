@@ -14,6 +14,8 @@ const MENU = [
   { href: "/pricing", text: "pricing" },
 ] as const;
 
+const LEGAL = ["privacy", "terms", "contact"] as const;
+
 /** Header, languages and footer of the public pages. */
 export function PublicShell({ wide, children }: { wide?: boolean; children: ReactNode }) {
   const t = useTranslations();
@@ -77,6 +79,15 @@ export function PublicShell({ wide, children }: { wide?: boolean; children: Reac
                   className="inline-flex min-h-11 items-center underline"
                 >
                   {text === "register" ? t("Home.cta") : t(`Nav.${text}`)}
+                </Link>
+              ))}
+              {LEGAL.map((page) => (
+                <Link
+                  key={page}
+                  href={`/${page}`}
+                  className="inline-flex min-h-11 items-center underline"
+                >
+                  {t(`Legal.${page}`)}
                 </Link>
               ))}
             </nav>

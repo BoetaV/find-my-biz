@@ -416,5 +416,38 @@
     "noReview": "Jy kan nie ’n resensie oor hierdie bespreking skryf nie.",
     "reviewHidden": "Ons het hierdie resensie versteek, en daarom kan dit nie verander word nie.",
     "tooMany": "Te veel pogings. Wag asseblief ’n paar minute en probeer weer."
+  },
+  "Legal": {
+    "privacy": "Privaatheidskennisgewing",
+    "terms": "Gebruiksvoorwaardes",
+    "contact": "Kontak ons",
+    "date": "Laas verander op {date}",
+    "draft": "Konsep. ’n Regsadviseur moet hierdie bladsy nog nagaan, en die gemerkte gapings moet nog ingevul word.",
+    "englishOnly": "Hierdie bladsy is voorlopig net in Engels.",
+    "signUp": "Deur ’n rekening te skep, aanvaar jy ons <terms>gebruiksvoorwaardes</terms>. Ons <privacy>privaatheidskennisgewing</privacy> sê hoe ons met jou besonderhede werk.",
+    "booking": "Ons <privacy>privaatheidskennisgewing</privacy> sê hoe ons met jou besonderhede werk, en ons <terms>gebruiksvoorwaardes</terms> sê wat ’n bespreking beteken."
+  },
+  "Contact": {
+    "title": "Kontak ons",
+    "intro": "Ons bestuur Khangela. Die besighede daarop is onafhanklik.",
+    "reach": "Hoe om ons te bereik",
+    "whatsapp": "WhatsApp ons",
+    "message": "Hallo Khangela, ek het ’n vraag.",
+    "email": "E-pos",
+    "phone": "Telefoon",
+    "address": "Adres",
+    "runBy": "Khangela word bestuur deur",
+    "booking": {
+      "title": "’n Vraag oor jou bespreking",
+      "text": "Kontak die besigheid self: gebruik die WhatsApp-knoppie op hul bladsy, of jou besprekingskakel. Ons kan nie ’n bespreking namens hulle bevestig of verander nie."
+    },
+    "page": {
+      "title": "Iets verkeerd op ’n bladsy",
+      "text": "Sê vir ons as ’n besigheid nie is wie hulle sê hulle is nie, as inligting nie waar is nie, of as ’n resensie die reëls breek. Stuur vir ons die naam van die besigheid en wat verkeerd is."
+    },
+    "privacy": {
+      "title": "Jou persoonlike inligting",
+      "text": "Vra ons wat ons oor jou het, of vra ons om dit reg te stel of uit te vee. Regstel en uitvee kos niks, en ons antwoord binne 30 dae."
+    }
   }
 }

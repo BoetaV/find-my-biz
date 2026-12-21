@@ -9,6 +9,9 @@ for (const width of [360, 768, 1280]) {
       "/login",
       "/register",
       "/pricing",
+      "/privacy",
+      "/terms",
+      "/contact",
       "/plumbers/gqeberha",
       "/b/demo-algoa-plumbing",
     ]) {
@@ -69,4 +72,26 @@ test("a failed login keeps the email and explains the problem", async ({ page })
   await logIn(page, email, "wrong-password");
   await expect(page.getByText("Email or password is incorrect")).toBeVisible();
   await expect(page.getByLabel("Email")).toHaveValue(email);
+});
+
+test("the privacy notice, terms and contact page are one tap away", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/xh/register");
+  await expect(page.getByRole("main").getByRole("link")).toHaveCount(3);
+  for (const [path, heading] of [
+    ["/xh/privacy", "Isaziso sabucala"],
+    ["/xh/terms", "Imiqathango yokusebenzisa"],
+    ["/xh/contact", "Qhagamshelana nathi"],
+  ] as const) {
+    await page.getByRole("contentinfo").getByRole("link", { name: heading }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    // A draft is marked, and hidden from search engines.
+    await expect(page.getByText("Luyilo.").filter({ visible: true })).toHaveCount(1);
+    await expectAccessible(page);
+    await expectNoOverflow(page);
+  }
+  for (const path of ["/privacy", "/terms", "/contact"]) {
+    expect(await (await page.request.get(path)).text()).toContain('content="noindex, follow"');
+  }
 });
