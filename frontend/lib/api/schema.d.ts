@@ -262,6 +262,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/whatsapp/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop Whatsapp */
+        post: operations["stopWhatsapp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/business": {
         parameters: {
             query?: never;
@@ -1089,6 +1106,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Review */
+        post: operations["saveReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/review/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove Review */
+        post: operations["removeReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Own Reviews */
+        get: operations["listOwnReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/reviews/{review_id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply To Review */
+        post: operations["replyToReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/reviews/{review_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report Review */
+        post: operations["reportReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Reviews */
+        get: operations["listReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reviews/{review_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Review */
+        post: operations["decideReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reviews/{review_id}/remove-reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove Review Reply */
+        post: operations["removeReviewReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1110,6 +1263,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AboutThisText */
+        AboutThisText: {
+            /**
+             * Written At
+             * Format: date-time
+             */
+            written_at: string;
+        };
         /** AccountOut */
         AccountOut: {
             /**
@@ -1251,6 +1412,47 @@ export interface components {
             /** Can Publish */
             can_publish: boolean;
         };
+        /** AdminReviewOut */
+        AdminReviewOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Rating */
+            rating: number;
+            /** Text */
+            text: string;
+            /** Name */
+            name: string;
+            /** Reference */
+            reference: string;
+            /**
+             * Written At
+             * Format: date-time
+             */
+            written_at: string;
+            /** Reply */
+            reply: string | null;
+            /** Report */
+            report: string | null;
+            /** Checked At */
+            checked_at: string | null;
+            hidden_for: components["schemas"]["HiddenFor"] | null;
+            /** Business Name */
+            business_name: string;
+            /** Business Slug */
+            business_slug: string;
+            /** Is Demo */
+            is_demo: boolean;
+        };
+        /** AdminReviewPage */
+        AdminReviewPage: {
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["AdminReviewOut"][];
+        };
         /** AnswerIn */
         AnswerIn: {
             /**
@@ -1308,6 +1510,8 @@ export interface components {
              * @default
              */
             details: string;
+            /** Whatsapp Consent */
+            whatsapp_consent?: string | null;
         };
         /** BookingPage */
         BookingPage: {
@@ -1356,6 +1560,7 @@ export interface components {
             from_price_cents: number | null;
             /** Verified */
             verified: components["schemas"]["VerifiedOut"][];
+            rating: components["schemas"]["RatingOut"] | null;
         };
         /** BusinessListItem */
         BusinessListItem: {
@@ -1707,6 +1912,13 @@ export interface components {
             business_phone: string | null;
             /** Can Cancel */
             can_cancel: boolean;
+            /** Can Review */
+            can_review: boolean;
+            /** Review Name */
+            review_name: string;
+            review: components["schemas"]["OwnReviewOut"] | null;
+            /** Whatsapp Updates */
+            whatsapp_updates: boolean;
         };
         /** DaySlots */
         DaySlots: {
@@ -1751,6 +1963,12 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * HiddenFor
+         * @description The only reasons to hide a review. A low rating is not one of them.
+         * @enum {string}
+         */
+        HiddenFor: "abuse" | "personal_details" | "fake";
         /** HoursIn */
         HoursIn: {
             /** Weekday */
@@ -2004,6 +2222,9 @@ export interface components {
             invoices_overdue: number;
             /** Payments To Check */
             payments_to_check: number;
+            /** Reviews Reported */
+            reviews_reported: number;
+            whatsapp: components["schemas"]["WhatsappUse"] | null;
             /** Stages */
             stages: components["schemas"]["StageCount"][];
             /** Towns */
@@ -2056,6 +2277,19 @@ export interface components {
             /** Missing */
             missing: ("whatsapp" | "services" | "hours")[];
         };
+        /**
+         * OwnReviewOut
+         * @description A customer's own review, also when we hid it from the public.
+         */
+        OwnReviewOut: {
+            /** Rating */
+            rating: number;
+            /** Text */
+            text: string;
+            /** Reply */
+            reply: string | null;
+            hidden_for: components["schemas"]["HiddenFor"] | null;
+        };
         /** OwnerBookingOut */
         OwnerBookingOut: {
             /** Reference */
@@ -2100,6 +2334,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Whatsapp */
+            whatsapp: ("on" | "failed") | null;
             /** Actions */
             actions: components["schemas"]["BookingStatus"][];
         };
@@ -2142,6 +2378,42 @@ export interface components {
             approved_at: string | null;
             /** Owner Note */
             owner_note: string;
+        };
+        /** OwnerReviewOut */
+        OwnerReviewOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Rating */
+            rating: number;
+            /** Text */
+            text: string;
+            /** Name */
+            name: string;
+            /** Reference */
+            reference: string;
+            /**
+             * Written At
+             * Format: date-time
+             */
+            written_at: string;
+            /** Reply */
+            reply: string | null;
+            /** Report */
+            report: string | null;
+            /** Checked At */
+            checked_at: string | null;
+            hidden_for: components["schemas"]["HiddenFor"] | null;
+        };
+        /** OwnerReviewPage */
+        OwnerReviewPage: {
+            /** Total */
+            total: number;
+            rating: components["schemas"]["RatingOut"] | null;
+            /** Items */
+            items: components["schemas"]["OwnerReviewOut"][];
         };
         /**
          * PaymentMethod
@@ -2407,6 +2679,37 @@ export interface components {
             photos: components["schemas"]["PhotoOut"][];
             /** Verified */
             verified: components["schemas"]["VerifiedOut"][];
+            rating: components["schemas"]["RatingOut"] | null;
+            /** Reviews */
+            reviews: components["schemas"]["PublicReviewOut"][];
+            /** Whatsapp Updates */
+            whatsapp_updates: boolean;
+        };
+        /** PublicReviewOut */
+        PublicReviewOut: {
+            /** Name */
+            name: string;
+            /** Rating */
+            rating: number;
+            /** Text */
+            text: string;
+            /**
+             * Written At
+             * Format: date-time
+             */
+            written_at: string;
+            /** Reply */
+            reply: string | null;
+        };
+        /**
+         * RatingOut
+         * @description Always shown together: an average means little without the number of reviews.
+         */
+        RatingOut: {
+            /** Average */
+            average: number;
+            /** Count */
+            count: number;
         };
         /**
          * RegisterIn
@@ -2457,6 +2760,16 @@ export interface components {
          * @enum {string}
          */
         RegistrationType: "electrical" | "plumbing" | "gas" | "home_builder";
+        /** ReplyIn */
+        ReplyIn: {
+            /**
+             * Written At
+             * Format: date-time
+             */
+            written_at: string;
+            /** Reply */
+            reply: string;
+        };
         /** ReportAd */
         ReportAd: {
             /** Views */
@@ -2537,6 +2850,16 @@ export interface components {
             /** Published At */
             published_at: string | null;
         };
+        /** ReportReviewIn */
+        ReportReviewIn: {
+            /**
+             * Written At
+             * Format: date-time
+             */
+            written_at: string;
+            /** Reason */
+            reason: string;
+        };
         /** ReportRow */
         ReportRow: {
             /**
@@ -2579,6 +2902,27 @@ export interface components {
             reply_minutes: number | null;
             /** Replies */
             replies: number;
+        };
+        /** ReviewDecisionIn */
+        ReviewDecisionIn: {
+            /**
+             * Written At
+             * Format: date-time
+             */
+            written_at: string;
+            hidden_for: components["schemas"]["HiddenFor"] | null;
+        };
+        /** ReviewIn */
+        ReviewIn: {
+            /** Token */
+            token: string;
+            /** Rating */
+            rating: number;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
         };
         /**
          * Role
@@ -2832,6 +3176,18 @@ export interface components {
              * Format: date
              */
             checked_on: string;
+        };
+        /**
+         * WhatsappUse
+         * @description Automatic booking messages this month.
+         */
+        WhatsappUse: {
+            /** Sent */
+            sent: number;
+            /** Limit */
+            limit: number;
+            /** Not Delivered */
+            not_delivered: number;
         };
     };
     responses: never;
@@ -3236,6 +3592,39 @@ export interface operations {
         };
     };
     cancelBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerBookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stopWhatsapp: {
         parameters: {
             query?: never;
             header?: never;
@@ -4924,6 +5313,277 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    saveReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerBookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removeReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerBookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listOwnReviews: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerReviewPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replyToReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reportReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listReviews: {
+        parameters: {
+            query?: {
+                view?: "reported" | "hidden" | "all";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReviewPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decideReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removeReviewReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AboutThisText"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReviewOut"];
+                };
             };
             /** @description Validation Error */
             422: {

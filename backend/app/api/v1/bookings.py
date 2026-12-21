@@ -60,6 +60,11 @@ async def cancel_booking(data: TokenIn, db: Db) -> CustomerBookingOut:
     return await bookings.cancel_by_customer(db, data.token)
 
 
+@router.post("/bookings/whatsapp/stop", operation_id="stopWhatsapp")
+async def stop_whatsapp(data: TokenIn, db: Db) -> CustomerBookingOut:
+    return await bookings.stop_whatsapp(db, data.token)
+
+
 @owner_router.get("/bookings", operation_id="listOwnBookings")
 async def list_own_bookings(
     business: OwnBusiness,

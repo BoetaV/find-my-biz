@@ -1,7 +1,7 @@
 """Bookings. Status changes happen only here, and each one is logged."""
 
 import uuid
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
@@ -30,10 +30,11 @@ from app.schemas.booking import (
     CustomerBookingOut,
     DaySlots,
     OwnerBookingOut,
+    OwnReviewOut,
     TimeOffIn,
     TimeOffOut,
 )
-from app.services import leads, tracking
+from app.services import leads, reviews, tracking, whatsapp
 from app.services.businesses import NotFoundError, RuleError
 
 SLOT_STEP = timedelta(minutes=30)
@@ -42,6 +43,7 @@ MAX_DAYS_AHEAD = 60
 MAX_OPEN_PER_PHONE = 3
 MAX_TIME_OFF = 50
 REMINDER_BEFORE = timedelta(hours=24)
+ASK_REVIEW_AFTER = timedelta(hours=2)
 
 S = BookingStatus
 BLOCKING = (S.requested, S.confirmed)
@@ -257,6 +259,8 @@ async def request_booking(
             raise taken from exc
         raise
     booking.lead_id = (await leads.from_booking(db, business, booking, campaign)).id
+    if data.whatsapp_consent and whatsapp.offered(business):
+        whatsapp.agree(db, booking, data.whatsapp_consent)
     _log(db, booking, None, None)
     _queue(db, booking, "owner_new_request")
     _queue(db, booking, "customer_requested")
@@ -296,9 +300,16 @@ async def _change(
         _queue(db, booking, "owner_cancelled")
     elif new in (S.confirmed, S.declined, S.cancelled):
         _queue(db, booking, f"customer_{new}")
-    remind_at = booking.starts_at - REMINDER_BEFORE
-    if new is S.confirmed and booking.customer_email and remind_at > utc_now():
-        _queue(db, booking, "customer_reminder", remind_at)
+        if on_whatsapp := await whatsapp.wanted(db, booking.id):
+            _queue(db, booking, f"whatsapp_{new}")
+        remind_at = booking.starts_at - REMINDER_BEFORE
+        if new is S.confirmed and remind_at > utc_now():
+            if booking.customer_email:
+                _queue(db, booking, "customer_reminder", remind_at)
+            if on_whatsapp:
+                _queue(db, booking, "whatsapp_reminder", remind_at)
+    if new is S.completed and booking.customer_email and await reviews.can_write(db, booking):
+        _queue(db, booking, "customer_review", utc_now() + ASK_REVIEW_AFTER)
     await db.commit()
 
 
@@ -317,7 +328,8 @@ async def _by_token(db: AsyncSession, token: str, *, lock: bool = False) -> Book
     return booking
 
 
-def _customer_out(booking: Booking) -> CustomerBookingOut:
+async def _customer_out(db: AsyncSession, booking: Booking) -> CustomerBookingOut:
+    review = await reviews.of_booking(db, booking)
     shared = set(OwnerBookingOut.model_fields) & set(CustomerBookingOut.model_fields)
     return CustomerBookingOut.model_validate(
         {
@@ -326,18 +338,42 @@ def _customer_out(booking: Booking) -> CustomerBookingOut:
             "business_slug": booking.business.slug,
             "business_phone": booking.business.whatsapp_phone,
             "can_cancel": S.cancelled in _allowed(booking, owner=False),
+            "can_review": await reviews.can_write(db, booking),
+            "whatsapp_updates": await whatsapp.wanted(db, booking.id),
+            "review_name": reviews.first_name(booking),
+            "review": OwnReviewOut.model_validate(review) if review else None,
         }
     )
 
 
 async def for_customer(db: AsyncSession, token: str) -> CustomerBookingOut:
-    return _customer_out(await _by_token(db, token))
+    return await _customer_out(db, await _by_token(db, token))
 
 
 async def cancel_by_customer(db: AsyncSession, token: str) -> CustomerBookingOut:
     booking = await _by_token(db, token, lock=True)
     await _change(db, booking, S.cancelled, actor=None, note="")
-    return _customer_out(booking)
+    return await _customer_out(db, booking)
+
+
+async def stop_whatsapp(db: AsyncSession, token: str) -> CustomerBookingOut:
+    booking = await _by_token(db, token)
+    await whatsapp.stop(db, booking)
+    return await _customer_out(db, booking)
+
+
+async def review_by_customer(
+    db: AsyncSession, token: str, rating: int, words: str
+) -> CustomerBookingOut:
+    booking = await _by_token(db, token, lock=True)
+    await reviews.save(db, booking, rating, words)
+    return await _customer_out(db, booking)
+
+
+async def remove_review_by_customer(db: AsyncSession, token: str) -> CustomerBookingOut:
+    booking = await _by_token(db, token, lock=True)
+    await reviews.remove(db, booking)
+    return await _customer_out(db, booking)
 
 
 # --- Owner ---
@@ -356,14 +392,20 @@ def _in_view(view: View) -> ColumnElement[bool]:
     return Booking.status.not_in(BLOCKING)
 
 
-def _owner_out(booking: Booking) -> OwnerBookingOut:
-    fields = set(OwnerBookingOut.model_fields) - {"actions"}
-    return OwnerBookingOut.model_validate(
-        {
-            **{field: getattr(booking, field) for field in fields},
-            "actions": _allowed(booking, owner=True),
-        }
-    )
+async def _owner_out(db: AsyncSession, bookings: Iterable[Booking]) -> list[OwnerBookingOut]:
+    rows = list(bookings)
+    fields = set(OwnerBookingOut.model_fields) - {"actions", "whatsapp"}
+    on_whatsapp = await whatsapp.states(db, [b.id for b in rows])
+    return [
+        OwnerBookingOut.model_validate(
+            {
+                **{field: getattr(booking, field) for field in fields},
+                "whatsapp": on_whatsapp.get(booking.id),
+                "actions": _allowed(booking, owner=True),
+            }
+        )
+        for booking in rows
+    ]
 
 
 async def _count(db: AsyncSession, *where: ColumnElement[bool]) -> int:
@@ -378,7 +420,7 @@ async def list_for_owner(
     rows = await db.scalars(
         select(Booking).where(*where).order_by(order, Booking.id).limit(limit).offset(offset)
     )
-    return BookingPage(total=await _count(db, *where), items=[_owner_out(b) for b in rows])
+    return BookingPage(total=await _count(db, *where), items=await _owner_out(db, rows))
 
 
 async def summary(db: AsyncSession, business: Business) -> BookingSummary:
@@ -397,7 +439,7 @@ async def summary(db: AsyncSession, business: Business) -> BookingSummary:
     return BookingSummary(
         requests=await _count(db, mine, _in_view("requests")),
         unfinished=await _count(db, mine, _in_view("unfinished")),
-        today=[_owner_out(b) for b in today],
+        today=await _owner_out(db, today),
     )
 
 
@@ -417,7 +459,8 @@ async def change_by_owner(
     if booking is None:
         raise NotFoundError
     await _change(db, booking, status, actor=owner, note=note)
-    return _owner_out(booking)
+    [out] = await _owner_out(db, [booking])
+    return out
 
 
 # --- Time off ---

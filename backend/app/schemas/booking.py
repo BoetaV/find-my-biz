@@ -1,11 +1,12 @@
 import uuid
 from datetime import date, datetime
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, StringConstraints, model_validator
 
 from app.models.booking import BookingStatus
 from app.models.business import PriceType
+from app.models.review import HiddenFor
 from app.schemas.auth import Email, Name, Phone
 from app.schemas.business import FromRow, Strict
 
@@ -25,6 +26,8 @@ class BookingIn(Strict):
     email: Email | None = None
     suburb: Annotated[str, StringConstraints(min_length=2, max_length=120)]
     details: Annotated[str, StringConstraints(max_length=1000)] = ""
+    # The words beside the box the customer ticked. None when they did not tick it.
+    whatsapp_consent: Annotated[str, StringConstraints(min_length=20, max_length=400)] | None = None
 
 
 class TokenIn(Strict):
@@ -45,6 +48,15 @@ class _BookingFields(FromRow):
     details: str
 
 
+class OwnReviewOut(FromRow):
+    """A customer's own review, also when we hid it from the public."""
+
+    rating: int
+    text: str
+    reply: str | None
+    hidden_for: HiddenFor | None
+
+
 class CustomerBookingOut(_BookingFields):
     """What the customer sees through their private link."""
 
@@ -52,6 +64,11 @@ class CustomerBookingOut(_BookingFields):
     business_slug: str
     business_phone: str | None
     can_cancel: bool
+    can_review: bool
+    # How the public would see the customer's name.
+    review_name: str
+    review: OwnReviewOut | None
+    whatsapp_updates: bool
 
 
 class BookedOut(FromRow):
@@ -64,6 +81,8 @@ class OwnerBookingOut(_BookingFields):
     customer_phone: str
     customer_email: str | None
     created_at: datetime
+    # Whether we send this customer WhatsApp messages, and whether the last one failed.
+    whatsapp: Literal["on", "failed"] | None
     # What the owner may change the status to right now.
     actions: list[BookingStatus]
 

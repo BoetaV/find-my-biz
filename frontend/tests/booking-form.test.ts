@@ -1,7 +1,14 @@
 import { expect, it } from "vitest";
 import { bookingSchema, currentStep } from "@/lib/booking-form";
 
-const filled = { name: "Sipho", phone: "082 123 4567", suburb: "Walmer", details: "", email: "" };
+const filled = {
+  name: "Sipho",
+  phone: "082 123 4567",
+  suburb: "Walmer",
+  details: "",
+  email: "",
+  whatsapp: false,
+};
 
 it("needs only a name, a phone number and an area", () => {
   expect(bookingSchema.safeParse(filled).success).toBe(true);

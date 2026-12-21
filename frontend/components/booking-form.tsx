@@ -24,9 +24,15 @@ import { formatDay, formatTime } from "@/lib/format";
 import type messages from "@/messages/en.json";
 
 type ErrorKey = keyof (typeof messages)["Book"]["errors"];
-type Props = { slug: string; name: string; services: components["schemas"]["ServiceOut"][] };
+type Props = {
+  slug: string;
+  name: string;
+  services: components["schemas"]["ServiceOut"][];
+  /** Whether we can send booking messages on WhatsApp. */
+  whatsapp: boolean;
+};
 
-export function BookingForm({ slug, name, services }: Props) {
+export function BookingForm({ slug, name, services, whatsapp }: Props) {
   const t = useTranslations("Book");
   const tf = useTranslations("Form");
   const router = useRouter();
@@ -39,7 +45,7 @@ export function BookingForm({ slug, name, services }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const { register, handleSubmit, formState } = useForm<BookingValues>({
     resolver: zodResolver(bookingSchema),
-    defaultValues: { name: "", phone: "", suburb: "", details: "", email: "" },
+    defaultValues: { name: "", phone: "", suburb: "", details: "", email: "", whatsapp: false },
   });
   const { errors } = formState;
   const message = (key?: string) => key && t(`errors.${key as ErrorKey}`);
@@ -73,8 +79,13 @@ export function BookingForm({ slug, name, services }: Props) {
       const { data, error } = await api.POST("/api/v1/businesses/{slug}/bookings", {
         params: { path: { slug } },
         body: {
-          ...details,
+          name: details.name,
+          phone: details.phone,
+          suburb: details.suburb,
+          details: details.details,
           email: details.email || null,
+          // The words they agreed to are kept with the booking.
+          whatsapp_consent: details.whatsapp ? t("whatsappConsent", { name }) : null,
           service_id: service.id,
           starts_at: start,
         },
@@ -205,6 +216,16 @@ export function BookingForm({ slug, name, services }: Props) {
           error={message(errors.email?.message)}
           {...register("email")}
         />
+        {whatsapp && (
+          <label className="flex min-h-11 items-start gap-3">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-6 shrink-0 accent-primary"
+              {...register("whatsapp")}
+            />
+            <span className="min-w-0 break-words">{t("whatsappConsent", { name })}</span>
+          </label>
+        )}
         <Button type="submit" className="sm:justify-self-start">
           {t("check")}
         </Button>
@@ -226,6 +247,12 @@ export function BookingForm({ slug, name, services }: Props) {
               {details.name}, {details.phone}
               {details.email && `, ${details.email}`}
             </dd>
+            {details.whatsapp && (
+              <>
+                <dt>{t("summary.whatsapp")}</dt>
+                <dd>{t("whatsappOn")}</dd>
+              </>
+            )}
             <dt>{t("summary.area")}</dt>
             <dd>{details.suburb}</dd>
             {details.details && (

@@ -5,6 +5,8 @@ import { BookButton } from "@/components/book-button";
 import { DemoBadge } from "@/components/demo-badge";
 import { HoursTable } from "@/components/hours-table";
 import { Photo } from "@/components/photo";
+import { AverageRating } from "@/components/rating";
+import { ReviewText } from "@/components/review-text";
 import { ServiceList } from "@/components/service-list";
 import { TrackClick } from "@/components/track-click";
 import { VerifiedBadge } from "@/components/verified-badge";
@@ -59,6 +61,13 @@ function structuredData(business: Business) {
     url: `${siteUrl()}/b/${business.slug}`,
     telephone: business.whatsapp_phone ?? undefined,
     image: business.photos.map((photo) => `${siteUrl()}/api/v1/photos/${photo.id}`),
+    aggregateRating: business.rating
+      ? {
+          "@type": "AggregateRating",
+          ratingValue: business.rating.average,
+          reviewCount: business.rating.count,
+        }
+      : undefined,
     areaServed: business.areas.map((area) => ({ "@type": "City", name: area.name })),
     openingHoursSpecification: business.hours.map((rule) => ({
       "@type": "OpeningHoursSpecification",
@@ -93,6 +102,7 @@ export default async function BusinessPage({ params }: Props) {
         <p className="text-lg text-muted-foreground">
           {names(business.trades)} · {names(business.areas)}
         </p>
+        {business.rating && <AverageRating rating={business.rating} />}
         {business.verified.map((item) => (
           <VerifiedBadge key={item.type} type={item.type} />
         ))}
@@ -156,6 +166,27 @@ export default async function BusinessPage({ params }: Props) {
       <section className="grid gap-3">
         <h2 className="text-2xl">{t("Profile.areas")}</h2>
         <p>{names(business.areas)}</p>
+      </section>
+
+      <section className="grid gap-3">
+        <h2 className="text-2xl">{t("Profile.reviews")}</h2>
+        {business.rating ? (
+          <>
+            <AverageRating rating={business.rating} />
+            <p>
+              {t("Profile.reviewsHint")}{" "}
+              {business.rating.count > business.reviews.length &&
+                t("Profile.newest", { count: business.reviews.length })}
+            </p>
+            <ul className="grid gap-4">
+              {business.reviews.map((review, index) => (
+                <ReviewText key={index} review={review} business={business.name} />
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p>{t("Profile.noReviews")}</p>
+        )}
       </section>
     </article>
   );

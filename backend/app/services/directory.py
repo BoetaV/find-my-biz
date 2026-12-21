@@ -11,6 +11,7 @@ from app.schemas.business import (
     BusinessCard,
     PhotoOut,
     PublicBusinessOut,
+    RatingOut,
     SearchOut,
     SitemapBusiness,
     SitemapOut,
@@ -18,6 +19,7 @@ from app.schemas.business import (
     VerifiedOut,
 )
 from app.schemas.catalog import PlaceRef, TradeOut
+from app.services import reviews, whatsapp
 from app.services.businesses import NotFoundError
 from app.services.catalog import place_out
 
@@ -37,7 +39,7 @@ def _verified(business: Business) -> list[VerifiedOut]:
     ]
 
 
-def _card(business: Business) -> BusinessCard:
+def _card(business: Business, rating: RatingOut | None) -> BusinessCard:
     prices = [s.price_cents for s in business.services if s.price_cents is not None]
     return BusinessCard(
         slug=business.slug,
@@ -48,6 +50,7 @@ def _card(business: Business) -> BusinessCard:
         whatsapp_phone=business.whatsapp_phone,
         from_price_cents=min(prices, default=None),
         verified=_verified(business),
+        rating=rating,
     )
 
 
@@ -55,9 +58,20 @@ async def get_public(db: AsyncSession, slug: str) -> PublicBusinessOut:
     business = await db.scalar(select(Business).where(Business.slug == slug, _active))
     if business is None:
         raise NotFoundError
-    fields = set(PublicBusinessOut.model_fields) - {"verified"}
+    fields = set(PublicBusinessOut.model_fields) - {
+        "verified",
+        "rating",
+        "reviews",
+        "whatsapp_updates",
+    }
     return PublicBusinessOut.model_validate(
-        {**{f: getattr(business, f) for f in fields}, "verified": _verified(business)}
+        {
+            **{f: getattr(business, f) for f in fields},
+            "verified": _verified(business),
+            "rating": (await reviews.ratings(db, [business.id])).get(business.id),
+            "reviews": await reviews.newest(db, business),
+            "whatsapp_updates": whatsapp.offered(business),
+        }
     )
 
 
@@ -89,18 +103,20 @@ async def search(
         )
     ).one()
     # The order changes every day, so no business is always first. It is not a ranking.
-    rows = await db.scalars(
+    found = await db.scalars(
         select(Business)
         .where(*matches)
         .order_by(func.md5(cast(Business.id, String) + local_today().isoformat()))
         .limit(limit)
         .offset(offset)
     )
+    rows = found.all()
+    rating = await reviews.ratings(db, [b.id for b in rows])
     return SearchOut(
         trade=TradeOut.model_validate(trade),
         place=place_out(place),
         total=total,
-        businesses=[_card(b) for b in rows],
+        businesses=[_card(b, rating.get(b.id)) for b in rows],
         nearby=[] if total else await _nearby(db, trade, place),
         indexable=place.kind == "town" and real > 0,
     )

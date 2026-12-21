@@ -16,6 +16,7 @@ from app.models import (
     Lead,
     LeadStatus,
     Report,
+    Review,
 )
 
 
@@ -67,6 +68,27 @@ def report_ready(report: Report, owner_email: str) -> Email:
         f"Your report for {report.month:%B %Y}",
         "See what your page and ads brought in, what worked and what we will change next.\n\n"
         f"Open the report: {_site()}/dashboard/reports/{report.month:%Y-%m}\n",
+    )
+
+
+def review_news(review: Review, booking: Booking) -> Email | None:
+    """Needs `booking.business.owner` to be loaded."""
+    if review.hidden_for or review.reply:
+        return None
+    parts = [
+        f"{booking.customer_name} gave you {review.rating} out of 5 for "
+        f"{booking.service_name} on {local_text(booking.starts_at)}."
+    ]
+    if review.text:
+        parts.append(review.text)
+    parts.append(
+        "Everyone can read this review on your page. A short, friendly answer helps, also when "
+        f"a job went wrong: {_site()}/dashboard/reviews"
+    )
+    return Email(
+        booking.business.owner.email,
+        f"A customer reviewed you: {review.rating} out of 5",
+        "\n\n".join(parts) + "\n",
     )
 
 
@@ -178,6 +200,12 @@ def _to_customer(kind: str, booking: Booking) -> Email | None:
             BookingStatus.confirmed,
             f"Reminder: {name}, {when}",
             f"This is a reminder of your booking with {name}.",
+        ),
+        "customer_review": (
+            BookingStatus.completed,
+            f"How did it go with {name}?",
+            f"{name} marked your job as done. You can say how it went on your booking page. Good "
+            "or bad, it helps other people choose. We ask only once.",
         ),
     }[kind]
     if booking.status != needed or (kind == "customer_reminder" and booking.starts_at <= utc_now()):

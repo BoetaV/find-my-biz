@@ -176,7 +176,11 @@
     "description": "{trades} in {areas}. See services, prices and hours, and contact {name} on Khangela.",
     "book": "Book",
     "bookLabel": "Book {name}",
-    "messageRef": "Hi {name}, I found you on Khangela. I'd like to book. Ref: {code}"
+    "messageRef": "Hi {name}, I found you on Khangela. I'd like to book. Ref: {code}",
+    "reviews": "Reviews",
+    "noReviews": "No reviews yet. Only customers who booked here can write one.",
+    "reviewsHint": "Only customers whose booking on Khangela was completed can write a review.",
+    "newest": "These are the {count} newest."
   },
   "Registration": {
     "electrical": "Registered electrical contractor",
@@ -280,7 +284,8 @@
       "time": "Time",
       "contact": "You",
       "area": "Area",
-      "problem": "The problem"
+      "problem": "The problem",
+      "whatsapp": "WhatsApp"
     },
     "loadingTimes": "Loading free times…",
     "timesFailed": "We could not load the free times.",
@@ -296,7 +301,7 @@
     "problem": "What is the problem? (optional)",
     "problemHint": "A sentence or two helps them bring the right tools",
     "email": "Email (optional)",
-    "emailHint": "Add it if you want the answer and a reminder by email",
+    "emailHint": "Add it if you want the answer and a reminder by email. After the job we ask once how it went.",
     "check": "Check your request",
     "notConfirmed": "This is a request. {name} still needs to confirm the time.",
     "send": "Send request",
@@ -310,7 +315,9 @@
       "suburb": "Enter the suburb or town where the job is",
       "details": "Use up to 1000 characters",
       "email": "Enter a valid email, or leave this empty"
-    }
+    },
+    "whatsappConsent": "Yes, Khangela may send me WhatsApp messages about this booking with {name}: the answer, a reminder and changes. No adverts. I can stop them at any time.",
+    "whatsappOn": "Send me messages about this booking"
   },
   "Booking": {
     "title": "Your booking",
@@ -337,12 +344,21 @@
     "area": "Area",
     "details": "The problem",
     "reference": "Reference",
-    "saveLink": "Keep the link to this page to see the answer or to cancel. Do not share it: anyone who has it can cancel your booking.",
+    "saveLink": "Keep the link to this page to see the answer, to cancel, or to say how it went after the job. Do not share it: anyone who has it can cancel your booking.",
     "message": "Hi {name}, this is about my booking on Khangela. Ref: {reference}",
     "cancel": "Cancel booking",
     "sure": "Cancel this booking? Other people will be able to take the time.",
     "yesCancel": "Yes, cancel it",
-    "keep": "Keep it"
+    "keep": "Keep it",
+    "yourReview": "Your review",
+    "askReview": "How did it go?",
+    "hiddenFor": {
+      "abuse": "We hid this review from the public because of its language.",
+      "personal_details": "We hid this review from the public because it contains personal details.",
+      "fake": "We hid this review from the public because it does not seem to be about a real job."
+    },
+    "whatsappOn": "We send you WhatsApp messages about this booking.",
+    "whatsappStop": "Stop WhatsApp messages"
   },
   "Overview": {
     "heading": "Bookings today",
@@ -356,7 +372,8 @@
     "adsWaiting": "{count, plural, one {# ad or post to check} other {# ads and posts to check}}",
     "ads": "Ads and posts",
     "reports": "Reports",
-    "billing": "Plan and invoices"
+    "billing": "Plan and invoices",
+    "reviews": "Reviews"
   },
   "Bookings": {
     "title": "Bookings",
@@ -429,7 +446,9 @@
       "confirmed": "Hi {name}, {business} confirms your booking for {service} on {time}. Ref: {reference}",
       "declined": "Hi {name}, sorry, {business} cannot do {service} on {time}. Ref: {reference}",
       "cancelled": "Hi {name}, sorry, {business} has to cancel {service} on {time}. Ref: {reference}"
-    }
+    },
+    "whatsapped": "We are sending the customer a WhatsApp message.",
+    "whatsappFailed": "Our WhatsApp message may not have reached this customer. Please tell them yourself."
   },
   "TimeOff": {
     "title": "Time off",
@@ -548,7 +567,8 @@
     "reports": "Reports",
     "prospects": "Prospects",
     "overview": "Overview",
-    "billing": "Billing"
+    "billing": "Billing",
+    "reviews": "Reviews"
   },
   "Campaigns": {
     "title": "Campaigns",
@@ -716,7 +736,9 @@
     "adsToChange": "{count, plural, one {# ad to change} other {# ads to change}}",
     "reportsToWrite": "{count, plural, one {# report to finish} other {# reports to finish}}",
     "overdue": "{count, plural, one {# overdue invoice} other {# overdue invoices}}",
-    "paymentsToCheck": "{count, plural, one {# payment to check} other {# payments to check}}"
+    "paymentsToCheck": "{count, plural, one {# payment to check} other {# payments to check}}",
+    "reviewsReported": "{count, plural, one {# reported review} other {# reported reviews}}",
+    "whatsapp": "Automatic WhatsApp messages this month: {sent} of at most {limit}. Not delivered or not sent: {lost}."
   },
   "Months": {
     "previous": "Previous month",
@@ -953,5 +975,77 @@
       "take": "Money refunded or taken out"
     },
     "amount": "Amount in rand"
+  },
+  "ReviewForm": {
+    "rating": "Your rating",
+    "ratings": {
+      "1": "1 – Very bad",
+      "2": "2 – Bad",
+      "3": "3 – Okay",
+      "4": "4 – Good",
+      "5": "5 – Very good"
+    },
+    "choose": "Choose a rating from 1 to 5",
+    "text": "What should other people know? (optional)",
+    "textHint": "Leave out surnames, addresses and phone numbers.",
+    "public": "Everyone can see your review, with only “{name}” as your name. You can change or remove it here.",
+    "replyGoes": "If you change your review, the answer from the business goes away, because it was about the old text.",
+    "save": "Publish review",
+    "change": "Change review",
+    "remove": "Remove review"
+  },
+  "Reviews": {
+    "title": "Reviews",
+    "dashboard": "Back to dashboard",
+    "loading": "Loading your reviews…",
+    "intro": "Customers can review you after you mark their booking as done. We never remove a review because the rating is low.",
+    "empty": "No reviews yet. Mark finished bookings as done, and customers who gave an email get a message that asks how it went.",
+    "average": "{average} out of 5 ({count, plural, one {# review} other {# reviews}})",
+    "outOf": "{rating} out of 5",
+    "replyFrom": "Answer from {name}",
+    "reference": "Booking {reference}",
+    "hidden": "We hid this review, so the public cannot see it.",
+    "waiting": "You reported this: “{reason}”. We will look at it. Until then it stays public.",
+    "checked": "We looked at your report and kept this review.",
+    "reply": "Answer",
+    "changeReply": "Change answer",
+    "replyLabel": "Your answer",
+    "replyHint": "Everyone can read it. Do not write anything that shows who the customer is.",
+    "replySend": "Publish answer",
+    "report": "Report a problem",
+    "reportLabel": "What is wrong with this review?",
+    "reportHint": "We hide reviews that are abusive, give personal details or are not about a real job.",
+    "reportSend": "Send report",
+    "stop": "Go back"
+  },
+  "AdminReviews": {
+    "title": "Reviews",
+    "loading": "Loading reviews…",
+    "intro": "Hide a review only when it is abusive, gives personal details or is not about a real job. A low rating is never a reason.",
+    "filter": "Filter reviews",
+    "views": {
+      "reported": "Reported",
+      "hidden": "Hidden",
+      "all": "All"
+    },
+    "empty": {
+      "reported": "No reported reviews.",
+      "hidden": "No hidden reviews.",
+      "all": "No reviews yet."
+    },
+    "report": "The owner says: “{reason}”",
+    "hiddenFor": {
+      "abuse": "Hidden: abusive.",
+      "personal_details": "Hidden: personal details.",
+      "fake": "Hidden: not about a real job."
+    },
+    "keep": "Keep it public",
+    "restore": "Make public again",
+    "hide": {
+      "abuse": "Hide: abusive",
+      "personal_details": "Hide: personal details",
+      "fake": "Hide: not a real job"
+    },
+    "removeReply": "Remove the answer"
   }
 }

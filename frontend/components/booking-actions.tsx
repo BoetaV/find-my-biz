@@ -55,7 +55,12 @@ export function BookingActions({ booking: initial, businessName }: Props) {
       {changed && (
         <p role="status" className="font-semibold">
           {t(`changed.${booking.status}`)}{" "}
-          {template && (booking.customer_email ? t("emailed") : t("tellThem"))}
+          {template &&
+            (booking.whatsapp === "on"
+              ? t("whatsapped")
+              : booking.customer_email
+                ? t("emailed")
+                : t("tellThem"))}
         </p>
       )}
       {ending ? (

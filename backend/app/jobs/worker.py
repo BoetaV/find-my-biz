@@ -1,4 +1,7 @@
-"""Sends emails, invoices and card charges. Run with: python -m app.jobs.worker"""
+"""Sends emails, WhatsApp messages, invoices and card charges.
+
+Run with: python -m app.jobs.worker
+"""
 
 import asyncio
 import logging
@@ -13,8 +16,19 @@ from sqlalchemy.orm import joinedload
 from app.core.clock import utc_now
 from app.core.db import get_sessionmaker
 from app.integrations.email import EmailSender, get_sender
-from app.models import Booking, Business, Campaign, Invoice, Job, Lead, Report, User, UserSession
-from app.services import billing, prospects
+from app.models import (
+    Booking,
+    Business,
+    Campaign,
+    Invoice,
+    Job,
+    Lead,
+    Report,
+    Review,
+    User,
+    UserSession,
+)
+from app.services import billing, prospects, whatsapp
 from app.services.notifications import (
     Email,
     ad_waiting,
@@ -22,6 +36,7 @@ from app.services.notifications import (
     invoice_news,
     lead_waiting,
     report_ready,
+    review_news,
 )
 
 log = logging.getLogger("worker")
@@ -62,6 +77,12 @@ async def _email_for(db: AsyncSession, job: Job) -> Email | None:
         .where(Booking.id == job.booking_id)
         .execution_options(populate_existing=True)
     )
+    if booking and job.kind in ("customer_review", "owner_review"):
+        review = await db.scalar(select(Review).where(Review.booking_id == booking.id))
+        if job.kind == "owner_review":
+            return review_news(review, booking) if review else None
+        if review:
+            return None  # They did not wait to be asked.
     return build(job.kind, booking) if booking else None
 
 
@@ -82,6 +103,14 @@ async def run_next(db: AsyncSession, sender: EmailSender) -> bool:
         if job.kind == "charge_card" and job.invoice_id:
             # This commits half-way, so it guards itself against a second charge.
             await billing.charge_card(db, job.invoice_id)
+        elif job.kind.startswith("whatsapp_") and job.booking_id:
+            # This commits half-way too, and never sends the same message twice.
+            await whatsapp.send(
+                db,
+                job.booking_id,
+                job.kind.removeprefix("whatsapp_"),
+                last_try=job.attempts >= MAX_ATTEMPTS,
+            )
         elif email := await _email_for(db, job):
             await asyncio.to_thread(sender.send, email.to, email.subject, email.body)
         job.status, job.finished_at, job.last_error = "done", utc_now(), None
