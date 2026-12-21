@@ -1,0 +1,46 @@
+# On Windows, run these in Git Bash or WSL. Needs Docker, Node 22 and make.
+API = docker compose exec -T api
+WEB = cd frontend && npm run -s
+
+.PHONY: up down migrate revision seed admin test test-api test-web e2e lint lint-api lint-web api-client
+
+up:
+	docker compose up -d --build --wait
+
+down:
+	docker compose down
+
+migrate:
+	$(API) alembic upgrade head
+
+revision:
+	@test -n "$(m)" || { echo 'Usage: make revision m="message"'; exit 1; }
+	$(API) alembic revision --autogenerate -m "$(m)"
+
+seed:
+	$(API) python -m app.seed
+
+admin:
+	docker compose exec api python -m app.create_admin
+
+# Add -j2 to run the backend and frontend halves side by side.
+test: test-api test-web
+test-api:
+	$(API) pytest -q -p no:cacheprovider
+test-web:
+	$(WEB) test
+
+# Browser tests against the running stack with demo data.
+e2e:
+	$(WEB) test:e2e
+
+lint: lint-api lint-web
+lint-api:
+	$(API) sh -c "ruff check --no-cache . && ruff format --no-cache --check . && mypy --cache-dir=/tmp/mypy"
+lint-web:
+	$(WEB) lint
+	$(WEB) typecheck
+
+api-client:
+	$(API) python -m app.export_openapi > frontend/openapi.json
+	$(WEB) api-client

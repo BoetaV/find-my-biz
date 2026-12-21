@@ -1,0 +1,52 @@
+name: khangela
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: khangela
+      POSTGRES_DB: khangela
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
+    ports: ["127.0.0.1:5460:5432"]
+    volumes: ["db-data:/var/lib/postgresql/data"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U khangela"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: { context: ./backend, target: dev }
+    environment:
+      DATABASE_URL: postgresql+asyncpg://khangela:${POSTGRES_PASSWORD}@db:5432/khangela
+      TEST_DATABASE_SERVER: postgresql+asyncpg://khangela:${POSTGRES_PASSWORD}@db:5432
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-["http://localhost:3100"]}
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+      # The API is reachable only from this machine and the web container.
+      FORWARDED_ALLOW_IPS: "*"
+    ports: ["127.0.0.1:8100:8000"]
+    volumes: ["./backend:/srv"]
+    mem_limit: 768m
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build:
+      context: ./frontend
+      args: { API_URL: "http://api:8000", SITE_URL: "${SITE_URL:-http://localhost:3100}" }
+    environment:
+      API_URL: http://api:8000
+    ports: ["127.0.0.1:3100:3000"]
+    mem_limit: 512m
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  db-data:
