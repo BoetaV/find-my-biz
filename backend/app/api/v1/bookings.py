@@ -46,7 +46,7 @@ async def request_booking(slug: str, data: BookingIn, request: Request, db: Db) 
     settings = get_settings()
     await rate_limit.hit(db, "booking-ip", client_ip(request), settings.booking_attempts_per_ip)
     await rate_limit.hit(db, "booking-phone", data.phone, settings.booking_attempts_per_phone)
-    return BookedOut.model_validate(await bookings.request_booking(db, slug, data))
+    return BookedOut.model_validate(await bookings.request_booking(db, slug, data, request.cookies))
 
 
 # The private token travels in the body, because addresses end up in access logs.

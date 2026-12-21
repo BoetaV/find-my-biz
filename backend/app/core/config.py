@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     session_days: int = 14
     booking_attempts_per_ip: int = 20
     booking_attempts_per_phone: int = 5
+    clicks_per_ip: int = 300
     # Email goes to an SMTP server, or to files in email_outbox_dir while developing.
     smtp_host: str = ""
     smtp_port: int = 587

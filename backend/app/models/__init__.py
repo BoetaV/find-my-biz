@@ -12,6 +12,17 @@ from app.models.business import (
     VerificationStatus,
 )
 from app.models.catalog import Place, Trade, TradeCategory
+from app.models.marketing import (
+    Campaign,
+    Channel,
+    ClickEvent,
+    ClickType,
+    Lead,
+    LeadSource,
+    LeadStatus,
+    LostReason,
+)
+from app.models.prospect import Prospect, ProspectConsent, ProspectStage, SearchMiss
 from app.models.system import AuditLog, RateLimit
 from app.models.user import Role, User, UserSession
 
@@ -23,13 +34,25 @@ __all__ = [
     "BookingStatus",
     "Business",
     "BusinessStatus",
+    "Campaign",
+    "Channel",
+    "ClickEvent",
+    "ClickType",
     "Job",
+    "Lead",
+    "LeadSource",
+    "LeadStatus",
+    "LostReason",
     "Photo",
     "Place",
     "PriceType",
+    "Prospect",
+    "ProspectConsent",
+    "ProspectStage",
     "RateLimit",
     "RegistrationType",
     "Role",
+    "SearchMiss",
     "Service",
     "TimeOff",
     "Trade",

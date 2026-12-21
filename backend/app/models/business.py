@@ -127,6 +127,7 @@ class Business(IdMixin, TimestampMixin, Base):
     __tablename__ = "businesses"
     __table_args__ = (
         CheckConstraint("status IN ('draft', 'pending', 'active', 'suspended')", name="status"),
+        CheckConstraint("bookings_at_once BETWEEN 1 AND 50", name="bookings_at_once"),
     )
 
     # One business per owner for now, which keeps tenancy scoping simple.
@@ -141,6 +142,8 @@ class Business(IdMixin, TimestampMixin, Base):
     review_note: Mapped[str | None] = mapped_column(String(500))
     approved_at: Mapped[datetime | None]
     whatsapp_phone: Mapped[str | None] = mapped_column(String(16))
+    # How many customers can be helped at the same time: chairs, teams or vehicles.
+    bookings_at_once: Mapped[int] = mapped_column(default=1, server_default="1")
     is_demo: Mapped[bool] = mapped_column(default=False, server_default="false")
 
     owner: Mapped[User] = relationship(lazy="raise")

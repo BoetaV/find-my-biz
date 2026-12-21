@@ -144,6 +144,7 @@ async def save_profile(db: AsyncSession, owner: User, data: ProfileIn) -> Busine
     business.name = data.name
     business.description = data.description
     business.whatsapp_phone = data.whatsapp_phone
+    business.bookings_at_once = data.bookings_at_once
     business.trades = sorted(trades, key=lambda t: t.name)
     business.areas = sorted(areas, key=lambda a: a.name)
     _sync_services(business, data)

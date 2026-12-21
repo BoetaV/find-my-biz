@@ -36,6 +36,10 @@ export const profileSchema = z.object({
         message: "price",
       }),
   ),
+  at_once: z
+    .string()
+    .trim()
+    .refine((value) => /^\d{1,2}$/.test(value) && +value >= 1 && +value <= 50, "atOnce"),
   hours: z.array(
     z
       .object({ open: z.boolean(), opens: z.string(), closes: z.string() })
@@ -81,6 +85,7 @@ export function toFormValues(business: Business | null): ProfileValues {
       duration: String(service.duration_minutes),
       callout: centsToInput(service.callout_fee_cents),
     })) ?? [emptyService],
+    at_once: String(business?.bookings_at_once ?? 1),
     hours: WEEKDAYS.map((_, weekday) => {
       const rule = business?.hours.find((item) => item.weekday === weekday);
       return {
@@ -113,6 +118,7 @@ export function toRequestBody(values: ProfileValues): ProfileBody {
       duration_minutes: Number(service.duration),
       callout_fee_cents: service.callout ? parseRand(service.callout) : null,
     })),
+    bookings_at_once: Number(values.at_once),
     hours: values.hours.flatMap(({ open, opens, closes }, weekday) =>
       open ? [{ weekday, opens, closes }] : [],
     ),

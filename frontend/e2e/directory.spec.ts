@@ -91,8 +91,10 @@ test("from sign-up to a live listing, and off again", async ({ browser, page }) 
   await expect(profile.getByText("Checked: Registered plumber (PIRB)")).toBeVisible();
   await expect(visitor.getByRole("link", { name: `WhatsApp ${name}` })).toHaveAttribute(
     "href",
-    /^https:\/\/wa\.me\/27821234567\?text=/,
+    /^\/w\//,
   );
+  const tap = await visitor.request.get(`/w/${visitor.url().split("/b/")[1]}`, { maxRedirects: 0 });
+  expect(tap.headers().location).toMatch(/^https:\/\/wa\.me\/27821234567\?text=/);
   await expect(visitor.getByRole("link", { name: `WhatsApp ${name}` })).toBeInViewport();
   await expectAccessible(visitor);
   await expectNoOverflow(visitor);

@@ -6,6 +6,7 @@ import { DemoBadge } from "@/components/demo-badge";
 import { HoursTable } from "@/components/hours-table";
 import { Photo } from "@/components/photo";
 import { ServiceList } from "@/components/service-list";
+import { TrackClick } from "@/components/track-click";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { WhatsappButton } from "@/components/whatsapp-button";
 import { getBusiness } from "@/lib/api/server";
@@ -75,6 +76,7 @@ export default async function BusinessPage({ params }: Props) {
   const bookable = business.services.length > 0 && business.hours.length > 0;
   return (
     <article className="grid max-w-3xl gap-10 pb-20 md:pb-0">
+      <TrackClick slug={business.slug} type="view" />
       {!business.is_demo && (
         <script
           type="application/ld+json"
@@ -102,7 +104,7 @@ export default async function BusinessPage({ params }: Props) {
           {business.whatsapp_phone && (
             <WhatsappButton
               name={business.name}
-              phone={business.whatsapp_phone}
+              slug={business.slug}
               className="flex-1 md:flex-none"
             />
           )}

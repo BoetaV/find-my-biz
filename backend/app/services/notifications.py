@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from app.core.clock import local_text, utc_now
 from app.core.config import get_settings
-from app.models import Booking, BookingStatus
+from app.models import Booking, BookingStatus, Lead, LeadStatus
 
 
 @dataclass(frozen=True)
@@ -22,6 +22,19 @@ def build(kind: str, booking: Booking) -> Email | None:
     if kind.startswith("owner_"):
         return _to_owner(kind, booking)
     return _to_customer(kind, booking) if booking.customer_email else None
+
+
+def lead_waiting(lead: Lead, owner_email: str) -> Email | None:
+    """Reminds the owner of a customer who has waited an hour. Has no customer details."""
+    if lead.status != LeadStatus.new:
+        return None
+    return Email(
+        owner_email,
+        "A customer is still waiting for your answer",
+        "Someone asked for your help more than an hour ago and has no answer yet. "
+        "A quick reply makes it more likely that you get the job.\n\n"
+        f"Open your leads: {_site()}/dashboard/leads\n",
+    )
 
 
 def _site() -> str:

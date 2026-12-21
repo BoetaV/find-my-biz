@@ -5,10 +5,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BookingsOverview } from "@/components/bookings-overview";
 import { BusinessSummary } from "@/components/business-summary";
+import { MonthResults } from "@/components/month-results";
 import { PhotoManager } from "@/components/photo-manager";
 import { SubmitListing } from "@/components/submit-listing";
 import { buttonVariants } from "@/components/ui/button";
-import { getBookingSummary, getOwnBusiness, requireRole } from "@/lib/api/server";
+import { getOverview, getOwnBusiness, requireRole } from "@/lib/api/server";
 import type { components } from "@/lib/api/schema";
 import { siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -63,7 +64,7 @@ async function OwnBusiness() {
   const user = await requireRole("owner");
   const t = await getTranslations("Dashboard");
   const business = await getOwnBusiness();
-  const summary = business && (await getBookingSummary());
+  const overview = business?.name_locked ? await getOverview() : null;
   return (
     <>
       <p className="text-lg break-words text-muted-foreground">
@@ -71,7 +72,12 @@ async function OwnBusiness() {
       </p>
       {business ? (
         <>
-          {summary && business.name_locked && <BookingsOverview summary={summary} />}
+          {overview && (
+            <>
+              <BookingsOverview {...overview} />
+              <MonthResults results={overview.results} />
+            </>
+          )}
           <ListingStatus business={business} />
           <BusinessSummary business={business} />
           <Link

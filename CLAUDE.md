@@ -100,7 +100,8 @@ make api-client  # regenerate frontend client from OpenAPI
 ## Rules that must not be broken
 
 **Bookings**
-- Prevent double booking in the database: a Postgres exclusion constraint on business + `tstzrange` for blocking statuses. An application check alone is not enough.
+- Prevent double booking in the database: a Postgres exclusion constraint on business + lane + `tstzrange` for blocking statuses. An application check alone is not enough.
+- An owner sets how many bookings can run at the same time (chairs, teams; default 1). Each booking gets a lane, and requests for one business are handled one at a time.
 - Status flow: `requested → confirmed → completed`, or `declined | cancelled | no_show`. Change status only through the booking service, and log each change.
 - A customer can book with name and phone only. No account required.
 - A request holds its time until the owner answers. Customers book at least 2 hours and at most 60 days ahead, with at most 3 open requests per phone number per business.
@@ -127,6 +128,7 @@ make api-client  # regenerate frontend client from OpenAPI
 - Reviews come only from completed bookings. Never invent reviews, ratings, customer counts or results, including in ads. Demo data must be visibly marked as demo.
 
 **Privacy (POPIA)**
+- "Do not contact" on a prospect is permanent, and its number cannot be added again. The worker deletes prospects that showed no interest for 12 months.
 - Collect the minimum, state the purpose at collection, support access, correction and deletion.
 - Marketing by WhatsApp, SMS, email or call needs recorded opt-in consent. A pre-ticked box or "reply STOP" is not consent.
 - Booking messages (confirmation, reminder) are separate from marketing. Never add promotion to them.
@@ -140,6 +142,11 @@ make api-client  # regenerate frontend client from OpenAPI
 - Meta's native click-to-WhatsApp ads skip our link, so put the reference in the pre-filled text: `Hi, I'd like to book. Ref: {code}`.
 - A click is **not** a booking. We cannot see chats in the owner's app, so the owner marks the lead's outcome. Label clicks, leads and bookings separately in reports.
 - **Later:** WhatsApp Business Platform API for automatic reminders. Meta charges for many message types and changes its rates, so check current pricing and cap spend first.
+- An ad gets credit for a booking or lead for 7 days after its last click (a cookie that holds only the ad's code). A code counts only for its own business.
+- Link previews, robots, admins and the owner's own visits are not counted. Over the click limit we stop counting, but the link keeps working.
+- A repeat contact within 30 days updates the same lead, unless that job is done. While a lead has an open booking, the booking decides its status.
+- "Confirmed bookings" in reports come only from bookings on Khangela. A lead the owner marks as booked counts as a lead.
+- Owners see their ads' results but not the spend, until pricing is decided.
 - Run ads manually in Meta Ads Manager at first and record spend in `Campaign`. Build Marketing API integration only when volume justifies it.
 
 ## Frontend standards

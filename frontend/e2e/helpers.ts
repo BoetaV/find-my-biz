@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "@playwright/test";
 
 const password = process.env.SEED_DEMO_PASSWORD ?? "demo-password-1";
 
@@ -22,4 +22,53 @@ export async function expectNoOverflow(page: Page) {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow, page.url()).toBe(0);
+}
+
+export const phone = { viewport: { width: 360, height: 800 } };
+
+/** A new number each time, because bookings are limited per phone number. */
+export const newPhone = () => `083${Math.floor(Math.random() * 1e7).toString().padStart(7, "0")}`;
+
+/** A signed-in owner whose business is live and open every day. Set up through the API. */
+export async function liveBusiness(browser: Browser, changes: object = {}) {
+  const owner = await (await browser.newContext(phone)).newPage();
+  const admin = await (await browser.newContext()).newPage();
+  const id = `${Date.now()}-${test.info().parallelIndex}`;
+  const send = async (page: Page, method: string, path: string, data?: object) => {
+    const response = await page.request.fetch(`/api/v1${path}`, { method, data });
+    expect(response.ok(), `${method} ${path}: ${response.status()}`).toBe(true);
+    return response.json();
+  };
+  await send(owner, "POST", "/auth/register", {
+    name: "Test Owner",
+    phone: "0821234567",
+    email: `booking-${id}@example.com`,
+    password: "a-long-password",
+  });
+  const business = await send(owner, "PUT", "/owner/business", {
+    name: `Test Booking Plumbers ${id}`,
+    whatsapp_phone: "0821234567",
+    trades: ["plumbers"],
+    areas: ["despatch"],
+    services: [
+      { name: "Fix a leak", price_type: "from", price_cents: 45000, duration_minutes: 90 },
+      { name: "New geyser", price_type: "quote" },
+    ],
+    hours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, opens: "08:00", closes: "17:00" })),
+    registrations: [],
+    ...changes,
+  });
+  await send(owner, "POST", "/owner/business/submit");
+  await logIn(admin, "admin@demo.example");
+  await expect(admin).toHaveURL("/admin");
+  const setStatus = (status: string, note = "") =>
+    send(admin, "POST", `/admin/businesses/${business.id}/status`, { status, note });
+  await setStatus("active");
+  return {
+    owner,
+    admin,
+    name: business.name as string,
+    slug: business.slug as string,
+    close: () => setStatus("suspended", "End of test"),
+  };
 }

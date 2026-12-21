@@ -1,4 +1,4 @@
-import { findPlace } from "@/lib/api/server";
+import { findPlace, passOn, publicApi } from "@/lib/api/server";
 
 /** Turns the search form into a clean, shareable address such as /plumbers/gqeberha. */
 export async function GET(request: Request) {
@@ -8,6 +8,15 @@ export async function GET(request: Request) {
   const place = text.length >= 2 ? await findPlace(text) : undefined;
   // The target is built from checked values only, so this cannot redirect to another site.
   const ok = place && /^[a-z0-9-]+$/.test(trade);
+  if (ok) {
+    // Searches that find nobody show us which businesses to look for next.
+    await publicApi()
+      .POST("/api/v1/searches", {
+        body: { trade, place: place.slug },
+        headers: passOn(request.headers),
+      })
+      .catch(() => undefined);
+  }
   return new Response(null, {
     status: 303,
     headers: { Location: ok ? `/${trade}/${place.slug}` : "/place-not-found" },

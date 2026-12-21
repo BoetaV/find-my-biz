@@ -56,7 +56,7 @@ export function BusinessCard({ business }: { business: components["schemas"]["Bu
           {business.whatsapp_phone && (
             <WhatsappButton
               name={business.name}
-              phone={business.whatsapp_phone}
+              slug={business.slug}
               className="flex-1"
             />
           )}

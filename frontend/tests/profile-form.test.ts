@@ -21,6 +21,12 @@ it("sends whole cents, and no price for a quote", () => {
   ]);
 });
 
+it("sends how many bookings can run at once, starting from one", () => {
+  expect(toRequestBody(profileSchema.parse(filled)).bookings_at_once).toBe(1);
+  const shop = profileSchema.parse({ ...filled, at_once: " 3 " });
+  expect(toRequestBody(shop).bookings_at_once).toBe(3);
+});
+
 it("sends only open days and registration numbers that were filled in", () => {
   const hours = filled.hours.map((day, i) => ({ ...day, open: i === 5 }));
   const registrations = { ...filled.registrations, gas: " 123 " };
@@ -30,6 +36,8 @@ it("sends only open days and registration numbers that were filled in", () => {
 });
 
 it.each([
+  [{ at_once: "0" }, "atOnce"],
+  [{ at_once: "two" }, "atOnce"],
   [{ trades: [] }, "trades"],
   [{ areas: [] }, "areas"],
   [{ services: [{ ...filled.services[0], price: "abc" }] }, "price"],
