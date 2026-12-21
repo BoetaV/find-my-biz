@@ -5,14 +5,22 @@ KuGompo City, Robert Sobukwe Town, Bishop Limba, Xamdeboo and Ekhephini were gaz
 before launch. Former names stay in the aliases and keep working in search.
 """
 
+import json
+from pathlib import Path
+
+# The services an owner can tick for each trade, in the order they are shown.
+SERVICES: dict[str, list[str]] = json.loads(
+    Path(__file__).with_name("service_lists.json").read_text(encoding="utf-8")
+)
+
 TRADES: dict[str, list[str]] = {
     "Building & repairs": [
         "Plumbers", "Electricians", "Builders", "Painters", "Carpenters", "Roofers",
         "Waterproofing", "Tilers", "Plasterers", "Pavers", "Ceilings & drywall", "Glaziers",
-        "Welders", "Handymen",
+        "Welders", "General maintenance",
     ],
     "Power, water & security": [
-        "Solar & inverters", "Geysers", "Boreholes & tanks", "Gas installers",
+        "Solar & inverters", "Boreholes & tanks", "Gas installers",
         "Gates & garage doors", "CCTV & alarms", "Locksmiths",
     ],
     "Home & garden": [
@@ -85,17 +93,17 @@ DISTRICTS: list[tuple[str, str, list[tuple[str, list[str], list[str]]]]] = [
     ]),
 ]  # fmt: skip
 
-# Invented for development. (name, trade slugs, place slugs, status, [(service, type, cents)])
+# Invented for development. Name, main and second trade, places, status, services with price.
 # They have no WhatsApp number, because an invented one could belong to a real person.
 DEMO_BUSINESSES: list[tuple[str, list[str], list[str], str, list[tuple[str, str, int | None]]]] = [
-    ("Demo Algoa Plumbing", ["plumbers", "geysers"], ["gqeberha", "despatch"], "active", [
-        ("Demo: unblock a drain", "from", 45000),
-        ("Demo: replace a geyser", "quote", None),
+    ("Demo Algoa Plumbing", ["plumbers"], ["gqeberha", "despatch"], "active", [
+        ("Unblock toilet or drain", "from", 45000),
+        ("Replace geyser", "quote", None),
     ]),
     ("Demo Kariega Electrical", ["electricians"], ["kariega", "despatch"], "active", [
-        ("Demo: fault finding, first hour", "fixed", 55000),
+        ("Find and repair a fault", "fixed", 55000),
     ]),
     ("Demo Bay Painters", ["painters", "waterproofing"], ["gqeberha"], "pending", [
-        ("Demo: paint one room", "from", 125000),
+        ("Paint one room", "from", 125000),
     ]),
 ]  # fmt: skip

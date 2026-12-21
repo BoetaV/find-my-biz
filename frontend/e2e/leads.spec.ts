@@ -85,7 +85,7 @@ test("an ad is followed from click to cost per booking", async ({ browser }) => 
 
 test("a barber with two chairs takes two bookings at once", async ({ browser }) => {
   test.setTimeout(60_000);
-  const { owner, slug, close } = await liveBusiness(browser, { trades: ["barbers"] });
+  const { owner, slug, close } = await liveBusiness(browser, { trade: "barbers" });
   await owner.goto("/dashboard/profile");
   await owner.getByLabel("How many customers can you help at once?").fill("2");
   await owner.screenshot({ path: "screenshots/profile-chairs-360.png", fullPage: true });

@@ -1,3 +1,5 @@
+import uuid
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -8,8 +10,16 @@ class TradeOut(BaseModel):
     name: str
 
 
+class TradeServiceOut(TradeOut):
+    id: uuid.UUID
+
+
+class TradeWithServices(TradeOut):
+    services: list[TradeServiceOut]
+
+
 class TradeCategoryOut(TradeOut):
-    trades: list[TradeOut]
+    trades: list[TradeWithServices]
 
 
 class PlaceOut(BaseModel):

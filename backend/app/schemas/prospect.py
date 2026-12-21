@@ -84,6 +84,15 @@ class MissedSearch(FromRow):
     count: int
 
 
+class TypedService(FromRow):
+    """A service that owners typed themselves, because the list of their trade does not have it."""
+
+    trade: str
+    trade_slug: str
+    name: str
+    count: int
+
+
 class WhatsappUse(FromRow):
     """Automatic booking messages this month."""
 
@@ -101,6 +110,7 @@ class OverviewOut(FromRow):
     # Money that arrived but does not fit, or a card charge without an answer.
     payments_to_check: int
     reviews_reported: int
+    second_trades: int
     whatsapp: WhatsappUse | None
     stages: list[StageCount]
     towns: list[NameCount]
@@ -108,3 +118,4 @@ class OverviewOut(FromRow):
     coverage: list[CoverageRow]
     coverage_target: int
     missed_searches: list[MissedSearch]
+    typed_services: list[TypedService]

@@ -19,8 +19,20 @@ export function BusinessSummary({ business, action }: { business: Business; acti
       <dl className="grid gap-1 text-muted-foreground">
         <div className="flex flex-wrap gap-x-2">
           <dt>{t("Dashboard.trades")}:</dt>
-          <dd className="text-foreground">{business.trades.map((x) => x.name).join(", ") || "–"}</dd>
+          <dd className="text-foreground">
+            {business.trades.map((x) => x.name).join(", ") || "–"}
+          </dd>
         </div>
+        {business.second_trade && business.second_trade_status && (
+          <div className="flex flex-wrap gap-x-2">
+            <dt>{t("Dashboard.secondTrade")}:</dt>
+            <dd className="text-foreground">
+              {t(`Dashboard.secondTradeStatus.${business.second_trade_status}`, {
+                trade: business.second_trade.name,
+              })}
+            </dd>
+          </div>
+        )}
         <div className="flex flex-wrap gap-x-2">
           <dt>{t("Dashboard.areas")}:</dt>
           <dd className="text-foreground">{business.areas.map((x) => x.name).join(", ") || "–"}</dd>

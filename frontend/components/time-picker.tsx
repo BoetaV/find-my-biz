@@ -14,7 +14,8 @@ const LAST_PAGE = 4; // The API offers times up to 60 days ahead.
 type Day = components["schemas"]["DaySlots"];
 type Props = {
   slug: string;
-  serviceId: string;
+  /** Left out for a job that is not in the list. */
+  serviceId?: string;
   chosen?: string;
   onChoose: (start: string) => void;
 };

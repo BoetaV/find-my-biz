@@ -79,7 +79,7 @@ export async function liveBusiness(browser: Browser, changes: object = {}) {
   const business = await send(owner, "PUT", "/owner/business", {
     name: `Test Booking Plumbers ${id}`,
     whatsapp_phone: "0821234567",
-    trades: ["plumbers"],
+    trade: "plumbers",
     areas: ["despatch"],
     services: [
       { name: "Fix a leak", price_type: "from", price_cents: 45000, duration_minutes: 90 },

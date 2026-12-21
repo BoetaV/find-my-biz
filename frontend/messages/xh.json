@@ -156,7 +156,11 @@
     "from": "Ukusuka ku-{price}",
     "quote": "Cela ixabiso",
     "view": "Jonga iprofayile",
-    "noPhoto": "Akukabikho foto"
+    "noPhoto": "Akukabikho foto",
+    "serviceTitle": "{service}. {trade}: {place}",
+    "emptyService": "Akukabikho mntu wenza oku e-{place}: {service}.",
+    "chooseService": "Yintoni efuna ukwenziwa?",
+    "allServices": "Nawuphi na umsebenzi"
   },
   "Profile": {
     "whatsapp": "WhatsApp",
@@ -182,7 +186,10 @@
     "reviews": "Izimvo zabathengi",
     "noReviews": "Akukabikho zimvo. Ngabathengi ababhukishe apha kuphela abanokubhala.",
     "reviewsHint": "Ngabathengi abanomsebenzi ogqityiweyo obhukishwe kwiKhangela kuphela abanokubhala uluvo.",
-    "newest": "Ezi zezona zintsha zi-{count}."
+    "newest": "Ezi zezona zintsha zi-{count}.",
+    "bookService": "Bhukisha: {service}",
+    "other": "Umsebenzi wakho awukho kuluhlu?",
+    "otherLink": "Wuchaze uze ucele ixabiso"
   },
   "Registration": {
     "electrical": "Ikontraka yombane ebhalisiweyo",
@@ -298,10 +305,15 @@
       "phone": "Faka inombolo yefowuni echanekileyo, umzekelo 082 123 4567",
       "suburb": "Faka ihlomela okanye idolophu apho umsebenzi ukhoyo",
       "details": "Sebenzisa oonobumba abangadlulanga kwi-1000",
-      "email": "Faka i-imeyile echanekileyo, okanye uyishiye ingenanto"
+      "email": "Faka i-imeyile echanekileyo, okanye uyishiye ingenanto",
+      "describe": "Chaza umsebenzi ngamagama ambalwa"
     },
     "whatsappConsent": "Ewe, iKhangela ingandithumelela imiyalezo ye-WhatsApp malunga noku kubhukisha no-{name}: impendulo, isikhumbuzo notshintsho. Akukho zintengiso. Ndingayimisa nanini na.",
-    "whatsappOn": "Ndithumeleleni imiyalezo malunga noku kubhukisha"
+    "whatsappOn": "Ndithumeleleni imiyalezo malunga noku kubhukisha",
+    "other": "Enye into",
+    "otherHint": "Uchaza umsebenzi, baze baphendule ngexabiso.",
+    "otherProblem": "Udinga ntoni?",
+    "otherProblemHint": "Umzekelo: impompo yangaphandle yaphukile eludongeni"
   },
   "Booking": {
     "title": "Ukubhukisha kwakho",

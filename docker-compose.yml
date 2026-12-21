@@ -28,6 +28,8 @@ services:
       FORWARDED_ALLOW_IPS: "*"
       MEDIA_DIR: /media-files
       SITE_URL: ${SITE_URL:-http://localhost:3100}
+      # Sign-ups per 15 minutes from one address. Only the browser tests on GitHub raise it.
+      REGISTER_ATTEMPTS_PER_IP: ${REGISTER_ATTEMPTS_PER_IP:-10}
       # Without SMTP_HOST, emails are written to the outbox volume and not sent.
       EMAIL_OUTBOX_DIR: /outbox
       SMTP_HOST: ${SMTP_HOST:-}

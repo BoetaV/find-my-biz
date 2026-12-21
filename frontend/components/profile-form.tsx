@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { FormField } from "@/components/form-field";
+import { SelectField } from "@/components/select-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api/client";
@@ -13,6 +14,7 @@ import type { components } from "@/lib/api/schema";
 import {
   DURATIONS,
   emptyService,
+  MAX_SERVICES,
   profileSchema,
   type ProfileValues,
   REGISTRATION_TYPES,
@@ -24,12 +26,11 @@ import { WEEKDAYS } from "@/lib/weekdays";
 import type messages from "@/messages/en.json";
 
 type ErrorKey = keyof (typeof messages)["ProfileForm"]["errors"];
-type Option = { slug: string; name: string };
-type Group = { name: string; options: Option[] };
+type Group = { name: string; options: { slug: string; name: string }[] };
 
 type Props = {
   business: components["schemas"]["OwnBusinessOut"] | null;
-  tradeGroups: Group[];
+  categories: components["schemas"]["TradeCategoryOut"][];
   areaGroups: Group[];
 };
 
@@ -56,22 +57,30 @@ function Section({
   );
 }
 
-export function ProfileForm({ business, tradeGroups, areaGroups }: Props) {
+export function ProfileForm({ business, categories, areaGroups }: Props) {
   const t = useTranslations();
   const tf = useTranslations("ProfileForm");
   const router = useRouter();
   const ready = useReady();
   const [failure, setFailure] = useState<string>();
   const [saved] = useState(() => toFormValues(business));
-  const { control, register, handleSubmit, formState } = useForm<ProfileValues>({
+  const { control, register, handleSubmit, getValues, formState } = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: saved,
   });
   const services = useFieldArray({ control, name: "services", keyName: "key" });
   const watched = useWatch({
     control,
-    name: ["services", "hours", "trades", "areas"],
+    name: ["services", "hours", "trade", "second_trade", "areas"],
   });
+  const trades = categories.flatMap((category) => category.trades);
+  // A second trade has a list of jobs only after we approved it.
+  const second = business?.second_trade_status === "approved" ? business.second_trade?.slug : null;
+  const listsFor = (main: string, other: string) =>
+    trades.filter(({ slug }) => slug === main || (slug === second && slug === other));
+  const lists = listsFor(watched[2], watched[3]);
+  const secondStatus =
+    watched[3] && watched[3] === business?.second_trade?.slug && business.second_trade_status;
   const { errors, isSubmitting } = formState;
   // Saved lengths that are not in the list stay available.
   const lengthOptions = [
@@ -96,40 +105,64 @@ export function ProfileForm({ business, tradeGroups, areaGroups }: Props) {
     }
   }
 
-  const countChosen = (field: "trades" | "areas", group: Group) => {
-    const chosen = field === "trades" ? watched[2] : watched[3];
-    return group.options.filter(({ slug }) => chosen.includes(slug)).length;
-  };
+  /** Jobs of a trade that is no longer chosen go away. What the owner typed stays. */
+  function tidyServices() {
+    const [main, other] = getValues(["trade", "second_trade"]);
+    const known = new Set(listsFor(main, other).flatMap((t) => t.services.map(({ id }) => id)));
+    const kept = getValues("services").filter(({ listed }) => !listed || known.has(listed));
+    if (kept.length < watched[0].length) services.replace(kept);
+  }
 
-  const checkboxes = (field: "trades" | "areas", groups: Group[]) =>
-    groups.map((group) => (
-      // Closed groups keep the form short on a phone. Groups with a saved choice start open.
-      <details
-        key={group.name}
-        open={group.options.some(({ slug }) => saved[field].includes(slug))}
-        className="rounded-lg border px-4"
-      >
-        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-semibold">
-          {group.name}
-          <span className="font-normal text-muted-foreground">
-            {tf("chosen", { count: countChosen(field, group) })}
-          </span>
-        </summary>
-        <div className="grid gap-x-4 pb-2 sm:grid-cols-2 md:grid-cols-3">
-          {group.options.map((option) => (
-            <label key={option.slug} className="flex min-h-11 items-center gap-3">
-              <input
-                type="checkbox"
-                value={option.slug}
-                className="size-5 shrink-0 accent-primary"
-                {...register(field)}
-              />
-              {option.name}
-            </label>
+  function toggle(job: { id: string; name: string }) {
+    const index = watched[0].findIndex(({ listed }) => listed === job.id);
+    if (index >= 0) services.remove(index);
+    else
+      services.append({ ...emptyService, listed: job.id, name: job.name }, { shouldFocus: false });
+  }
+
+  const tradeOptions = (without?: string) =>
+    categories.map((category) => (
+      <optgroup key={category.slug} label={category.name}>
+        {category.trades
+          .filter(({ slug }) => slug !== without)
+          .map(({ slug, name }) => (
+            <option key={slug} value={slug}>
+              {name}
+            </option>
           ))}
-        </div>
-      </details>
+      </optgroup>
     ));
+
+  const areaBoxes = areaGroups.map((group) => (
+    // Closed groups keep the form short on a phone. Groups with a saved choice start open.
+    <details
+      key={group.name}
+      open={group.options.some(({ slug }) => saved.areas.includes(slug))}
+      className="rounded-lg border px-4"
+    >
+      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-semibold">
+        {group.name}
+        <span className="font-normal text-muted-foreground">
+          {tf("chosen", {
+            count: group.options.filter(({ slug }) => watched[4].includes(slug)).length,
+          })}
+        </span>
+      </summary>
+      <div className="grid gap-x-4 pb-2 sm:grid-cols-2 md:grid-cols-3">
+        {group.options.map((option) => (
+          <label key={option.slug} className="flex min-h-11 items-center gap-3">
+            <input
+              type="checkbox"
+              value={option.slug}
+              className="size-5 shrink-0 accent-primary"
+              {...register("areas")}
+            />
+            {option.name}
+          </label>
+        ))}
+      </div>
+    </details>
+  ));
 
   return (
     <form method="post" noValidate onSubmit={handleSubmit(save)}>
@@ -178,35 +211,82 @@ export function ProfileForm({ business, tradeGroups, areaGroups }: Props) {
           </div>
         </Section>
 
-        <Section
-          title={tf("trades")}
-          hint={tf("tradesHint")}
-          error={message(errors.trades?.message)}
-        >
-          {checkboxes("trades", tradeGroups)}
+        <Section title={tf("trades")} hint={business?.name_locked ? undefined : tf("tradesHint")}>
+          {business?.name_locked ? (
+            <p>{tf("tradeLocked", { trade: business.main_trade.name })}</p>
+          ) : (
+            <SelectField
+              id="trade"
+              label={tf("mainTrade")}
+              error={message(errors.trade?.message)}
+              {...register("trade", { onChange: tidyServices })}
+            >
+              <option value="" disabled>
+                {tf("chooseTrade")}
+              </option>
+              {tradeOptions()}
+            </SelectField>
+          )}
+          <SelectField
+            id="second-trade"
+            label={tf("secondTrade")}
+            hint={tf("secondTradeHint")}
+            error={message(errors.second_trade?.message)}
+            {...register("second_trade", { onChange: tidyServices })}
+          >
+            <option value="">{tf("noSecondTrade")}</option>
+            {tradeOptions(watched[2])}
+          </SelectField>
+          {secondStatus && <p className="font-medium">{tf(`secondTradeStatus.${secondStatus}`)}</p>}
         </Section>
 
         <Section title={tf("areas")} hint={tf("areasHint")} error={message(errors.areas?.message)}>
-          {checkboxes("areas", areaGroups)}
+          {areaBoxes}
         </Section>
 
-        <Section title={tf("services")} hint={tf("servicesHint")}>
+        <Section
+          title={tf("services")}
+          hint={lists.length ? tf("servicesHint") : tf("servicesFirst")}
+          error={message(errors.services?.root?.message ?? errors.services?.message)}
+        >
+          {lists.map((trade) => (
+            <div key={trade.slug} role="group" aria-label={tf("listOf", { trade: trade.name })}>
+              {lists.length > 1 && <h3 className="text-lg font-bold">{trade.name}</h3>}
+              <div className="grid gap-x-4 sm:grid-cols-2">
+                {trade.services.map((job) => (
+                  <label key={job.id} className="flex min-h-11 items-center gap-3">
+                    <input
+                      type="checkbox"
+                      className="size-5 shrink-0 accent-primary"
+                      checked={watched[0].some(({ listed }) => listed === job.id)}
+                      onChange={() => toggle(job)}
+                    />
+                    {job.name}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
           {services.fields.map((field, index) => {
             const problems = errors.services?.[index];
             return (
               <div
                 key={field.key}
                 role="group"
-                aria-label={tf("service", { number: index + 1 })}
+                aria-label={field.listed ? field.name : tf("service", { number: index + 1 })}
                 className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2"
               >
                 <div className="sm:col-span-2">
-                  <FormField
-                    id={`service-${index}-name`}
-                    label={tf("serviceName")}
-                    error={message(problems?.name?.message)}
-                    {...register(`services.${index}.name`)}
-                  />
+                  {field.listed ? (
+                    <h3 className="text-lg font-bold">{field.name}</h3>
+                  ) : (
+                    <FormField
+                      id={`service-${index}-name`}
+                      label={tf("serviceName")}
+                      error={message(problems?.name?.message)}
+                      {...register(`services.${index}.name`)}
+                    />
+                  )}
                 </div>
                 <div className="grid content-start gap-2">
                   <Label htmlFor={`service-${index}-type`} className="text-base">
@@ -275,7 +355,7 @@ export function ProfileForm({ business, tradeGroups, areaGroups }: Props) {
               </div>
             );
           })}
-          {services.fields.length < 20 && (
+          {services.fields.length < MAX_SERVICES && (
             <Button
               variant="outline"
               className="justify-self-start"
@@ -284,6 +364,17 @@ export function ProfileForm({ business, tradeGroups, areaGroups }: Props) {
               {tf("addService")}
             </Button>
           )}
+          <label className="flex min-h-11 items-start gap-3">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-5 shrink-0 accent-primary"
+              {...register("other_jobs")}
+            />
+            <span>
+              {tf("otherJobs")}
+              <span className="block text-sm text-muted-foreground">{tf("otherJobsHint")}</span>
+            </span>
+          </label>
         </Section>
 
         <Section title={tf("atOnceTitle")}>

@@ -19,7 +19,8 @@ class DaySlots(FromRow):
 
 
 class BookingIn(Strict):
-    service_id: uuid.UUID
+    # None asks for something that is not in the list. The customer then describes it.
+    service_id: uuid.UUID | None
     starts_at: AwareDatetime
     name: Name
     phone: Phone
@@ -28,6 +29,12 @@ class BookingIn(Strict):
     details: Annotated[str, StringConstraints(max_length=1000)] = ""
     # The words beside the box the customer ticked. None when they did not tick it.
     whatsapp_consent: Annotated[str, StringConstraints(min_length=20, max_length=400)] | None = None
+
+    @model_validator(mode="after")
+    def other_job_is_described(self) -> Self:
+        if self.service_id is None and len(self.details) < 10:
+            raise ValueError("Describe what you need")
+        return self
 
 
 class TokenIn(Strict):

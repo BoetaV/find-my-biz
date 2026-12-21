@@ -18,7 +18,7 @@ test("from sign-up to a live listing, and off again", async ({ browser, page }) 
   // An empty form explains what is missing and keeps what was typed.
   await page.getByLabel("Business name").fill(name);
   await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Choose 1 to 5 trades")).toBeVisible();
+  await expect(page.getByText("Choose your main trade")).toBeVisible();
   await expect(page.getByLabel("Business name")).toHaveValue(name);
   await expectAccessible(page);
   await expectNoOverflow(page);
@@ -26,12 +26,18 @@ test("from sign-up to a live listing, and off again", async ({ browser, page }) 
 
   await page.getByLabel("WhatsApp number").fill("082 123 4567");
   await page.getByLabel("What do you do?").fill("</script><b>Carpets</b> and couches");
-  await page.getByText("Home & garden").click();
-  await page.getByLabel("Carpet & upholstery cleaning").check();
+  // The jobs belong to the trade: changing it takes the old ones away.
+  await page.getByLabel("Main trade").selectOption({ label: "Plumbers" });
+  await page.getByLabel("Repair leak").check();
+  await page.getByLabel("Main trade").selectOption({ label: "Carpet & upholstery cleaning" });
+  await expect(page.getByRole("group", { name: "Repair leak" })).toHaveCount(0);
   await page.getByText("Nelson Mandela Bay").click();
   await page.getByLabel("Kariega (Uitenhage)").check();
-  await page.getByLabel("Service name").fill("Clean a couch");
-  await page.getByLabel("Amount in rand").fill("1 250,50");
+  await page.getByLabel("Clean couch").check();
+  await page
+    .getByRole("group", { name: "Clean couch", exact: true })
+    .getByLabel("Amount in rand")
+    .fill("1 250,50");
   await page.getByLabel("Open on Monday").check();
   await page.getByLabel("Registered plumber (PIRB) number").fill("TEST-1");
   await page.getByRole("button", { name: "Save profile" }).click();
@@ -84,6 +90,13 @@ test("from sign-up to a live listing, and off again", async ({ browser, page }) 
     .toBeGreaterThan(0);
   await expectNoOverflow(visitor);
   await visitor.screenshot({ path: "screenshots/results-360.png", fullPage: true });
+
+  // Choosing the job shows the price of that job.
+  await visitor.goto("/carpet-upholstery-cleaning/kariega?service=clean-couch");
+  await expect(card.getByText("Clean couch: from R1\u00a0250.50")).toBeVisible();
+  await expectAccessible(visitor);
+  await expectNoOverflow(visitor);
+  await visitor.screenshot({ path: "screenshots/results-service-360.png", fullPage: true });
 
   await card.getByRole("link", { name: "View profile" }).click();
   await expect(visitor.getByRole("heading", { level: 1, name })).toBeVisible();

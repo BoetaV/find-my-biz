@@ -5,7 +5,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased, joinedload
 
 from app.core.clock import LOCAL, local_today
-from app.models import Business, BusinessStatus, Place, Trade, VerificationStatus
+from app.models import (
+    Business,
+    BusinessStatus,
+    Place,
+    Service,
+    Trade,
+    TradeService,
+    VerificationStatus,
+)
 from app.models.business import business_trades, service_areas
 from app.schemas.business import (
     BusinessCard,
@@ -13,12 +21,13 @@ from app.schemas.business import (
     PublicBusinessOut,
     RatingOut,
     SearchOut,
+    ServiceOut,
     SitemapBusiness,
     SitemapOut,
     SitemapPage,
     VerifiedOut,
 )
-from app.schemas.catalog import PlaceRef, TradeOut
+from app.schemas.catalog import PlaceRef, TradeOut, TradeServiceOut
 from app.services import reviews, whatsapp
 from app.services.businesses import NotFoundError
 from app.services.catalog import place_out
@@ -39,7 +48,12 @@ def _verified(business: Business) -> list[VerifiedOut]:
     ]
 
 
-def _card(business: Business, rating: RatingOut | None) -> BusinessCard:
+def _card(
+    business: Business, rating: RatingOut | None, wanted: TradeService | None
+) -> BusinessCard:
+    service = next(
+        (s for s in business.services if wanted and s.trade_service_id == wanted.id), None
+    )
     prices = [s.price_cents for s in business.services if s.price_cents is not None]
     return BusinessCard(
         slug=business.slug,
@@ -49,6 +63,7 @@ def _card(business: Business, rating: RatingOut | None) -> BusinessCard:
         photo=PhotoOut.model_validate(business.photos[0]) if business.photos else None,
         whatsapp_phone=business.whatsapp_phone,
         from_price_cents=min(prices, default=None),
+        service=ServiceOut.model_validate(service) if service else None,
         verified=_verified(business),
         rating=rating,
     )
@@ -84,7 +99,12 @@ def _serves(place: Place) -> ColumnElement[bool]:
 
 
 async def search(
-    db: AsyncSession, trade_slug: str, place_slug: str, limit: int, offset: int
+    db: AsyncSession,
+    trade_slug: str,
+    place_slug: str,
+    service_slug: str | None,
+    limit: int,
+    offset: int,
 ) -> SearchOut:
     trade = await db.scalar(select(Trade).where(Trade.slug == trade_slug, Trade.is_active))
     place = await db.scalar(
@@ -94,7 +114,32 @@ async def search(
     )
     if trade is None or place is None:
         raise NotFoundError
-    matches = (_active, Business.trades.any(Trade.id == trade.id), _serves(place))
+    matches = [_active, Business.trades.any(Trade.id == trade.id), _serves(place)]
+    offered = await db.scalars(
+        select(TradeService)
+        .where(
+            TradeService.trade_id == trade.id,
+            TradeService.is_active,
+            TradeService.id.in_(
+                select(Service.trade_service_id)
+                .join(Business, Business.id == Service.business_id)
+                .where(*matches)
+            ),
+        )
+        .order_by(TradeService.position, TradeService.name)
+    )
+    wanted = None
+    if service_slug:
+        wanted = await db.scalar(
+            select(TradeService).where(
+                TradeService.trade_id == trade.id,
+                TradeService.slug == service_slug,
+                TradeService.is_active,
+            )
+        )
+        if wanted is None:
+            raise NotFoundError
+        matches.append(_offers(wanted))
     total, real = (
         await db.execute(
             select(func.count(), func.count().filter(~Business.is_demo))
@@ -115,14 +160,23 @@ async def search(
     return SearchOut(
         trade=TradeOut.model_validate(trade),
         place=place_out(place),
+        service=TradeServiceOut.model_validate(wanted) if wanted else None,
+        services=[TradeServiceOut.model_validate(s) for s in offered],
         total=total,
-        businesses=[_card(b, rating.get(b.id)) for b in rows],
-        nearby=[] if total else await _nearby(db, trade, place),
-        indexable=place.kind == "town" and real > 0,
+        businesses=[_card(b, rating.get(b.id), wanted) for b in rows],
+        nearby=[] if total else await _nearby(db, trade, place, wanted),
+        # One page for each trade and town. A choice of service is only a filter on it.
+        indexable=wanted is None and place.kind == "town" and real > 0,
     )
 
 
-async def _nearby(db: AsyncSession, trade: Trade, place: Place) -> list[PlaceRef]:
+def _offers(service: TradeService) -> ColumnElement[bool]:
+    return Business.services.any(Service.trade_service_id == service.id)
+
+
+async def _nearby(
+    db: AsyncSession, trade: Trade, place: Place, wanted: TradeService | None
+) -> list[PlaceRef]:
     district_id = place.parent_id
     if place.kind == "suburb" and place.parent:
         district_id = place.parent.parent_id
@@ -132,6 +186,7 @@ async def _nearby(db: AsyncSession, trade: Trade, place: Place) -> list[PlaceRef
         .join(Business, Business.id == service_areas.c.business_id)
         .join(business_trades, business_trades.c.business_id == Business.id)
         .where(_active, business_trades.c.trade_id == trade.id, Place.kind == "town")
+        .where(*([_offers(wanted)] if wanted else []))
         .group_by(Place.id)
         .order_by((Place.parent_id == district_id).desc(), func.count().desc(), Place.name)
         .limit(4)

@@ -94,7 +94,7 @@ async def record_click(
 async def record_missed_search(db: AsyncSession, trade_slug: str, place_slug: str) -> None:
     """Count a search, but only if it really finds nobody."""
     try:
-        found = await directory.search(db, trade_slug, place_slug, limit=1, offset=0)
+        found = await directory.search(db, trade_slug, place_slug, None, limit=1, offset=0)
     except NotFoundError:
         return
     if found.total:

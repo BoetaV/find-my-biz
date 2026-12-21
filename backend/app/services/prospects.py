@@ -22,6 +22,8 @@ from app.models import (
     ProspectConsent,
     ProspectStage,
     SearchMiss,
+    SecondTradeStatus,
+    Service,
     Trade,
     User,
 )
@@ -36,12 +38,20 @@ from app.schemas.prospect import (
     ProspectOut,
     ProspectPage,
     StageCount,
+    TypedService,
 )
 from app.services import billing_admin, reports, reviews, whatsapp
 from app.services.businesses import NotFoundError, RuleError
 
 PILOT_AREA = "nelson-mandela-bay"
-CORE_TRADES = ("plumbers", "electricians", "builders", "painters", "handymen", "cleaners")
+CORE_TRADES = (
+    "plumbers",
+    "electricians",
+    "builders",
+    "painters",
+    "general-maintenance",
+    "cleaners",
+)
 # A starting target: this many live businesses in each core trade before we open the next area.
 COVERAGE_TARGET = 5
 # Businesses that never answered are forgotten after a year.
@@ -249,6 +259,27 @@ async def overview(db: AsyncSession) -> OverviewOut:
         .order_by(searches.desc(), Trade.name, Place.name)
         .limit(20)
     )
+    label = func.min(Service.name)
+    users = func.count(Business.id.distinct())
+    typed = await db.execute(
+        select(Trade.name, Trade.slug, label, users)
+        .select_from(Service)
+        .join(Business, Business.id == Service.business_id)
+        .join(Trade, Trade.id == Business.main_trade_id)
+        .where(
+            Service.trade_service_id.is_(None),
+            Business.status.in_((BusinessStatus.pending, BusinessStatus.active)),
+            ~Business.is_demo,
+        )
+        .group_by(Trade.name, Trade.slug, func.lower(Service.name))
+        .order_by(users.desc(), Trade.name, label)
+        .limit(30)
+    )
+    second_trades = await db.scalar(
+        select(func.count())
+        .select_from(Business)
+        .where(Business.second_trade_status == SecondTradeStatus.pending)
+    )
     overdue, to_check = await billing_admin.counts(db)
     return OverviewOut(
         due_today=due or 0,
@@ -260,6 +291,7 @@ async def overview(db: AsyncSession) -> OverviewOut:
         invoices_overdue=overdue,
         payments_to_check=to_check,
         reviews_reported=await reviews.reported_count(db),
+        second_trades=second_trades or 0,
         whatsapp=await whatsapp.use(db),
         stages=[StageCount(stage=stage, count=stages.get(stage, 0)) for stage in S],
         towns=[NameCount(name=name, count=number) for name, number in by_town],
@@ -271,5 +303,9 @@ async def overview(db: AsyncSession) -> OverviewOut:
         coverage_target=COVERAGE_TARGET,
         missed_searches=[
             MissedSearch(trade=trade, place=place, count=number) for trade, place, number in missed
+        ],
+        typed_services=[
+            TypedService(trade=trade, trade_slug=slug, name=name, count=number)
+            for trade, slug, name, number in typed
         ],
     )

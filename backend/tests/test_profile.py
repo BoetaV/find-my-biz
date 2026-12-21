@@ -39,7 +39,7 @@ async def test_save_keeps_service_ids_and_exact_cents(client: AsyncClient) -> No
         {"services": [{"name": "Leak", "price_type": "fixed", "price_cents": 0}]},
         {"hours": [{"weekday": 0, "opens": "17:00", "closes": "08:00"}]},
         {"hours": [{"weekday": 0, "opens": "08:00", "closes": "17:00"}] * 2},
-        {"trades": []},
+        {"trade": None},
         {"areas": []},
         {"whatsapp_phone": "123"},
         {"status": "active"},
@@ -51,7 +51,7 @@ async def test_bad_profiles_are_refused(client: AsyncClient, changes: dict[str, 
     assert (await client.put("/owner/business", json=profile(**changes))).status_code == 422
 
 
-@pytest.mark.parametrize("changes", [{"trades": ["wizards"]}, {"areas": ["eastern-cape"]}])
+@pytest.mark.parametrize("changes", [{"trade": "wizards"}, {"areas": ["eastern-cape"]}])
 async def test_choices_must_exist(client: AsyncClient, changes: dict[str, Any]) -> None:
     await register_owner(client)
     assert (await client.put("/owner/business", json=profile(**changes))).status_code == 409
@@ -76,7 +76,7 @@ async def test_unfinished_profile_cannot_be_submitted(client: AsyncClient) -> No
 async def test_only_live_businesses_are_public(client: AsyncClient) -> None:
     await register_owner(client)
     # No other test uses this trade in this town, so it is always on the first page.
-    saved = (await client.put("/owner/business", json=profile(trades=["locksmiths"]))).json()
+    saved = (await client.put("/owner/business", json=profile(trade="locksmiths"))).json()
     public, status = f"/businesses/{saved['slug']}", f"/admin/businesses/{saved['id']}/status"
 
     async def visible() -> bool:

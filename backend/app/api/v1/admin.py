@@ -11,9 +11,12 @@ from app.schemas.business import (
     BusinessListItem,
     BusinessPage,
     RegistrationCheckIn,
+    SecondTradeIn,
     StatusIn,
+    TradeServiceIn,
 )
-from app.services import businesses
+from app.schemas.catalog import TradeServiceOut
+from app.services import businesses, catalog
 
 router = APIRouter(
     prefix="/admin", tags=["admin"], dependencies=[Depends(require_role(Role.admin))]
@@ -42,6 +45,19 @@ async def change_status(
 ) -> AdminBusinessOut:
     business = await businesses.change_status(db, admin, business_id, data.status, data.note)
     return businesses.admin_out(business)
+
+
+@router.post("/businesses/{business_id}/second-trade", operation_id="decideSecondTrade")
+async def decide_second_trade(
+    business_id: uuid.UUID, data: SecondTradeIn, admin: Admin, db: Db
+) -> AdminBusinessOut:
+    business = await businesses.decide_second_trade(db, admin, business_id, approved=data.approved)
+    return businesses.admin_out(business)
+
+
+@router.post("/trade-services", operation_id="addTradeService")
+async def add_trade_service(data: TradeServiceIn, admin: Admin, db: Db) -> TradeServiceOut:
+    return TradeServiceOut.model_validate(await catalog.add_service(db, admin, data))
 
 
 @router.post("/registrations/{registration_id}/check", operation_id="checkRegistration")

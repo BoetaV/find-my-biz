@@ -156,7 +156,11 @@
     "from": "Vanaf {price}",
     "quote": "Prys op aanvraag",
     "view": "Sien profiel",
-    "noPhoto": "Nog geen foto nie"
+    "noPhoto": "Nog geen foto nie",
+    "serviceTitle": "{service}: {trade} in {place}",
+    "emptyService": "Niemand in {place} bied dit nog aan nie: {service}.",
+    "chooseService": "Wat moet gedoen word?",
+    "allServices": "Enige werk"
   },
   "Profile": {
     "whatsapp": "WhatsApp",
@@ -182,7 +186,10 @@
     "reviews": "Resensies",
     "noReviews": "Nog geen resensies nie. Net kliënte wat hier bespreek het, kan een skryf.",
     "reviewsHint": "Net kliënte wie se bespreking op Khangela afgehandel is, kan ’n resensie skryf.",
-    "newest": "Dit is die {count} nuutstes."
+    "newest": "Dit is die {count} nuutstes.",
+    "bookService": "Bespreek: {service}",
+    "other": "Is jou werk nie op die lys nie?",
+    "otherLink": "Beskryf dit en vra ’n kwotasie"
   },
   "Registration": {
     "electrical": "Geregistreerde elektriese kontrakteur",
@@ -298,10 +305,15 @@
       "phone": "Tik ’n geldige foonnommer in, byvoorbeeld 082 123 4567",
       "suburb": "Tik die voorstad of dorp in waar die werk is",
       "details": "Gebruik hoogstens 1000 karakters",
-      "email": "Tik ’n geldige e-posadres in, of los dit leeg"
+      "email": "Tik ’n geldige e-posadres in, of los dit leeg",
+      "describe": "Beskryf die werk in ’n paar woorde"
     },
     "whatsappConsent": "Ja, Khangela mag vir my WhatsApp-boodskappe oor hierdie bespreking met {name} stuur: die antwoord, ’n herinnering en veranderinge. Geen advertensies nie. Ek kan dit enige tyd stop.",
-    "whatsappOn": "Stuur vir my boodskappe oor hierdie bespreking"
+    "whatsappOn": "Stuur vir my boodskappe oor hierdie bespreking",
+    "other": "Iets anders",
+    "otherHint": "Jy beskryf die werk, en hulle antwoord met ’n prys.",
+    "otherProblem": "Wat het jy nodig?",
+    "otherProblemHint": "Byvoorbeeld: die buitekraan het van die muur afgebreek"
   },
   "Booking": {
     "title": "Jou bespreking",

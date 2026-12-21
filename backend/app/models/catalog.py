@@ -27,6 +27,20 @@ class Trade(IdMixin, Base):
     position: Mapped[int]
     is_active: Mapped[bool] = mapped_column(default=True, server_default="true")
     category: Mapped[TradeCategory] = relationship(back_populates="trades")
+    services: Mapped[list["TradeService"]] = relationship(order_by="TradeService.position")
+
+
+class TradeService(IdMixin, Base):
+    """One job in the list of a trade, with one name for every business, so people can find it."""
+
+    __tablename__ = "trade_services"
+    __table_args__ = (UniqueConstraint("trade_id", "slug"),)
+
+    trade_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("trades.id"))
+    slug: Mapped[str] = mapped_column(String(80))
+    name: Mapped[str] = mapped_column(String(80))
+    position: Mapped[int]
+    is_active: Mapped[bool] = mapped_column(default=True, server_default="true")
 
 
 class Place(IdMixin, Base):

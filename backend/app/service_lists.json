@@ -1,0 +1,396 @@
+{
+  "Plumbers": [
+    "Unblock toilet or drain",
+    "Repair leak",
+    "Repair geyser",
+    "Replace geyser",
+    "Repair or replace tap",
+    "Repair or replace toilet",
+    "Install shower, bath or basin",
+    "Burst pipe"
+  ],
+  "Electricians": [
+    "Find and repair a fault",
+    "Repair plugs, switches or lights",
+    "Install lights or plugs",
+    "Repair or replace DB board",
+    "Connect stove or geyser",
+    "Wire a house or extension",
+    "Electrical certificate (CoC)"
+  ],
+  "Builders": [
+    "Build a house",
+    "Extension or extra room",
+    "Renovate kitchen or bathroom",
+    "Build a wall or fence",
+    "Repair cracks",
+    "Foundation or concrete slab"
+  ],
+  "Painters": [
+    "Paint one room",
+    "Paint inside of house",
+    "Paint outside of house",
+    "Paint roof",
+    "Paint walls or gates",
+    "Varnish wood"
+  ],
+  "Carpenters": [
+    "Built-in cupboards",
+    "Kitchen cupboards",
+    "Hang or repair door",
+    "Repair furniture",
+    "Wooden deck or pergola",
+    "Shelves"
+  ],
+  "Roofers": [
+    "Repair roof leak",
+    "Replace roof",
+    "Replace tiles or sheets",
+    "Repair or replace gutters",
+    "Inspect roof"
+  ],
+  "Waterproofing": [
+    "Waterproof roof",
+    "Waterproof wall",
+    "Treat damp",
+    "Waterproof balcony or shower",
+    "Find source of leak"
+  ],
+  "Tilers": [
+    "Tile floor",
+    "Tile bathroom or kitchen",
+    "Replace broken tiles",
+    "Tile outside area",
+    "Renew grout"
+  ],
+  "Plasterers": [
+    "Plaster inside walls",
+    "Plaster outside walls",
+    "Skim walls",
+    "Repair plaster",
+    "Screed floor"
+  ],
+  "Pavers": [
+    "Pave driveway",
+    "Pave yard or patio",
+    "Repair paving",
+    "Clean and seal paving",
+    "Kerbs and edging"
+  ],
+  "Ceilings & drywall": [
+    "Install ceiling",
+    "Repair ceiling",
+    "Drywall partition",
+    "Install cornices",
+    "Insulate ceiling"
+  ],
+  "Glaziers": [
+    "Replace broken window",
+    "Shower door",
+    "Mirrors",
+    "Aluminium windows or doors",
+    "Table or shelf glass"
+  ],
+  "Welders": [
+    "Burglar bars",
+    "Security gate",
+    "Make a gate or fence",
+    "Weld or repair metal",
+    "Carport",
+    "Trailer repair"
+  ],
+  "General maintenance": [
+    "Hang shelves, pictures or curtain rails",
+    "Repair doors, handles or hinges",
+    "Assemble furniture",
+    "Small paint job",
+    "Clean gutters",
+    "Fill holes and small cracks",
+    "Renew silicone in bathroom or kitchen",
+    "Several small jobs"
+  ],
+  "Solar & inverters": [
+    "Install solar system",
+    "Install inverter and battery",
+    "Repair solar system or inverter",
+    "Add panels or batteries",
+    "Clean and check solar panels",
+    "Solar geyser"
+  ],
+  "Boreholes & tanks": [
+    "Drill borehole",
+    "Install or repair borehole pump",
+    "Install water tank",
+    "Tank pump and connection",
+    "Clean water tank",
+    "Water filter"
+  ],
+  "Gas installers": [
+    "Install gas stove or hob",
+    "Install gas geyser",
+    "Install gas heater or braai",
+    "Repair gas leak",
+    "Gas certificate (CoC)"
+  ],
+  "Gates & garage doors": [
+    "Repair gate motor",
+    "Install gate motor",
+    "Repair garage door",
+    "Install garage door or motor",
+    "Remotes",
+    "Intercom"
+  ],
+  "CCTV & alarms": [
+    "Install cameras",
+    "Repair cameras",
+    "Install alarm",
+    "Repair alarm",
+    "Electric fence",
+    "Access control"
+  ],
+  "Locksmiths": [
+    "Locked out",
+    "Replace lock",
+    "Repair lock",
+    "Cut keys",
+    "Car keys",
+    "Open or repair safe"
+  ],
+  "Cleaners": [
+    "House cleaning",
+    "Deep clean",
+    "Clean when moving in or out",
+    "Office cleaning",
+    "Window cleaning",
+    "Clean after building work"
+  ],
+  "Garden services": [
+    "Cut grass",
+    "Tidy garden",
+    "Trim hedge or shrubs",
+    "Regular garden service",
+    "Lay lawn",
+    "Install or repair irrigation"
+  ],
+  "Tree felling": [
+    "Cut down tree",
+    "Trim tree",
+    "Remove stump",
+    "Remove palm",
+    "Remove branches"
+  ],
+  "Pest control": [
+    "Cockroaches",
+    "Rats and mice",
+    "Ants or termites",
+    "Bed bugs or fleas",
+    "Bees or wasps",
+    "Woodborer certificate"
+  ],
+  "Pools": [
+    "Clean pool",
+    "Regular pool service",
+    "Repair pool pump or filter",
+    "Fix green pool",
+    "Build or reline pool",
+    "Pool cover or net"
+  ],
+  "Carpet & upholstery cleaning": [
+    "Clean carpets",
+    "Clean couch",
+    "Clean mattress",
+    "Clean car seats",
+    "Clean loose rugs"
+  ],
+  "Rubble removal": [
+    "Remove building rubble",
+    "Remove garden waste",
+    "Remove old furniture or appliances",
+    "Clear a yard or building",
+    "Skip hire"
+  ],
+  "Movers": [
+    "Move a house or flat",
+    "Move an office",
+    "Move a few items",
+    "Pack and unpack",
+    "Long-distance move",
+    "Bakkie with driver"
+  ],
+  "Appliance repair": [
+    "Washing machine",
+    "Fridge or freezer",
+    "Stove or oven",
+    "Tumble dryer",
+    "Dishwasher",
+    "Microwave",
+    "TV"
+  ],
+  "Aircon & refrigeration": [
+    "Install aircon",
+    "Service aircon",
+    "Repair aircon",
+    "Regas aircon",
+    "Repair cold room or display fridge"
+  ],
+  "Cellphone & computer repair": [
+    "Replace phone screen",
+    "Replace phone battery",
+    "Repair phone charging",
+    "Repair laptop or computer",
+    "Remove virus or reinstall software",
+    "Recover data"
+  ],
+  "DStv & satellite": [
+    "Install dish or decoder",
+    "Fix no signal",
+    "Move dish",
+    "Extra view point",
+    "Mount TV"
+  ],
+  "Internet installers": [
+    "Set up Wi-Fi",
+    "Improve Wi-Fi signal",
+    "Install fibre or wireless internet",
+    "Network cables",
+    "Find internet fault"
+  ],
+  "Mobile mechanics": [
+    "Car service",
+    "Car will not start",
+    "Brakes",
+    "Clutch or gearbox",
+    "Engine repair",
+    "Overheating",
+    "Check a car before you buy"
+  ],
+  "Auto electricians": [
+    "Battery, starter or alternator",
+    "Car lights and wiring",
+    "Diagnostic scan",
+    "Car alarm or tracker",
+    "Car radio and sound"
+  ],
+  "Panel beaters": [
+    "Repair dents",
+    "Repair after accident",
+    "Repair scratches",
+    "Spray paint car",
+    "Repair bumper"
+  ],
+  "Car wash": [
+    "Wash and vacuum",
+    "Wash outside only",
+    "Full valet",
+    "Polish",
+    "Engine wash",
+    "Wash at your home"
+  ],
+  "Tyres": [
+    "New or used tyres",
+    "Repair puncture",
+    "Wheel alignment",
+    "Wheel balancing",
+    "Help with flat tyre"
+  ],
+  "Towing": [
+    "Breakdown towing",
+    "Accident towing",
+    "Jump start",
+    "Move a car",
+    "Long-distance towing"
+  ],
+  "Hairdressers": [
+    "Braids",
+    "Relaxer",
+    "Women's cut",
+    "Colour",
+    "Wash and blow-dry",
+    "Weave or extensions",
+    "Dreadlocks",
+    "Children's hair"
+  ],
+  "Barbers": [
+    "Haircut",
+    "Fade",
+    "Beard trim",
+    "Clean shave",
+    "Children's cut",
+    "Dye"
+  ],
+  "Nails & beauty": [
+    "Manicure",
+    "Pedicure",
+    "Gel or acrylic nails",
+    "Eyelashes",
+    "Eyebrows",
+    "Waxing",
+    "Facial",
+    "Make-up"
+  ],
+  "Caterers": [
+    "Wedding",
+    "Funeral",
+    "Birthday or party",
+    "Business event",
+    "Platters",
+    "Spit braai"
+  ],
+  "Bakers": [
+    "Birthday cake",
+    "Wedding cake",
+    "Cupcakes",
+    "Biscuits or scones",
+    "Dessert table",
+    "Bread or rolls"
+  ],
+  "Photographers": [
+    "Wedding photos",
+    "Event photos",
+    "Family or portrait photos",
+    "Matric farewell photos",
+    "Product or business photos",
+    "Video"
+  ],
+  "DJs": [
+    "DJ for a wedding",
+    "DJ for a party",
+    "DJ for a business event",
+    "Sound system hire",
+    "Lights hire",
+    "Master of ceremonies"
+  ],
+  "Tents & décor": [
+    "Tent hire",
+    "Tables and chairs hire",
+    "Wedding décor",
+    "Party décor",
+    "Funeral set-up",
+    "Mobile toilets"
+  ],
+  "Dressmakers": [
+    "Alterations",
+    "Repair clothes",
+    "Traditional clothes",
+    "Matric farewell dress",
+    "Wedding dress",
+    "Uniforms",
+    "Curtains"
+  ],
+  "Tutors": [
+    "Maths",
+    "Science",
+    "English",
+    "Primary school help",
+    "Matric exam preparation",
+    "Computer lessons"
+  ],
+  "Driving schools": [
+    "Learner's licence lessons",
+    "Code 8 lessons",
+    "Code 10 lessons",
+    "Code 14 lessons",
+    "Car for the test",
+    "Refresher lessons"
+  ]
+}

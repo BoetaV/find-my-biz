@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { alternates } from "@/lib/alternates";
 import { languageOf, pathIn } from "@/lib/languages";
 import { Link } from "@/lib/navigation";
+import { serviceName } from "@/lib/service-names";
 import { tradeName } from "@/lib/trade-names";
 
 // Wait for the data instead of showing a loading state. A missing page is sent with "noindex".
@@ -19,7 +20,8 @@ type Props = PageProps<"/[locale]/[trade]/[town]">;
 async function load({ params, searchParams }: Props) {
   const [{ trade, town }, query] = await Promise.all([params, searchParams]);
   const page = Math.min(Math.max(Number.parseInt(String(query.page ?? "1"), 10) || 1, 1), 500);
-  const result = await searchBusinesses(trade, town, page);
+  const wanted = typeof query.service === "string" ? query.service.slice(0, 80) : undefined;
+  const result = await searchBusinesses(trade, town, wanted, page);
   if (!result) notFound();
   return { result, page, path: `/${trade}/${town}` };
 }
@@ -30,7 +32,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const language = languageOf(await getLocale());
   const trade = tradeName(language, result.trade);
   const names = { trade, place: result.place.name };
-  const title = t("title", names);
+  const service = result.service && serviceName(language, result.service.name);
+  const title = service ? t("serviceTitle", { ...names, service }) : t("title", names);
   const description = t("description", { ...names, trade: trade.toLowerCase() });
   return {
     title,
@@ -46,13 +49,23 @@ export default async function ResultsPage(props: Props) {
   const t = await getTranslations("Results");
   const options = await getSearchOptions();
   const { trade, place } = result;
-  const name = tradeName(languageOf(await getLocale()), trade);
+  const language = languageOf(await getLocale());
+  const name = tradeName(language, trade);
+  const service = result.service && serviceName(language, result.service.name);
+  const link = (to: { service?: string; page?: number }) => {
+    const query = new URLSearchParams(
+      Object.entries(to).flatMap(([key, value]) => (value ? [[key, String(value)]] : [])),
+    ).toString();
+    return query ? `${path}?${query}` : path;
+  };
   const lastPage = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
   return (
     <div className="grid gap-8">
       <div className="grid gap-2">
         <h1 className="text-3xl break-words md:text-4xl">
-          {t("title", { trade: name, place: place.name })}
+          {service
+            ? t("serviceTitle", { service, trade: name, place: place.name })
+            : t("title", { trade: name, place: place.name })}
         </h1>
         {place.aliases.length > 0 && (
           <p className="text-muted-foreground">
@@ -60,6 +73,33 @@ export default async function ResultsPage(props: Props) {
           </p>
         )}
       </div>
+
+      {(result.services.length > 1 || service) && (
+        <nav aria-labelledby="choose-service" className="grid gap-3">
+          <h2 id="choose-service" className="text-xl">
+            {t("chooseService")}
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {[null, ...result.services].map((item) => {
+              const chosen = item?.slug === result.service?.slug;
+              return (
+                <li key={item?.slug ?? ""}>
+                  <Link
+                    href={link({ service: item?.slug })}
+                    aria-current={chosen ? "true" : undefined}
+                    className={cn(
+                      buttonVariants({ variant: chosen ? "default" : "outline" }),
+                      "h-auto min-h-11 whitespace-normal",
+                    )}
+                  >
+                    {item ? serviceName(language, item.name) : t("allServices")}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
 
       {result.total > 0 ? (
         <section className="grid gap-4">
@@ -75,7 +115,7 @@ export default async function ResultsPage(props: Props) {
             <nav className="flex gap-3">
               {page > 1 && (
                 <Link
-                  href={`${path}?page=${page - 1}`}
+                  href={link({ service: result.service?.slug, page: page - 1 })}
                   className={cn(buttonVariants({ variant: "outline" }))}
                 >
                   {t("previous")}
@@ -83,7 +123,7 @@ export default async function ResultsPage(props: Props) {
               )}
               {page < lastPage && (
                 <Link
-                  href={`${path}?page=${page + 1}`}
+                  href={link({ service: result.service?.slug, page: page + 1 })}
                   className={cn(buttonVariants({ variant: "outline" }))}
                 >
                   {t("next")}
@@ -95,7 +135,9 @@ export default async function ResultsPage(props: Props) {
       ) : (
         <section className="grid gap-3 rounded-xl bg-muted p-5">
           <p className="text-lg font-semibold">
-            {t("empty", { trade: name.toLowerCase(), place: place.name })}
+            {service
+              ? t("emptyService", { service, place: place.name })
+              : t("empty", { trade: name.toLowerCase(), place: place.name })}
           </p>
           {result.nearby.length > 0 && (
             <>
@@ -104,7 +146,7 @@ export default async function ResultsPage(props: Props) {
                 {result.nearby.map((town) => (
                   <li key={town.slug}>
                     <Link
-                      href={`/${trade.slug}/${town.slug}`}
+                      href={`/${trade.slug}/${town.slug}${result.service ? `?service=${result.service.slug}` : ""}`}
                       className={cn(buttonVariants({ variant: "outline" }))}
                     >
                       {town.name}

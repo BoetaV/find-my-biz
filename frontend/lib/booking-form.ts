@@ -12,6 +12,13 @@ export const bookingSchema = z.object({
   whatsapp: z.boolean(),
 });
 
+/** The service id for a job that is not in the list. */
+export const OTHER = "other";
+
+/** A job that is not in the list needs a description, or nobody can answer. */
+export const isDescribed = (serviceId: string | undefined, details: string) =>
+  serviceId !== OTHER || details.trim().length >= 10;
+
 export type BookingValues = z.infer<typeof bookingSchema>;
 
 export const STEPS = ["service", "time", "details", "confirm"] as const;

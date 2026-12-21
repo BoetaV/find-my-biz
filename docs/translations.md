@@ -18,7 +18,8 @@ before the public sees them. Until then a language shows only where `PREVIEW_LAN
    words inside the inner brackets.
 4. Take special care with the consent sentence for WhatsApp (`Book.whatsappConsent`), the sentences
    about personal details, and the prices page. The legal adviser should see these too.
-5. Put the corrections in `frontend/messages/xh.json`, `af.json` and `trades.json`.
+5. Put the corrections in `frontend/messages/xh.json`, `af.json`, `trades.json` and
+   `services.json`.
 6. Set `checked: true` for the language in `frontend/lib/languages.ts` and rebuild the site. It then
    appears in the menu, the sitemap and search engines.
 
@@ -29,5 +30,6 @@ missing, but not ones that are out of date.
 
 - The dashboard for businesses and the admin pages
 - Emails and automatic WhatsApp messages. Meta's list had Afrikaans but not isiXhosa in December 2026
-- What businesses write themselves: descriptions, service names and answers
+- What businesses write themselves: descriptions, jobs that are not in our lists, and answers
+- Emails name a job in English too
 - Place names, which are official names

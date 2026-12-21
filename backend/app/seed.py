@@ -19,9 +19,10 @@ from app.models import (
     Service,
     Trade,
     TradeCategory,
+    TradeService,
     User,
 )
-from app.seed_data import DEMO_BUSINESSES, DISTRICTS, PROVINCE, TRADES
+from app.seed_data import DEMO_BUSINESSES, DISTRICTS, PROVINCE, SERVICES, TRADES
 
 
 async def seed_trades(db: AsyncSession) -> None:
@@ -34,15 +35,25 @@ async def seed_trades(db: AsyncSession) -> None:
             await db.flush()
         for trade_position, name in enumerate(names):
             # Admins can edit trades, so an existing row is left as it is.
-            if await db.scalar(select(Trade.id).where(Trade.slug == slugify(name))) is None:
-                db.add(
-                    Trade(
-                        category_id=category.id,
-                        slug=slugify(name),
-                        name=name,
-                        position=trade_position,
-                    )
+            trade = await db.scalar(select(Trade).where(Trade.slug == slugify(name)))
+            if trade is None:
+                trade = Trade(
+                    category_id=category.id,
+                    slug=slugify(name),
+                    name=name,
+                    position=trade_position,
                 )
+                db.add(trade)
+                await db.flush()
+            known = set(
+                await db.scalars(select(TradeService.slug).where(TradeService.trade_id == trade.id))
+            )
+            db.add_all(
+                TradeService(trade_id=trade.id, slug=slugify(job), name=job, position=number)
+                for number, job in enumerate(SERVICES[name])
+                if slugify(job) not in known
+            )
+    await db.flush()
 
 
 async def _place(
@@ -92,6 +103,8 @@ async def seed_demo(db: AsyncSession, password: str) -> None:
             db, f"owner{number}@demo.example", f"Demo Owner {number}", Role.owner, password
         )
         business = await db.scalar(select(Business).where(Business.owner_id == owner.id))
+        rows = {t.slug: t for t in await db.scalars(select(Trade).where(Trade.slug.in_(trades)))}
+        main, *others = [rows[slug] for slug in trades]
         if business is None:
             business = Business(
                 owner_id=owner.id,
@@ -99,18 +112,35 @@ async def seed_demo(db: AsyncSession, password: str) -> None:
                 name=name,
                 status=status,
                 is_demo=True,
-                trades=list(await db.scalars(select(Trade).where(Trade.slug.in_(trades)))),
+                main_trade=main,
+                second_trade=others[0] if others else None,
+                second_trade_status="pending" if others else None,
+                trades=[main],
                 areas=list(await db.scalars(select(Place).where(Place.slug.in_(places)))),
                 services=[],
                 hours=[],
             )
             db.add(business)
-        if business.is_demo and not business.services and not business.hours:
+        listed = {
+            row.name: row.id
+            for row in await db.scalars(
+                select(TradeService).where(TradeService.trade_id == main.id)
+            )
+        }
+        # Older demo businesses have services without a link to the list.
+        if business.is_demo and not any(s.trade_service_id for s in business.services):
             business.description = "Demo listing. This is not a real business."
             business.services = [
-                Service(name=service, price_type=kind, price_cents=cents, position=position)
+                Service(
+                    trade_service_id=listed[service],
+                    name=service,
+                    price_type=kind,
+                    price_cents=cents,
+                    position=position,
+                )
                 for position, (service, kind, cents) in enumerate(services)
             ]
+        if business.is_demo and not business.hours:
             business.hours = [
                 AvailabilityRule(weekday=day, opens=time(8), closes=time(17)) for day in range(5)
             ]

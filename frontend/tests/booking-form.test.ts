@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { bookingSchema, currentStep } from "@/lib/booking-form";
+import { bookingSchema, currentStep, isDescribed, OTHER } from "@/lib/booking-form";
 
 const filled = {
   name: "Sipho",
@@ -22,6 +22,12 @@ it.each([
 ])("explains what is wrong: %j", (change, message) => {
   const result = bookingSchema.safeParse({ ...filled, ...change });
   expect(result.error?.issues.map((issue) => issue.message)).toEqual([message]);
+});
+
+it("needs a description only for a job that is not in the list", () => {
+  expect(isDescribed("some-id", "")).toBe(true);
+  expect(isDescribed(OTHER, "  a tap   ")).toBe(false);
+  expect(isDescribed(OTHER, "the outside tap broke")).toBe(true);
 });
 
 it("never shows a step before the ones it needs are done", () => {

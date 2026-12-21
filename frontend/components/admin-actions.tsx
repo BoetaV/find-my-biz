@@ -68,6 +68,60 @@ export function RegistrationCheck({ id }: { id: string }) {
   );
 }
 
+export function SecondTradeDecision({ id, trade }: { id: string; trade: string }) {
+  const t = useTranslations("Admin");
+  const { busy, error, run } = useAction();
+  const decide = (approved: boolean) =>
+    run(() =>
+      api.POST("/api/v1/admin/businesses/{business_id}/second-trade", {
+        params: { path: { business_id: id } },
+        body: { approved },
+      }),
+    );
+  return (
+    <section className="grid gap-3 rounded-xl border p-4">
+      <h2 className="text-2xl">{t("secondTrade")}</h2>
+      <p>{t("secondTradeAsk", { trade })}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={busy} onClick={() => decide(true)}>
+          {t("approveTrade")}
+        </Button>
+        <Button variant="outline" disabled={busy} onClick={() => decide(false)}>
+          {t("refuseTrade")}
+        </Button>
+      </div>
+      <p role="alert" className="font-medium text-destructive empty:hidden">
+        {error}
+      </p>
+    </section>
+  );
+}
+
+type Typed = components["schemas"]["TypedService"];
+
+/** Puts a job that owners typed on the list of its trade. */
+export function AddToList({ trade, trade_slug, name }: Omit<Typed, "count">) {
+  const t = useTranslations("AdminOverview");
+  const { busy, error, run } = useAction();
+  return (
+    <>
+      <Button
+        variant="outline"
+        disabled={busy}
+        aria-label={t("addToListLabel", { name, trade })}
+        onClick={() =>
+          run(() => api.POST("/api/v1/admin/trade-services", { body: { trade: trade_slug, name } }))
+        }
+      >
+        {t("addToList")}
+      </Button>
+      <p role="alert" className="w-full font-medium text-destructive empty:hidden">
+        {error}
+      </p>
+    </>
+  );
+}
+
 const ACTIONS = {
   draft: [],
   pending: [

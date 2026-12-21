@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { BookButton } from "@/components/book-button";
 import { CancelBooking } from "@/components/cancel-booking";
@@ -12,7 +12,9 @@ import { WhatsappButton } from "@/components/whatsapp-button";
 import { lookUpBooking } from "@/lib/api/server";
 import { makeDates } from "@/lib/dates";
 import { formatTime } from "@/lib/format";
+import { languageOf } from "@/lib/languages";
 import { Link } from "@/lib/navigation";
+import { serviceName } from "@/lib/service-names";
 
 export const instant = false;
 
@@ -59,7 +61,7 @@ export default async function BookingPage({ params }: PageProps<"/[locale]/booki
         </dd>
         <dt>{t("service")}</dt>
         <dd>
-          {booking.service_name}, <Price {...booking} />
+          {serviceName(languageOf(await getLocale()), booking.service_name)}, <Price {...booking} />
           {!!booking.callout_fee_cents && (
             <span className="block text-sm text-muted-foreground">
               <CalloutFee {...booking} />

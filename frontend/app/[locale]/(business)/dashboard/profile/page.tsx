@@ -29,7 +29,7 @@ async function Editor() {
   return (
     <ProfileForm
       business={business}
-      tradeGroups={categories.map(({ name, trades }) => ({ name, options: trades }))}
+      categories={categories}
       areaGroups={districts.map(([name, items = []]) => ({
         name,
         options: items.map(({ slug, name, aliases }) => ({

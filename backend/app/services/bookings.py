@@ -44,6 +44,9 @@ MAX_OPEN_PER_PHONE = 3
 MAX_TIME_OFF = 50
 REMINDER_BEFORE = timedelta(hours=24)
 ASK_REVIEW_AFTER = timedelta(hours=2)
+# A job that is not in the list: the business sees the description and gives a quote.
+OTHER_JOB = "Something else"
+OTHER_JOB_MINUTES = 60
 
 S = BookingStatus
 BLOCKING = (S.requested, S.confirmed)
@@ -69,14 +72,19 @@ def _has_room(start: datetime, end: datetime, booked: list[Span], limit: int) ->
 
 
 async def _bookable(
-    db: AsyncSession, slug: str, service_id: uuid.UUID, *, lock: bool = False
+    db: AsyncSession, slug: str, service_id: uuid.UUID | None, *, lock: bool = False
 ) -> tuple[Business, Service]:
     query = select(Business).where(Business.slug == slug, Business.status == BusinessStatus.active)
     if lock:
         # Requests for one business go one at a time, so counting and choosing a lane is safe.
         query = query.with_for_update(key_share=True)
     business = await db.scalar(query)
-    if business:
+    if business and service_id is None and business.other_jobs and business.services:
+        # Not a row of its own, so it is never saved.
+        return business, Service(
+            name=OTHER_JOB, price_type="quote", duration_minutes=OTHER_JOB_MINUTES
+        )
+    if business and service_id:
         for service in business.services:
             if service.id == service_id:
                 return business, service
@@ -130,7 +138,7 @@ async def _free_starts(
 
 
 async def free_days(
-    db: AsyncSession, slug: str, service_id: uuid.UUID, first: date | None, count: int
+    db: AsyncSession, slug: str, service_id: uuid.UUID | None, first: date | None, count: int
 ) -> list[DaySlots]:
     business, service = await _bookable(db, slug, service_id)
     today = local_today()
@@ -232,7 +240,7 @@ async def request_booking(
     booking = Booking(
         id=uuid.uuid4(),
         business_id=business.id,
-        service_id=service.id,
+        service_id=data.service_id,
         service_name=service.name,
         price_type=service.price_type,
         price_cents=service.price_cents,

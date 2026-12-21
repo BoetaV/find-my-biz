@@ -18,6 +18,8 @@ import {
   bookingSchema,
   type BookingValues,
   currentStep,
+  isDescribed,
+  OTHER,
   type Step,
   STEPS,
 } from "@/lib/booking-form";
@@ -32,24 +34,43 @@ type Props = {
   slug: string;
   name: string;
   services: components["schemas"]["ServiceOut"][];
+  /** Whether customers can ask for a job that is not in the list. */
+  otherJobs: boolean;
   /** Whether we can send booking messages on WhatsApp. */
   whatsapp: boolean;
 };
 
-export function BookingForm({ slug, name, services, whatsapp }: Props) {
+export function BookingForm({ slug, name, services: listed, otherJobs, whatsapp }: Props) {
   const t = useTranslations("Book");
   const tf = useTranslations("Form");
   const router = useRouter();
   const dates = useDates();
   const say = useApiMessage();
-  const wanted = useSearchParams().get("step");
-  const [serviceId, setServiceId] = useState<string>();
+  const query = useSearchParams();
+  const services = [
+    ...listed,
+    ...(otherJobs
+      ? [
+          {
+            id: OTHER,
+            name: t("other"),
+            price_type: "quote" as const,
+            price_cents: null,
+            callout_fee_cents: null,
+          },
+        ]
+      : []),
+  ];
+  // A link from a profile, a search or an ad can bring the service along.
+  const [linked] = useState(() => services.find(({ id }) => id === query.get("service"))?.id);
+  const wanted = query.get("step") ?? (linked ? "time" : null);
+  const [serviceId, setServiceId] = useState(linked);
   const [start, setStart] = useState<string>();
   const [details, setDetails] = useState<BookingValues>();
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<string>();
   const heading = useRef<HTMLHeadingElement>(null);
-  const { register, handleSubmit, formState } = useForm<BookingValues>({
+  const { register, handleSubmit, setError, formState } = useForm<BookingValues>({
     resolver: zodResolver(bookingSchema),
     defaultValues: { name: "", phone: "", suburb: "", details: "", email: "", whatsapp: false },
   });
@@ -60,7 +81,7 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
   const step = currentStep(wanted ?? "service", {
     service: !!service,
     time: !!start,
-    details: !!details,
+    details: !!details && isDescribed(serviceId, details.details),
   });
 
   // Each step has its own address, so the phone's back button goes one step back.
@@ -92,7 +113,7 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
           email: details.email || null,
           // The words they agreed to are kept with the booking.
           whatsapp_consent: details.whatsapp ? t("whatsappConsent", { name }) : null,
-          service_id: service.id,
+          service_id: service.id === OTHER ? null : service.id,
           starts_at: start,
         },
       });
@@ -137,6 +158,9 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
                 <span>
                   <Price {...item} />
                 </span>
+                {item.id === OTHER && (
+                  <span className="w-full text-sm text-muted-foreground">{t("otherHint")}</span>
+                )}
                 {!!item.callout_fee_cents && (
                   <span className="w-full text-sm text-muted-foreground">
                     <CalloutFee {...item} />
@@ -151,11 +175,11 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
       {step === "time" && service && (
         <TimePicker
           slug={slug}
-          serviceId={service.id}
+          serviceId={service.id === OTHER ? undefined : service.id}
           chosen={start}
           onChoose={(moment) => {
             setStart(moment);
-            go(details ? "confirm" : "details");
+            go(details && isDescribed(serviceId, details.details) ? "confirm" : "details");
           }}
         />
       )}
@@ -167,6 +191,10 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
         hidden={step !== "details"}
         className="grid gap-5 [&[hidden]]:hidden"
         onSubmit={handleSubmit((values) => {
+          if (!isDescribed(serviceId, values.details)) {
+            setError("details", { message: "describe" }, { shouldFocus: true });
+            return;
+          }
           setDetails(values);
           go("confirm");
         })}
@@ -198,19 +226,25 @@ export function BookingForm({ slug, name, services, whatsapp }: Props) {
         />
         <div className="grid gap-2">
           <Label htmlFor="details" className="text-base">
-            {t("problem")}
+            {serviceId === OTHER ? t("otherProblem") : t("problem")}
           </Label>
           <p id="details-hint" className="text-sm text-muted-foreground">
-            {t("problemHint")}
+            {serviceId === OTHER ? t("otherProblemHint") : t("problemHint")}
           </p>
           <textarea
             id="details"
             rows={3}
             maxLength={1000}
-            aria-describedby="details-hint"
+            aria-describedby={errors.details ? "details-hint details-error" : "details-hint"}
+            aria-invalid={!!errors.details}
             className="w-full rounded-lg border border-input p-3 text-base"
             {...register("details")}
           />
+          {errors.details && (
+            <p id="details-error" className="text-sm font-medium text-destructive">
+              {message(errors.details.message)}
+            </p>
+          )}
         </div>
         <FormField
           id="email"
