@@ -41,6 +41,7 @@ from app.models.marketing import (
     Theme,
 )
 from app.models.prospect import Prospect, ProspectConsent, ProspectStage, SearchMiss
+from app.models.review import HiddenFor, Review
 from app.models.system import AuditLog, RateLimit
 from app.models.user import Role, User, UserSession
 
@@ -62,6 +63,7 @@ __all__ = [
     "Channel",
     "ClickEvent",
     "ClickType",
+    "HiddenFor",
     "Invoice",
     "InvoiceStatus",
     "Job",
@@ -82,6 +84,7 @@ __all__ = [
     "RateLimit",
     "RegistrationType",
     "Report",
+    "Review",
     "Role",
     "SearchMiss",
     "Service",

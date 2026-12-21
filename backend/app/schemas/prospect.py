@@ -92,6 +92,7 @@ class OverviewOut(FromRow):
     invoices_overdue: int
     # Money that arrived but does not fit, or a card charge without an answer.
     payments_to_check: int
+    reviews_reported: int
     stages: list[StageCount]
     towns: list[NameCount]
     core_trades: list[str]

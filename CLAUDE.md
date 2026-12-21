@@ -101,7 +101,8 @@ make api-client  # regenerate frontend client from OpenAPI
 - `Invoice` – numbered bill for one month: plan and ad money apart, due after 7 days
 - `Payment` – every amount that arrived, once, also when it does not fit an invoice
 - `AdMoney` – append-only: money paid in for ads, and corrections by an admin
-- `Review`, `AuditLog`
+- `Review` – one per completed booking: rating, text, answer, report, why it is hidden
+- `AuditLog`
 
 ## Rules that must not be broken
 
@@ -132,6 +133,10 @@ make api-client  # regenerate frontend client from OpenAPI
 - Show a "Verified" badge only for something an admin checked, and say what was checked.
 - Electricians, gas installers, plumbers and home builders have registration schemes. Capture the number, check it against the official register, and track expiry.
 - Reviews come only from completed bookings. Never invent reviews, ratings, customer counts or results, including in ads. Demo data must be visibly marked as demo.
+- A customer reviews through their private booking link, within 90 days. The public sees the first name only. Owners cannot review themselves.
+- A review is public at once. Owners can answer and report it, never hide it. Only an admin hides one, for abuse, personal details or a job that was not real, never for a low rating.
+- When a customer changes a review, the answer and report on the old text go away. We ask for a review once, by email.
+- An average is always shown with the number of reviews.
 
 **Privacy (POPIA)**
 - "Do not contact" on a prospect is permanent, and its number cannot be added again. The worker deletes prospects that showed no interest for 12 months.

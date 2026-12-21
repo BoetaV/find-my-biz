@@ -6,6 +6,8 @@ import { BookButton } from "@/components/book-button";
 import { CancelBooking } from "@/components/cancel-booking";
 import { DetailsList } from "@/components/details-list";
 import { CalloutFee, Price } from "@/components/price";
+import { OneRating } from "@/components/rating";
+import { ReviewForm } from "@/components/review-form";
 import { WhatsappButton } from "@/components/whatsapp-button";
 import { lookUpBooking } from "@/lib/api/server";
 import { formatDay, formatTime } from "@/lib/format";
@@ -28,6 +30,7 @@ export default async function BookingPage({ params }: PageProps<"/booking/[token
   if (!booking) notFound();
   const t = await getTranslations("Booking");
   const name = booking.business_name;
+  const { review } = booking;
   const open = booking.status === "requested" || booking.status === "confirmed";
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6">
@@ -82,6 +85,26 @@ export default async function BookingPage({ params }: PageProps<"/booking/[token
         )}
         {!open && <BookButton name={name} slug={booking.business_slug} />}
       </div>
+      {(review || booking.can_review) && (
+        <section className="grid gap-4 rounded-xl border p-5">
+          <h2 className="text-2xl">{review ? t("yourReview") : t("askReview")}</h2>
+          {review && (
+            <div className="grid gap-3">
+              <OneRating rating={review.rating} />
+              {review.text && <p className="break-words whitespace-pre-line">{review.text}</p>}
+              {review.reply && (
+                <p className="border-l-4 border-primary pl-3 break-words whitespace-pre-line">
+                  {t("note", { name, note: review.reply })}
+                </p>
+              )}
+              {review.hidden_for && <p>{t(`hiddenFor.${review.hidden_for}`)}</p>}
+            </div>
+          )}
+          {booking.can_review && !review?.hidden_for && (
+            <ReviewForm token={token} name={booking.review_name} review={review} />
+          )}
+        </section>
+      )}
       {booking.can_cancel && <CancelBooking token={token} />}
     </div>
   );

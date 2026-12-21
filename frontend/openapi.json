@@ -3125,6 +3125,427 @@
         }
       }
     },
+    "/api/v1/bookings/review": {
+      "post": {
+        "tags": [
+          "reviews"
+        ],
+        "summary": "Save Review",
+        "operationId": "saveReview",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerBookingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bookings/review/remove": {
+      "post": {
+        "tags": [
+          "reviews"
+        ],
+        "summary": "Remove Review",
+        "operationId": "removeReview",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerBookingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/reviews": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "List Own Reviews",
+        "operationId": "listOwnReviews",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerReviewPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/reviews/{review_id}/reply": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Reply To Review",
+        "operationId": "replyToReview",
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/reviews/{review_id}/report": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Report Review",
+        "operationId": "reportReview",
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportReviewIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reviews": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Reviews",
+        "operationId": "listReviews",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "reported",
+                "hidden",
+                "all"
+              ],
+              "type": "string",
+              "default": "reported",
+              "title": "View"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reviews/{review_id}/decision": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Decide Review",
+        "operationId": "decideReview",
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewDecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reviews/{review_id}/remove-reply": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Remove Review Reply",
+        "operationId": "removeReviewReply",
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AboutThisText"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -3153,6 +3574,21 @@
   },
   "components": {
     "schemas": {
+      "AboutThisText": {
+        "properties": {
+          "written_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Written At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "written_at"
+        ],
+        "title": "AboutThisText"
+      },
       "AccountOut": {
         "properties": {
           "business_id": {
@@ -3521,6 +3957,130 @@
         ],
         "title": "AdminReportOut"
       },
+      "AdminReviewOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "rating": {
+            "type": "integer",
+            "title": "Rating"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "written_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Written At"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "hidden_for": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HiddenFor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "business_name": {
+            "type": "string",
+            "title": "Business Name"
+          },
+          "business_slug": {
+            "type": "string",
+            "title": "Business Slug"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rating",
+          "text",
+          "name",
+          "reference",
+          "written_at",
+          "reply",
+          "report",
+          "checked_at",
+          "hidden_for",
+          "business_name",
+          "business_slug",
+          "is_demo"
+        ],
+        "title": "AdminReviewOut"
+      },
+      "AdminReviewPage": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminReviewOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "AdminReviewPage"
+      },
       "AnswerIn": {
         "properties": {
           "answer": {
@@ -3796,6 +4356,16 @@
             },
             "type": "array",
             "title": "Verified"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RatingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -3807,7 +4377,8 @@
           "photo",
           "whatsapp_phone",
           "from_price_cents",
-          "verified"
+          "verified",
+          "rating"
         ],
         "title": "BusinessCard"
       },
@@ -4636,6 +5207,24 @@
           "can_cancel": {
             "type": "boolean",
             "title": "Can Cancel"
+          },
+          "can_review": {
+            "type": "boolean",
+            "title": "Can Review"
+          },
+          "review_name": {
+            "type": "string",
+            "title": "Review Name"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -4654,7 +5243,10 @@
           "business_name",
           "business_slug",
           "business_phone",
-          "can_cancel"
+          "can_cancel",
+          "can_review",
+          "review_name",
+          "review"
         ],
         "title": "CustomerBookingOut",
         "description": "What the customer sees through their private link."
@@ -4785,6 +5377,16 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HiddenFor": {
+        "type": "string",
+        "enum": [
+          "abuse",
+          "personal_details",
+          "fake"
+        ],
+        "title": "HiddenFor",
+        "description": "The only reasons to hide a review. A low rating is not one of them."
       },
       "HoursIn": {
         "properties": {
@@ -5394,6 +5996,10 @@
             "type": "integer",
             "title": "Payments To Check"
           },
+          "reviews_reported": {
+            "type": "integer",
+            "title": "Reviews Reported"
+          },
           "stages": {
             "items": {
               "$ref": "#/components/schemas/StageCount"
@@ -5441,6 +6047,7 @@
           "reports_to_write",
           "invoices_overdue",
           "payments_to_check",
+          "reviews_reported",
           "stages",
           "towns",
           "core_trades",
@@ -5582,6 +6189,48 @@
           "missing"
         ],
         "title": "OwnBusinessOut"
+      },
+      "OwnReviewOut": {
+        "properties": {
+          "rating": {
+            "type": "integer",
+            "title": "Rating"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          },
+          "hidden_for": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HiddenFor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "rating",
+          "text",
+          "reply",
+          "hidden_for"
+        ],
+        "title": "OwnReviewOut",
+        "description": "A customer's own review, also when we hid it from the public."
       },
       "OwnerBookingOut": {
         "properties": {
@@ -5813,6 +6462,126 @@
         ],
         "title": "OwnerCampaignOut",
         "description": "What the owner approves. They pay for the ads, so they see what each one cost."
+      },
+      "OwnerReviewOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "rating": {
+            "type": "integer",
+            "title": "Rating"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "written_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Written At"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "hidden_for": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HiddenFor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rating",
+          "text",
+          "name",
+          "reference",
+          "written_at",
+          "reply",
+          "report",
+          "checked_at",
+          "hidden_for"
+        ],
+        "title": "OwnerReviewOut"
+      },
+      "OwnerReviewPage": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RatingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OwnerReviewOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "rating",
+          "items"
+        ],
+        "title": "OwnerReviewPage"
       },
       "PaymentMethod": {
         "type": "string",
@@ -6447,6 +7216,23 @@
             },
             "type": "array",
             "title": "Verified"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RatingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/PublicReviewOut"
+            },
+            "type": "array",
+            "title": "Reviews"
           }
         },
         "type": "object",
@@ -6461,9 +7247,71 @@
           "services",
           "hours",
           "photos",
-          "verified"
+          "verified",
+          "rating",
+          "reviews"
         ],
         "title": "PublicBusinessOut"
+      },
+      "PublicReviewOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rating": {
+            "type": "integer",
+            "title": "Rating"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "written_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Written At"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "rating",
+          "text",
+          "written_at",
+          "reply"
+        ],
+        "title": "PublicReviewOut"
+      },
+      "RatingOut": {
+        "properties": {
+          "average": {
+            "type": "number",
+            "title": "Average"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "average",
+          "count"
+        ],
+        "title": "RatingOut",
+        "description": "Always shown together: an average means little without the number of reviews."
       },
       "RegisterIn": {
         "properties": {
@@ -6596,6 +7444,27 @@
           "home_builder"
         ],
         "title": "RegistrationType"
+      },
+      "ReplyIn": {
+        "properties": {
+          "written_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Written At"
+          },
+          "reply": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Reply"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "written_at",
+          "reply"
+        ],
+        "title": "ReplyIn"
       },
       "ReportAd": {
         "properties": {
@@ -6805,6 +7674,28 @@
         ],
         "title": "ReportOut"
       },
+      "ReportReviewIn": {
+        "properties": {
+          "written_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Written At"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "written_at",
+          "reason"
+        ],
+        "title": "ReportReviewIn"
+      },
       "ReportRow": {
         "properties": {
           "business_id": {
@@ -6910,6 +7801,61 @@
           "replies"
         ],
         "title": "ResultsOut"
+      },
+      "ReviewDecisionIn": {
+        "properties": {
+          "written_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Written At"
+          },
+          "hidden_for": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HiddenFor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "written_at",
+          "hidden_for"
+        ],
+        "title": "ReviewDecisionIn"
+      },
+      "ReviewIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 20,
+            "title": "Token"
+          },
+          "rating": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Rating"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Text",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token",
+          "rating"
+        ],
+        "title": "ReviewIn"
       },
       "Role": {
         "type": "string",

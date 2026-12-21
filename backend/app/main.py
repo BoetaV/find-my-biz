@@ -14,6 +14,7 @@ from app.api.v1 import (
     directory,
     owner,
     promotion,
+    reviews,
     tracking,
 )
 from app.core.config import get_settings
@@ -88,6 +89,9 @@ for router in (
     billing.router,
     billing.owner_router,
     billing.admin_router,
+    reviews.router,
+    reviews.owner_router,
+    reviews.admin_router,
 ):
     app.include_router(router, prefix="/api/v1")
 

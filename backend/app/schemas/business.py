@@ -166,6 +166,21 @@ class RegistrationCheckIn(Strict):
     expires_on: date | None = None
 
 
+class RatingOut(BaseModel):
+    """Always shown together: an average means little without the number of reviews."""
+
+    average: float
+    count: int
+
+
+class PublicReviewOut(BaseModel):
+    name: str
+    rating: int
+    text: str
+    written_at: datetime
+    reply: str | None
+
+
 class PublicBusinessOut(FromRow):
     slug: str
     name: str
@@ -178,6 +193,9 @@ class PublicBusinessOut(FromRow):
     hours: list[HoursOut]
     photos: list[PhotoOut]
     verified: list[VerifiedOut]
+    rating: RatingOut | None
+    # The newest ones.
+    reviews: list[PublicReviewOut]
 
 
 class BusinessCard(BaseModel):
@@ -189,6 +207,7 @@ class BusinessCard(BaseModel):
     whatsapp_phone: str | None
     from_price_cents: int | None
     verified: list[VerifiedOut]
+    rating: RatingOut | None
 
 
 class SearchOut(BaseModel):

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BookButton } from "@/components/book-button";
 import { DemoBadge } from "@/components/demo-badge";
 import { Photo } from "@/components/photo";
+import { AverageRating } from "@/components/rating";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { WhatsappButton } from "@/components/whatsapp-button";
 import type { components } from "@/lib/api/schema";
@@ -31,6 +32,7 @@ export function BusinessCard({ business }: { business: components["schemas"]["Bu
       <div className="flex min-w-0 flex-col items-start gap-3 p-4">
         <h2 className="max-w-full text-xl break-words">{business.name}</h2>
         {business.is_demo && <DemoBadge />}
+        {business.rating && <AverageRating rating={business.rating} />}
         <p className="text-muted-foreground">
           {t("areas", {
             areas: more > 0 ? t("moreAreas", { areas: shown, count: more }) : shown,
@@ -54,11 +56,7 @@ export function BusinessCard({ business }: { business: components["schemas"]["Bu
         <div className="flex w-full flex-wrap gap-2">
           <BookButton name={business.name} slug={business.slug} className="flex-1" />
           {business.whatsapp_phone && (
-            <WhatsappButton
-              name={business.name}
-              slug={business.slug}
-              className="flex-1"
-            />
+            <WhatsappButton name={business.name} slug={business.slug} className="flex-1" />
           )}
         </div>
       </div>

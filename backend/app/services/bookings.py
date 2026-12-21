@@ -30,10 +30,11 @@ from app.schemas.booking import (
     CustomerBookingOut,
     DaySlots,
     OwnerBookingOut,
+    OwnReviewOut,
     TimeOffIn,
     TimeOffOut,
 )
-from app.services import leads, tracking
+from app.services import leads, reviews, tracking
 from app.services.businesses import NotFoundError, RuleError
 
 SLOT_STEP = timedelta(minutes=30)
@@ -42,6 +43,7 @@ MAX_DAYS_AHEAD = 60
 MAX_OPEN_PER_PHONE = 3
 MAX_TIME_OFF = 50
 REMINDER_BEFORE = timedelta(hours=24)
+ASK_REVIEW_AFTER = timedelta(hours=2)
 
 S = BookingStatus
 BLOCKING = (S.requested, S.confirmed)
@@ -299,6 +301,8 @@ async def _change(
     remind_at = booking.starts_at - REMINDER_BEFORE
     if new is S.confirmed and booking.customer_email and remind_at > utc_now():
         _queue(db, booking, "customer_reminder", remind_at)
+    if new is S.completed and booking.customer_email and await reviews.can_write(db, booking):
+        _queue(db, booking, "customer_review", utc_now() + ASK_REVIEW_AFTER)
     await db.commit()
 
 
@@ -317,7 +321,8 @@ async def _by_token(db: AsyncSession, token: str, *, lock: bool = False) -> Book
     return booking
 
 
-def _customer_out(booking: Booking) -> CustomerBookingOut:
+async def _customer_out(db: AsyncSession, booking: Booking) -> CustomerBookingOut:
+    review = await reviews.of_booking(db, booking)
     shared = set(OwnerBookingOut.model_fields) & set(CustomerBookingOut.model_fields)
     return CustomerBookingOut.model_validate(
         {
@@ -326,18 +331,35 @@ def _customer_out(booking: Booking) -> CustomerBookingOut:
             "business_slug": booking.business.slug,
             "business_phone": booking.business.whatsapp_phone,
             "can_cancel": S.cancelled in _allowed(booking, owner=False),
+            "can_review": await reviews.can_write(db, booking),
+            "review_name": reviews.first_name(booking),
+            "review": OwnReviewOut.model_validate(review) if review else None,
         }
     )
 
 
 async def for_customer(db: AsyncSession, token: str) -> CustomerBookingOut:
-    return _customer_out(await _by_token(db, token))
+    return await _customer_out(db, await _by_token(db, token))
 
 
 async def cancel_by_customer(db: AsyncSession, token: str) -> CustomerBookingOut:
     booking = await _by_token(db, token, lock=True)
     await _change(db, booking, S.cancelled, actor=None, note="")
-    return _customer_out(booking)
+    return await _customer_out(db, booking)
+
+
+async def review_by_customer(
+    db: AsyncSession, token: str, rating: int, words: str
+) -> CustomerBookingOut:
+    booking = await _by_token(db, token, lock=True)
+    await reviews.save(db, booking, rating, words)
+    return await _customer_out(db, booking)
+
+
+async def remove_review_by_customer(db: AsyncSession, token: str) -> CustomerBookingOut:
+    booking = await _by_token(db, token, lock=True)
+    await reviews.remove(db, booking)
+    return await _customer_out(db, booking)
 
 
 # --- Owner ---

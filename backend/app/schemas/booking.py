@@ -6,6 +6,7 @@ from pydantic import AwareDatetime, StringConstraints, model_validator
 
 from app.models.booking import BookingStatus
 from app.models.business import PriceType
+from app.models.review import HiddenFor
 from app.schemas.auth import Email, Name, Phone
 from app.schemas.business import FromRow, Strict
 
@@ -45,6 +46,15 @@ class _BookingFields(FromRow):
     details: str
 
 
+class OwnReviewOut(FromRow):
+    """A customer's own review, also when we hid it from the public."""
+
+    rating: int
+    text: str
+    reply: str | None
+    hidden_for: HiddenFor | None
+
+
 class CustomerBookingOut(_BookingFields):
     """What the customer sees through their private link."""
 
@@ -52,6 +62,10 @@ class CustomerBookingOut(_BookingFields):
     business_slug: str
     business_phone: str | None
     can_cancel: bool
+    can_review: bool
+    # How the public would see the customer's name.
+    review_name: str
+    review: OwnReviewOut | None
 
 
 class BookedOut(FromRow):

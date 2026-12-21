@@ -71,6 +71,11 @@ async function Overview() {
             {t("paymentsToCheck", { count: data.payments_to_check })}
           </Link>
         )}
+        {data.reviews_reported > 0 && (
+          <Link href="/admin/reviews" className={cn(buttonVariants())}>
+            {t("reviewsReported", { count: data.reviews_reported })}
+          </Link>
+        )}
       </div>
       <Block title={t("coverage")} hint={t("coverageHint", { target: data.coverage_target })}>
         {/* Focusable, so people without a mouse can scroll it too. */}

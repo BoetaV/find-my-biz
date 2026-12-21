@@ -13,7 +13,18 @@ from sqlalchemy.orm import joinedload
 from app.core.clock import utc_now
 from app.core.db import get_sessionmaker
 from app.integrations.email import EmailSender, get_sender
-from app.models import Booking, Business, Campaign, Invoice, Job, Lead, Report, User, UserSession
+from app.models import (
+    Booking,
+    Business,
+    Campaign,
+    Invoice,
+    Job,
+    Lead,
+    Report,
+    Review,
+    User,
+    UserSession,
+)
 from app.services import billing, prospects
 from app.services.notifications import (
     Email,
@@ -22,6 +33,7 @@ from app.services.notifications import (
     invoice_news,
     lead_waiting,
     report_ready,
+    review_news,
 )
 
 log = logging.getLogger("worker")
@@ -62,6 +74,12 @@ async def _email_for(db: AsyncSession, job: Job) -> Email | None:
         .where(Booking.id == job.booking_id)
         .execution_options(populate_existing=True)
     )
+    if booking and job.kind in ("customer_review", "owner_review"):
+        review = await db.scalar(select(Review).where(Review.booking_id == booking.id))
+        if job.kind == "owner_review":
+            return review_news(review, booking) if review else None
+        if review:
+            return None  # They did not wait to be asked.
     return build(job.kind, booking) if booking else None
 
 
