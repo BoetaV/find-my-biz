@@ -1,0 +1,191 @@
+# CLAUDE.md – Khangela
+
+Booking and promotion platform for small local service businesses. Launch market: **Eastern Cape, South Africa**.
+
+## What we are building
+
+1. **Find** – community members search by trade and area (no login needed).
+2. **Book** – they request an appointment online, or tap through to WhatsApp.
+3. **Promote** – we run weekly/monthly social ads for each business. Every ad links to its booking page or WhatsApp.
+4. **Prove** – every click, enquiry and booking is tracked, so each business sees what its ads produced.
+
+Success metric: **confirmed bookings per business per month**. When features compete, pick the one that moves this.
+
+### Users
+| Role | Can do |
+|---|---|
+| Visitor / customer | Search, view profiles, book, WhatsApp, review a completed job |
+| Business owner | Edit own profile, services, hours and photos; manage bookings and leads; see ad results |
+| Admin (us) | Approve and verify businesses, run campaigns, manage prospects, billing, moderation |
+
+### Trade categories (seed data; admin can edit)
+- **Building & repairs:** plumbers, electricians, builders, painters, carpenters, roofers, waterproofing, tilers, plasterers, pavers, ceilings & drywall, glaziers, welders, handymen
+- **Power, water & security:** solar & inverters, geysers, boreholes & tanks, gas installers, gates & garage doors, CCTV & alarms, locksmiths
+- **Home & garden:** cleaners, garden services, tree felling, pest control, pools, carpet & upholstery cleaning, rubble removal, movers
+- **Appliances & tech:** appliance repair, aircon & refrigeration, cellphone & computer repair, DStv & satellite, internet installers
+- **Vehicles:** mobile mechanics, auto electricians, panel beaters, car wash, tyres, towing
+- **Personal & events:** hairdressers, barbers, nails & beauty, caterers, bakers, photographers, DJs, tents & décor, dressmakers, tutors, driving schools
+
+## Tech stack
+
+| Layer | Use |
+|---|---|
+| Backend | Python 3.12+, FastAPI, SQLAlchemy 2.x (async, typed `Mapped[]`), Alembic, Pydantic v2 |
+| Database | PostgreSQL 16+ (`btree_gist`, `pg_trgm`) |
+| Frontend | Next.js 16+ App Router, TypeScript strict, Tailwind CSS, shadcn/ui, React Hook Form + Zod |
+| Jobs | Separate worker container, jobs table in Postgres. Add Redis only when needed |
+| Infra | Docker Compose, GitHub Actions |
+| Tests | pytest + httpx, Vitest, Playwright |
+
+Use current stable versions, pin them in lockfiles and apply Next.js security releases promptly. Ask before adding any service or major dependency.
+
+## Structure
+
+```
+backend/
+  app/
+    api/v1/        # thin routers: validate, call service, return schema
+    services/      # business logic
+    models/        # SQLAlchemy
+    schemas/       # Pydantic
+    integrations/  # whatsapp, meta, email, payments, storage (behind interfaces)
+    jobs/          # reminders, reports, campaign expiry
+    core/          # config, security, db
+  alembic/
+  tests/
+frontend/
+  app/(public)/    # home, search, /[trade]/[town], /b/[slug]
+  app/(business)/  # owner dashboard
+  app/(admin)/     # approvals, campaigns, prospects
+  components/ui/   # shadcn
+  components/      # our components
+  lib/api/         # client generated from OpenAPI
+docker-compose.yml
+.env.example
+```
+
+## Commands
+
+Keep this list accurate. On Windows run them in Git Bash or WSL, with `make` installed. Site: http://localhost:3100, API: http://localhost:8100/docs.
+
+```
+make up          # start everything
+make migrate     # alembic upgrade head
+make revision m="message"
+make seed        # trades, Eastern Cape places, demo businesses
+make admin       # create an admin account
+make test        # backend + frontend unit and API tests
+make e2e         # browser tests against the running stack
+make lint        # ruff, mypy, eslint, tsc
+make api-client  # regenerate frontend client from OpenAPI
+```
+
+## Core data model
+
+- `User` – role, phone (E.164), email
+- `Business` – slug, status (`draft|pending|active|suspended`), WhatsApp number, plan
+- `Trade`, `Place` (province > district/metro > town > suburb), `BusinessTrade`, `ServiceArea`
+- `Service` – duration, price type (`fixed|from|quote`), call-out fee
+- `Verification` – type, registration number, document, expiry, checked by
+- `AvailabilityRule`, `TimeOff`
+- `Booking` – customer details, time range, status, source, campaign
+- `Lead` – a **customer** enquiry for a business
+- `Prospect` – a **business** we want to sign up. Never mix with `Lead`
+- `Campaign` – business, channel, dates, budget, spend, short code
+- `ClickEvent` – append-only: business, campaign, type (`view|whatsapp|call|book`), timestamp
+- `Consent` – person, channel, purpose, wording shown, granted/withdrawn timestamps
+- `Review`, `Subscription`, `Invoice`, `AuditLog`
+
+## Rules that must not be broken
+
+**Bookings**
+- Prevent double booking in the database: a Postgres exclusion constraint on business + `tstzrange` for blocking statuses. An application check alone is not enough.
+- Status flow: `requested → confirmed → completed`, or `declined | cancelled | no_show`. Change status only through the booking service, and log each change.
+- A customer can book with name and phone only. No account required.
+- Store UTC, display `Africa/Johannesburg`.
+
+**Data**
+- Money is integer cents in ZAR, displayed as `R1 250.00`. Never floats.
+- Phones are stored as E.164 (`+27…`). Accept `082…` input and normalise it.
+- Places use official names plus an `aliases` list, so old and new names both work in search (Gqeberha/Port Elizabeth, Kariega/Uitenhage, Makhanda/Grahamstown). Check current gazetted names when seeding (last checked December 2026; sources and disputed names are noted in `backend/app/seed_data.py`).
+- Every schema change has an Alembic migration.
+
+**Tenancy and security**
+- Every owner query is scoped by `business_id` from the session, never from the request body. Test that Business A cannot read Business B.
+- httpOnly secure cookies, rate limits on login, booking and click endpoints, validated image uploads.
+- No secrets in code. Never log full phone numbers or tokens.
+
+**Trust**
+- Show a "Verified" badge only for something an admin checked, and say what was checked.
+- Electricians, gas installers, plumbers and home builders have registration schemes. Capture the number, check it against the official register, and track expiry.
+- Reviews come only from completed bookings. Never invent reviews, ratings, customer counts or results, including in ads. Demo data must be visibly marked as demo.
+
+**Privacy (POPIA)**
+- Collect the minimum, state the purpose at collection, support access, correction and deletion.
+- Marketing by WhatsApp, SMS, email or call needs recorded opt-in consent. A pre-ticked box or "reply STOP" is not consent.
+- Booking messages (confirmation, reminder) are separate from marketing. Never add promotion to them.
+- Have a South African legal adviser review the privacy notice, consent wording and terms before launch.
+
+## WhatsApp and ad links
+
+- **Phase 1:** `https://wa.me/<number>?text=<message>` links to the owner's own WhatsApp Business app. No API cost.
+- Our posts use a tracked link: `/w/{slug}?c={code}` logs the click, then redirects to WhatsApp. `/b/{slug}?c={code}` opens the booking page.
+- Build the redirect target from the database only, never from a URL parameter.
+- Meta's native click-to-WhatsApp ads skip our link, so put the reference in the pre-filled text: `Hi, I'd like to book. Ref: {code}`.
+- A click is **not** a booking. We cannot see chats in the owner's app, so the owner marks the lead's outcome. Label clicks, leads and bookings separately in reports.
+- **Later:** WhatsApp Business Platform API for automatic reminders. Meta charges for many message types and changes its rates, so check current pricing and cap spend first.
+- Run ads manually in Meta Ads Manager at first and record spend in `Campaign`. Build Marketing API integration only when volume justifies it.
+
+## Frontend standards
+
+- Mobile first at 360px on slow, costly data. Public pages: LCP under 2.5s on 4G, compressed images, minimal JavaScript.
+- Server Components by default; `"use client"` only for interaction.
+- Business profile: **Book** and **WhatsApp** buttons always visible on mobile.
+- Booking takes 4 steps or fewer: service, time, details, confirm.
+- SEO: server-rendered `/[trade]/[town]` pages, `LocalBusiness` structured data, sitemap, and Open Graph images for Facebook and WhatsApp previews. Do not index pages with no businesses.
+- WCAG 2.2 AA. Plain English, with strings in translation files so isiXhosa and Afrikaans can follow.
+
+## Skills
+
+Project skills live in `.claude/skills/`. Read the matching one before starting:
+
+| Skill | Use for |
+|---|---|
+| `frontend-ui` | Any page, component or styling work |
+| `social-marketing` | Ads, captions, campaign planning, ad reports |
+| `business-growth` | Pricing, onboarding, sales, retention, roadmap choices |
+| `lead-tracking` | Lead/prospect pipelines, attribution, Eastern Cape rollout |
+
+## Build phases
+
+Finish and demo one phase before starting the next.
+
+1. **Foundation** – Docker, database, auth and roles, seed data, CI
+2. **Directory** – business signup, admin approval, profiles, search, SEO pages
+3. **Booking** – services, availability, booking flow, owner dashboard, email notifications
+4. **Leads and tracking** – tracked links, lead inbox, campaign codes, prospect pipeline
+5. **Promotion** – campaign manager, ad calendar, monthly report per business
+6. **Money** – subscriptions through a South African payment gateway, invoices
+7. **Growth** – reviews, WhatsApp API reminders, isiXhosa and Afrikaans, more provinces
+
+**Not now:** native mobile apps, in-app chat, holding customer payments for jobs, AI features, microservices.
+
+## How to work
+
+- Restate the task in a line or two, then build. Ask only when a wrong guess is costly.
+- Work in small vertical slices: migration, API, UI, test.
+- Write tests for booking conflicts, tenancy, permissions, tracking and money.
+- Before saying "done", run `make lint` and `make test` and report the real result.
+- Do not edit applied migrations, delete data, or deploy without approval.
+- Commits: `feat:`, `fix:`, `chore:`. One concern per commit.
+- Update this file when a command, rule or decision changes.
+
+## Open decisions (owner to fill in)
+
+- [x] App name: Khangela (taken from `brand/`)
+- [ ] Domain
+- [ ] Pilot area (default: Nelson Mandela Bay – Gqeberha, Kariega, Despatch)
+- [ ] Plans and prices, and whether ad spend is included or billed separately
+- [ ] Payment gateway
+- [ ] Hosting
+- [ ] Whether to connect to Biz-Assist for quotes and invoices, or stay standalone
