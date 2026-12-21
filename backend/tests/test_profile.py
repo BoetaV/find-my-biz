@@ -75,7 +75,7 @@ async def test_unfinished_profile_cannot_be_submitted(client: AsyncClient) -> No
 
 async def test_only_live_businesses_are_public(client: AsyncClient) -> None:
     await register_owner(client)
-    # No other test uses this trade in this town, so the business is always on the first page of the search.
+    # No other test uses this trade in this town, so it is always on the first page.
     saved = (await client.put("/owner/business", json=profile(trades=["locksmiths"]))).json()
     public, status = f"/businesses/{saved['slug']}", f"/admin/businesses/{saved['id']}/status"
 
