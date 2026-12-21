@@ -1,0 +1,88 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { BookButton } from "@/components/book-button";
+import { CancelBooking } from "@/components/cancel-booking";
+import { DetailsList } from "@/components/details-list";
+import { CalloutFee, Price } from "@/components/price";
+import { WhatsappButton } from "@/components/whatsapp-button";
+import { lookUpBooking } from "@/lib/api/server";
+import { formatDay, formatTime } from "@/lib/format";
+
+export const instant = false;
+
+// The address is private: whoever has it can cancel. Keep it out of search and referrers.
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Booking");
+  return {
+    title: t("title"),
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
+
+export default async function BookingPage({ params }: PageProps<"/booking/[token]">) {
+  const { token } = await params;
+  const booking = await lookUpBooking(token);
+  if (!booking) notFound();
+  const t = await getTranslations("Booking");
+  const name = booking.business_name;
+  const open = booking.status === "requested" || booking.status === "confirmed";
+  return (
+    <div className="mx-auto grid w-full max-w-2xl gap-6">
+      <div className="grid gap-3">
+        <h1 className="text-3xl break-words">{t(`heading.${booking.status}`)}</h1>
+        <p className="text-lg break-words">{t(`body.${booking.status}`, { name })}</p>
+        {booking.status_note && (
+          <p className="border-l-4 border-highlight pl-3 break-words whitespace-pre-line">
+            {t("note", { name, note: booking.status_note })}
+          </p>
+        )}
+      </div>
+      <DetailsList>
+        <dt>{t("business")}</dt>
+        <dd>
+          <Link href={`/b/${booking.business_slug}`} className="text-primary underline">
+            {name}
+          </Link>
+        </dd>
+        <dt>{t("time")}</dt>
+        <dd className="font-semibold">
+          {formatDay(booking.starts_at)}, {formatTime(booking.starts_at)}
+        </dd>
+        <dt>{t("service")}</dt>
+        <dd>
+          {booking.service_name}, <Price {...booking} />
+          {!!booking.callout_fee_cents && (
+            <span className="block text-sm text-muted-foreground">
+              <CalloutFee {...booking} />
+            </span>
+          )}
+        </dd>
+        <dt>{t("area")}</dt>
+        <dd>{booking.suburb}</dd>
+        {booking.details && (
+          <>
+            <dt>{t("details")}</dt>
+            <dd className="whitespace-pre-line">{booking.details}</dd>
+          </>
+        )}
+        <dt>{t("reference")}</dt>
+        <dd>{booking.reference}</dd>
+      </DetailsList>
+      {open && <p>{t("saveLink")}</p>}
+      <div className="flex flex-wrap gap-2">
+        {booking.business_phone && (
+          <WhatsappButton
+            name={name}
+            phone={booking.business_phone}
+            message={t("message", { name, reference: booking.reference })}
+          />
+        )}
+        {!open && <BookButton name={name} slug={booking.business_slug} />}
+      </div>
+      {booking.can_cancel && <CancelBooking token={token} />}
+    </div>
+  );
+}

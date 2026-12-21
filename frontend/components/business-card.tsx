@@ -1,13 +1,12 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { BookButton } from "@/components/book-button";
 import { DemoBadge } from "@/components/demo-badge";
 import { Photo } from "@/components/photo";
-import { buttonVariants } from "@/components/ui/button";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { WhatsappButton } from "@/components/whatsapp-button";
 import type { components } from "@/lib/api/schema";
 import { formatRand } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 const SHOWN_AREAS = 3;
 
@@ -45,14 +44,15 @@ export function BusinessCard({ business }: { business: components["schemas"]["Bu
             ? t("quote")
             : t("from", { price: formatRand(business.from_price_cents) })}
         </p>
-        <div className="mt-auto flex w-full flex-wrap gap-2 pt-1">
-          <Link
-            href={`/b/${business.slug}`}
-            className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
-          >
-            {t("view")}
-            <span className="sr-only">: {business.name}</span>
-          </Link>
+        <Link
+          href={`/b/${business.slug}`}
+          className="mt-auto inline-flex min-h-11 items-center text-primary underline"
+        >
+          {t("view")}
+          <span className="sr-only">: {business.name}</span>
+        </Link>
+        <div className="flex w-full flex-wrap gap-2">
+          <BookButton name={business.name} slug={business.slug} className="flex-1" />
           {business.whatsapp_phone && (
             <WhatsappButton
               name={business.name}

@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import {
+  DURATIONS,
   emptyService,
   profileSchema,
   type ProfileValues,
@@ -67,6 +68,10 @@ export function ProfileForm({ business, tradeGroups, areaGroups }: Props) {
   const services = useFieldArray({ control, name: "services", keyName: "key" });
   const watched = useWatch({ control, name: ["services", "hours", "trades", "areas"] });
   const { errors, isSubmitting } = formState;
+  // Saved lengths that are not in the list stay available.
+  const lengthOptions = [
+    ...new Set([...DURATIONS, ...saved.services.map(({ duration }) => Number(duration))]),
+  ].sort((a, b) => a - b);
   const message = (key?: string) => key && tf(`errors.${key as ErrorKey}`);
 
   async function save(values: ProfileValues) {
@@ -216,6 +221,29 @@ export function ProfileForm({ business, tradeGroups, areaGroups }: Props) {
                   {...register(`services.${index}.price`)}
                 />
               )}
+              <div className="grid content-start gap-2">
+                <Label htmlFor={`service-${index}-duration`} className="text-base">
+                  {tf("duration")}
+                </Label>
+                <select
+                  id={`service-${index}-duration`}
+                  aria-describedby={`service-${index}-duration-hint`}
+                  className={selectClass}
+                  {...register(`services.${index}.duration`)}
+                >
+                  {lengthOptions.map((minutes) => (
+                    <option key={minutes} value={minutes}>
+                      {tf("length", { hours: Math.floor(minutes / 60), minutes: minutes % 60 })}
+                    </option>
+                  ))}
+                </select>
+                <p
+                  id={`service-${index}-duration-hint`}
+                  className="text-sm text-muted-foreground"
+                >
+                  {tf("durationHint")}
+                </p>
+              </div>
               <FormField
                 id={`service-${index}-callout`}
                 label={tf("callout")}

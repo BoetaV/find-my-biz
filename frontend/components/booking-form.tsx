@@ -1,0 +1,267 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { DetailsList } from "@/components/details-list";
+import { FormField } from "@/components/form-field";
+import { CalloutFee, Price } from "@/components/price";
+import { TimePicker } from "@/components/time-picker";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { api } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema";
+import {
+  bookingSchema,
+  type BookingValues,
+  currentStep,
+  type Step,
+  STEPS,
+} from "@/lib/booking-form";
+import { formatDay, formatTime } from "@/lib/format";
+import type messages from "@/messages/en.json";
+
+type ErrorKey = keyof (typeof messages)["Book"]["errors"];
+type Props = { slug: string; name: string; services: components["schemas"]["ServiceOut"][] };
+
+export function BookingForm({ slug, name, services }: Props) {
+  const t = useTranslations("Book");
+  const tf = useTranslations("Form");
+  const router = useRouter();
+  const wanted = useSearchParams().get("step");
+  const [serviceId, setServiceId] = useState<string>();
+  const [start, setStart] = useState<string>();
+  const [details, setDetails] = useState<BookingValues>();
+  const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState<string>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const { register, handleSubmit, formState } = useForm<BookingValues>({
+    resolver: zodResolver(bookingSchema),
+    defaultValues: { name: "", phone: "", suburb: "", details: "", email: "" },
+  });
+  const { errors } = formState;
+  const message = (key?: string) => key && t(`errors.${key as ErrorKey}`);
+
+  const service = services.find(({ id }) => id === serviceId);
+  const step = currentStep(wanted ?? "service", {
+    service: !!service,
+    time: !!start,
+    details: !!details,
+  });
+
+  // Each step has its own address, so the phone's back button goes one step back.
+  function go(to: Step) {
+    setFailure(undefined);
+    window.history.pushState(null, "", `?step=${to}`);
+  }
+
+  const shown = useRef(step);
+  useEffect(() => {
+    if (shown.current === step) return;
+    shown.current = step;
+    heading.current?.focus();
+    window.scrollTo({ top: 0 });
+  }, [step]);
+
+  async function send() {
+    if (!service || !start || !details) return;
+    setSending(true);
+    setFailure(undefined);
+    try {
+      const { data, error } = await api.POST("/api/v1/businesses/{slug}/bookings", {
+        params: { path: { slug } },
+        body: {
+          ...details,
+          email: details.email || null,
+          service_id: service.id,
+          starts_at: start,
+        },
+      });
+      if (data) {
+        router.replace(`/booking/${data.manage_token}`);
+        return; // Stay busy until the next page is there, so nobody sends twice.
+      }
+      const detail: unknown = (error as { detail?: unknown } | undefined)?.detail;
+      setFailure(typeof detail === "string" ? detail : tf("errors.invalid"));
+    } catch {
+      setFailure(tf("errors.network"));
+    }
+    setSending(false);
+  }
+
+  return (
+    <div className="grid gap-6">
+      <div className="grid gap-1">
+        <p className="text-muted-foreground">
+          {t("progress", { number: STEPS.indexOf(step) + 1, total: STEPS.length })}
+        </p>
+        <h2 ref={heading} tabIndex={-1} className="text-2xl outline-none">
+          {t(`steps.${step}`)}
+        </h2>
+      </div>
+
+      {step === "service" && (
+        <ul className="grid gap-3">
+          {services.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                aria-pressed={item.id === serviceId}
+                className="flex min-h-14 w-full flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-xl border border-input p-4 text-left hover:bg-muted aria-pressed:border-primary aria-pressed:bg-secondary"
+                onClick={() => {
+                  if (item.id !== serviceId) setStart(undefined);
+                  setServiceId(item.id);
+                  go("time");
+                }}
+              >
+                <span className="min-w-0 font-semibold break-words">{item.name}</span>
+                <span>
+                  <Price {...item} />
+                </span>
+                {!!item.callout_fee_cents && (
+                  <span className="w-full text-sm text-muted-foreground">
+                    <CalloutFee {...item} />
+                  </span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {step === "time" && service && (
+        <TimePicker
+          slug={slug}
+          serviceId={service.id}
+          chosen={start}
+          onChoose={(moment) => {
+            setStart(moment);
+            go(details ? "confirm" : "details");
+          }}
+        />
+      )}
+
+      {/* Stays in the page while hidden, so going back never loses what was typed. */}
+      <form
+        method="post"
+        noValidate
+        hidden={step !== "details"}
+        className="grid gap-5 [&[hidden]]:hidden"
+        onSubmit={handleSubmit((values) => {
+          setDetails(values);
+          go("confirm");
+        })}
+      >
+        <p>{t("purpose", { name })}</p>
+        <FormField
+          id="name"
+          label={tf("name")}
+          autoComplete="name"
+          error={message(errors.name?.message)}
+          {...register("name")}
+        />
+        <FormField
+          id="phone"
+          label={tf("phone")}
+          hint={tf("phoneHint")}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          error={message(errors.phone?.message)}
+          {...register("phone")}
+        />
+        <FormField
+          id="suburb"
+          label={t("suburb")}
+          hint={t("suburbHint")}
+          error={message(errors.suburb?.message)}
+          {...register("suburb")}
+        />
+        <div className="grid gap-2">
+          <Label htmlFor="details" className="text-base">
+            {t("problem")}
+          </Label>
+          <p id="details-hint" className="text-sm text-muted-foreground">
+            {t("problemHint")}
+          </p>
+          <textarea
+            id="details"
+            rows={3}
+            maxLength={1000}
+            aria-describedby="details-hint"
+            className="w-full rounded-lg border border-input p-3 text-base"
+            {...register("details")}
+          />
+        </div>
+        <FormField
+          id="email"
+          label={t("email")}
+          hint={t("emailHint")}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          error={message(errors.email?.message)}
+          {...register("email")}
+        />
+        <Button type="submit" className="sm:justify-self-start">
+          {t("check")}
+        </Button>
+      </form>
+
+      {step === "confirm" && service && start && details && (
+        <div className="grid gap-5">
+          <DetailsList>
+            <dt>{t("summary.service")}</dt>
+            <dd className="font-semibold">
+              {service.name}, <Price {...service} />
+            </dd>
+            <dt>{t("summary.time")}</dt>
+            <dd className="font-semibold">
+              {formatDay(start)}, {formatTime(start)}
+            </dd>
+            <dt>{t("summary.contact")}</dt>
+            <dd>
+              {details.name}, {details.phone}
+              {details.email && `, ${details.email}`}
+            </dd>
+            <dt>{t("summary.area")}</dt>
+            <dd>{details.suburb}</dd>
+            {details.details && (
+              <>
+                <dt>{t("summary.problem")}</dt>
+                <dd className="whitespace-pre-line">{details.details}</dd>
+              </>
+            )}
+          </DetailsList>
+          <p>{t("notConfirmed", { name })}</p>
+          <p role="alert" className="font-medium text-destructive empty:hidden">
+            {failure}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button className="w-full sm:w-auto" disabled={sending} onClick={send}>
+              {sending ? t("sending") : t("send")}
+            </Button>
+            <Button variant="outline" disabled={sending} onClick={() => go("time")}>
+              {t("changeTime")}
+            </Button>
+            <Button variant="outline" disabled={sending} onClick={() => go("details")}>
+              {t("changeDetails")}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {(step === "time" || step === "details") && (
+        <Button
+          variant="outline"
+          className="justify-self-start"
+          onClick={() => go(step === "time" ? "service" : "time")}
+        >
+          {t("back")}
+        </Button>
+      )}
+    </div>
+  );
+}

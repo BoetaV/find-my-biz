@@ -8,16 +8,16 @@ const filled = {
   trades: ["plumbers"],
   areas: ["gqeberha"],
   services: [
-    { name: "Fix a leak", price_type: "from" as const, price: "R1 250,50", callout: "" },
-    { name: "New geyser", price_type: "quote" as const, price: "99", callout: "300" },
+    { name: "Fix a leak", price_type: "from" as const, price: "R1 250,50", duration: "90", callout: "" },
+    { name: "New geyser", price_type: "quote" as const, price: "99", duration: "60", callout: "300" },
   ],
 };
 
 it("sends whole cents, and no price for a quote", () => {
   const body = toRequestBody(profileSchema.parse(filled));
   expect(body.services).toEqual([
-    { id: null, name: "Fix a leak", price_type: "from", price_cents: 125050, callout_fee_cents: null },
-    { id: null, name: "New geyser", price_type: "quote", price_cents: null, callout_fee_cents: 30000 },
+    { id: null, name: "Fix a leak", price_type: "from", price_cents: 125050, duration_minutes: 90, callout_fee_cents: null },
+    { id: null, name: "New geyser", price_type: "quote", price_cents: null, duration_minutes: 60, callout_fee_cents: 30000 },
   ]);
 });
 

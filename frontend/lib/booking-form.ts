@@ -1,0 +1,22 @@
+import { z } from "zod";
+import { phoneField } from "@/lib/validation";
+
+/** Messages are keys in Book.errors, so they can be translated. */
+export const bookingSchema = z.object({
+  name: z.string().trim().min(2, "name").max(120, "name"),
+  phone: phoneField,
+  suburb: z.string().trim().min(2, "suburb").max(120, "suburb"),
+  details: z.string().trim().max(1000, "details"),
+  email: z.union([z.literal(""), z.string().trim().pipe(z.email("email"))], "email"),
+});
+
+export type BookingValues = z.infer<typeof bookingSchema>;
+
+export const STEPS = ["service", "time", "details", "confirm"] as const;
+export type Step = (typeof STEPS)[number];
+
+/** The step in the address, or the first one the visitor still has to finish before it. */
+export function currentStep(wanted: string | null, done: Partial<Record<Step, boolean>>): Step {
+  for (const step of STEPS) if (step === wanted || !done[step]) return step;
+  return "confirm";
+}

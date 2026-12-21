@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { BookButton } from "@/components/book-button";
 import { DemoBadge } from "@/components/demo-badge";
 import { HoursTable } from "@/components/hours-table";
 import { Photo } from "@/components/photo";
@@ -71,6 +72,7 @@ export default async function BusinessPage({ params }: Props) {
   const business = await getBusiness((await params).slug);
   if (!business) notFound();
   const t = await getTranslations();
+  const bookable = business.services.length > 0 && business.hours.length > 0;
   return (
     <article className="grid max-w-3xl gap-10 pb-20 md:pb-0">
       {!business.is_demo && (
@@ -92,16 +94,19 @@ export default async function BusinessPage({ params }: Props) {
         {business.verified.map((item) => (
           <VerifiedBadge key={item.type} type={item.type} />
         ))}
-        {business.whatsapp_phone && (
-          // On a phone the button stays at the bottom of the screen.
-          <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-background p-3 md:static md:border-0 md:p-0">
+        {/* On a phone the buttons stay at the bottom of the screen. */}
+        <div className="fixed inset-x-0 bottom-0 z-10 flex gap-2 border-t bg-background p-3 empty:hidden md:static md:border-0 md:p-0">
+          {bookable && (
+            <BookButton name={business.name} slug={business.slug} className="flex-1 md:flex-none" />
+          )}
+          {business.whatsapp_phone && (
             <WhatsappButton
               name={business.name}
               phone={business.whatsapp_phone}
-              className="w-full md:w-auto"
+              className="flex-1 md:flex-none"
             />
-          </div>
-        )}
+          )}
+        </div>
         {business.description && (
           <p className="max-w-full break-words whitespace-pre-line">{business.description}</p>
         )}

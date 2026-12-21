@@ -9,6 +9,9 @@ type ProfileBody = components["schemas"]["ProfileIn"];
 
 export const REGISTRATION_TYPES = ["electrical", "plumbing", "gas", "home_builder"] as const;
 
+/** Job lengths to choose from, in minutes. */
+export const DURATIONS = [30, 60, 90, 120, 180, 240, 360, 480] as const;
+
 const amount = z.string().trim();
 
 /** Messages are keys in ProfileForm.errors, so they can be translated. */
@@ -25,6 +28,7 @@ export const profileSchema = z.object({
         name: z.string().trim().min(2, "serviceName").max(80, "serviceName"),
         price_type: z.enum(["fixed", "from", "quote"]),
         price: amount,
+        duration: z.string(),
         callout: amount.refine((value) => !value || parseRand(value) !== null, "callout"),
       })
       .refine((s) => s.price_type === "quote" || (parseRand(s.price) ?? 0) > 0, {
@@ -56,6 +60,7 @@ export const emptyService = {
   name: "",
   price_type: "from",
   price: "",
+  duration: "60",
   callout: "",
 } satisfies ProfileValues["services"][number];
 
@@ -73,6 +78,7 @@ export function toFormValues(business: Business | null): ProfileValues {
       name: service.name,
       price_type: service.price_type,
       price: centsToInput(service.price_cents),
+      duration: String(service.duration_minutes),
       callout: centsToInput(service.callout_fee_cents),
     })) ?? [emptyService],
     hours: WEEKDAYS.map((_, weekday) => {
@@ -104,6 +110,7 @@ export function toRequestBody(values: ProfileValues): ProfileBody {
       name: service.name,
       price_type: service.price_type,
       price_cents: service.price_type === "quote" ? null : parseRand(service.price),
+      duration_minutes: Number(service.duration),
       callout_fee_cents: service.callout ? parseRand(service.callout) : null,
     })),
     hours: values.hours.flatMap(({ open, opens, closes }, weekday) =>
