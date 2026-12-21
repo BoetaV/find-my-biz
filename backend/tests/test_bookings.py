@@ -364,7 +364,7 @@ async def test_summary_counts(client: AsyncClient, db: AsyncSession) -> None:
     await book(client, business, at(9))
     await book(client, business, at(10))
     assert await change(client, await first_id(client), "confirmed") == 200
-    # Put the confirmed one at a moment that is certainly today and this month.
+    # Put the confirmed one at a moment that is certainly today.
     noon = datetime.combine(local_today(), datetime.min.time(), LOCAL) + timedelta(hours=12)
     confirmed = await db.scalar(
         select(Booking).where(
@@ -375,7 +375,7 @@ async def test_summary_counts(client: AsyncClient, db: AsyncSession) -> None:
     confirmed.during = Range(noon, noon + timedelta(hours=1))
     await db.commit()
     result = (await client.get("/owner/bookings/summary")).json()
-    assert (result["requests"], result["confirmed_this_month"], len(result["today"])) == (1, 1, 1)
+    assert (result["requests"], len(result["today"])) == (1, 1)
 
 
 async def test_jobs_hold_no_personal_details(client: AsyncClient, db: AsyncSession) -> None:

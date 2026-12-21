@@ -76,7 +76,6 @@ class BookingPage(FromRow):
 class BookingSummary(FromRow):
     requests: int
     unfinished: int
-    confirmed_this_month: int
     today: list[OwnerBookingOut]
 
 

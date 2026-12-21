@@ -1,6 +1,7 @@
 """Bookings. Status changes happen only here, and each one is logged."""
 
 import uuid
+from collections.abc import Mapping
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
@@ -32,6 +33,7 @@ from app.schemas.booking import (
     TimeOffIn,
     TimeOffOut,
 )
+from app.services import leads, tracking
 from app.services.businesses import NotFoundError, RuleError
 
 SLOT_STEP = timedelta(minutes=30)
@@ -199,7 +201,9 @@ async def _choose_lane(db: AsyncSession, business: Business, booking: Booking) -
         item.lane = lane + 1
 
 
-async def request_booking(db: AsyncSession, slug: str, data: BookingIn) -> Booking:
+async def request_booking(
+    db: AsyncSession, slug: str, data: BookingIn, cookies: Mapping[str, str]
+) -> Booking:
     business, service = await _bookable(db, slug, data.service_id, lock=True)
     start = data.starts_at.astimezone(UTC)
     day = start.astimezone(LOCAL).date()
@@ -219,6 +223,10 @@ async def request_booking(db: AsyncSession, slug: str, data: BookingIn) -> Booki
     if waiting >= MAX_OPEN_PER_PHONE:
         raise RuleError("You already have requests waiting for this business to answer")
 
+    # The last ad for this business that brought the visitor here in the past week, if any.
+    campaign = await tracking.find_campaign(
+        db, business, cookies.get(tracking.cookie_name(business))
+    )
     booking = Booking(
         id=uuid.uuid4(),
         business_id=business.id,
@@ -234,7 +242,8 @@ async def request_booking(db: AsyncSession, slug: str, data: BookingIn) -> Booki
         details=data.details,
         during=Range(start, start + timedelta(minutes=service.duration_minutes), bounds="[)"),
         status=S.requested,
-        source="booking_form",
+        source=campaign.channel if campaign else "booking_form",
+        campaign_id=campaign.id if campaign else None,
     )
     await _choose_lane(db, business, booking)
     db.add(booking)
@@ -247,6 +256,7 @@ async def request_booking(db: AsyncSession, slug: str, data: BookingIn) -> Booki
         if "ex_bookings_no_overlap" in str(exc.orig):
             raise taken from exc
         raise
+    booking.lead_id = (await leads.from_booking(db, business, booking, campaign)).id
     _log(db, booking, None, None)
     _queue(db, booking, "owner_new_request")
     _queue(db, booking, "customer_requested")
@@ -280,6 +290,7 @@ async def _change(
         raise RuleError("This booking has changed. Refresh the page and try again")
     old, booking.status = booking.status, new
     booking.status_note = note or None
+    await leads.follow_booking(db, booking, actor)
     _log(db, booking, actor, old)
     if actor is None:
         _queue(db, booking, "owner_cancelled")
@@ -373,8 +384,6 @@ async def list_for_owner(
 async def summary(db: AsyncSession, business: Business) -> BookingSummary:
     mine = Booking.business_id == business.id
     midnight = datetime.combine(local_today(), datetime.min.time(), LOCAL)
-    month = midnight.replace(day=1)
-    next_month = (month + timedelta(days=32)).replace(day=1)
     today = await db.scalars(
         select(Booking)
         .where(
@@ -388,14 +397,6 @@ async def summary(db: AsyncSession, business: Business) -> BookingSummary:
     return BookingSummary(
         requests=await _count(db, mine, _in_view("requests")),
         unfinished=await _count(db, mine, _in_view("unfinished")),
-        # Jobs this month that the owner accepted and nobody cancelled.
-        confirmed_this_month=await _count(
-            db,
-            mine,
-            Booking.status.in_((S.confirmed, S.completed, S.no_show)),
-            _starts >= month,
-            _starts < next_month,
-        ),
         today=[_owner_out(b) for b in today],
     )
 

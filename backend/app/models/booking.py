@@ -85,6 +85,10 @@ class Booking(IdMixin, TimestampMixin, Base):
     )
     status_note: Mapped[str | None] = mapped_column(String(500))
     source: Mapped[str] = mapped_column(String(32), server_default="booking_form")
+    campaign_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("campaigns.id"), index=True)
+    lead_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("leads.id", ondelete="SET NULL"), index=True
+    )
 
     business: Mapped[Business] = relationship(lazy="raise")
 
@@ -116,12 +120,16 @@ class Job(IdMixin, Base):
     __tablename__ = "jobs"
     __table_args__ = (
         CheckConstraint("status IN ('queued', 'done', 'failed')", name="status"),
+        CheckConstraint("num_nonnulls(booking_id, lead_id) = 1", name="one_subject"),
         Index("ix_jobs_due", "run_at", postgresql_where=text("status = 'queued'")),
     )
 
     kind: Mapped[str] = mapped_column(String(40))
-    booking_id: Mapped[uuid.UUID] = mapped_column(
+    booking_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("bookings.id", ondelete="CASCADE"), index=True
+    )
+    lead_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("leads.id", ondelete="CASCADE"), index=True
     )
     run_at: Mapped[datetime] = mapped_column(server_default=func.now())
     status: Mapped[str] = mapped_column(String(8), default="queued", server_default="queued")

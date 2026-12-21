@@ -11,14 +11,36 @@ from sqlalchemy.orm import joinedload
 from app.core.clock import utc_now
 from app.core.db import get_sessionmaker
 from app.integrations.email import EmailSender, get_sender
-from app.models import Booking, Business, Job, UserSession
-from app.services.notifications import build
+from app.models import Booking, Business, Job, Lead, User, UserSession
+from app.services import prospects
+from app.services.notifications import Email, build, lead_waiting
 
 log = logging.getLogger("worker")
 
 MAX_ATTEMPTS = 6
 IDLE_SECONDS = 5
 KEEP_FINISHED = timedelta(days=30)
+
+
+async def _email_for(db: AsyncSession, job: Job) -> Email | None:
+    if job.lead_id:
+        row = (
+            await db.execute(
+                select(Lead, User.email)
+                .join(Business, Business.id == Lead.business_id)
+                .join(User, User.id == Business.owner_id)
+                .where(Lead.id == job.lead_id)
+                .execution_options(populate_existing=True)
+            )
+        ).one_or_none()
+        return lead_waiting(*row) if row else None
+    booking = await db.scalar(
+        select(Booking)
+        .options(joinedload(Booking.business).joinedload(Business.owner))
+        .where(Booking.id == job.booking_id)
+        .execution_options(populate_existing=True)
+    )
+    return build(job.kind, booking) if booking else None
 
 
 async def run_next(db: AsyncSession, sender: EmailSender) -> bool:
@@ -33,15 +55,9 @@ async def run_next(db: AsyncSession, sender: EmailSender) -> bool:
     if job is None:
         await db.rollback()
         return False
-    booking = await db.scalar(
-        select(Booking)
-        .options(joinedload(Booking.business).joinedload(Business.owner))
-        .where(Booking.id == job.booking_id)
-        .execution_options(populate_existing=True)
-    )
     job.attempts += 1
     try:
-        email = build(job.kind, booking) if booking else None
+        email = await _email_for(db, job)
         if email:
             await asyncio.to_thread(sender.send, email.to, email.subject, email.body)
         job.status, job.finished_at, job.last_error = "done", utc_now(), None
@@ -60,6 +76,7 @@ async def run_next(db: AsyncSession, sender: EmailSender) -> bool:
 async def clean_up(db: AsyncSession) -> None:
     await db.execute(delete(Job).where(Job.finished_at < utc_now() - KEEP_FINISHED))
     await db.execute(delete(UserSession).where(UserSession.expires_at < utc_now()))
+    await prospects.forget_quiet(db)
     await db.commit()
 
 
