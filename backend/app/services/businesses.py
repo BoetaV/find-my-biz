@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from typing import Any, Literal
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, false, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
@@ -18,8 +18,10 @@ from app.models import (
     Business,
     BusinessStatus,
     Place,
+    SecondTradeStatus,
     Service,
     Trade,
+    TradeService,
     User,
     Verification,
     VerificationStatus,
@@ -126,30 +128,38 @@ async def save_profile(db: AsyncSession, owner: User, data: ProfileIn) -> Busine
             photos=[],
             registrations=[],
         )
-        db.add(business)
     if business.approved_at and data.name != business.name:
         raise RuleError("The name was checked when we approved you, so it cannot be changed here")
 
-    trades = (
-        await db.scalars(select(Trade).where(Trade.slug.in_(data.trades), Trade.is_active))
-    ).all()
+    main = await _trade(db, data.trade)
+    if business.approved_at and main.id != business.main_trade_id:
+        raise RuleError("We approved you for your main trade, so it cannot be changed here")
+    second = await _trade(db, data.second_trade) if data.second_trade else None
     areas = (
         await db.scalars(
             select(Place).where(Place.slug.in_(data.areas), Place.kind.in_(("town", "suburb")))
         )
     ).all()
-    if len(trades) != len(data.trades) or len(areas) != len(data.areas):
-        raise RuleError("Choose trades and areas from the list")
+    if len(areas) != len(data.areas):
+        raise RuleError("Choose areas from the list")
 
     business.name = data.name
     business.description = data.description
     business.whatsapp_phone = data.whatsapp_phone
     business.bookings_at_once = data.bookings_at_once
-    business.trades = sorted(trades, key=lambda t: t.name)
+    business.other_jobs = data.other_jobs
+    business.main_trade_id, business.main_trade = main.id, main
+    if (second.id if second else None) != business.second_trade_id:
+        business.second_trade_id = second.id if second else None
+        business.second_trade = second
+        business.second_trade_status = SecondTradeStatus.pending if second else None
+    _sync_trades(business)
     business.areas = sorted(areas, key=lambda a: a.name)
-    _sync_services(business, data)
+    _sync_services(business, data, await _listed_services(db, business))
     _sync_hours(business, data)
     _sync_registrations(business, data)
+    # Last, because a query would write a new business before it is complete.
+    db.add(business)
     try:
         await db.flush()
     except IntegrityError as exc:  # two first saves at the same moment
@@ -159,7 +169,36 @@ async def save_profile(db: AsyncSession, owner: User, data: ProfileIn) -> Busine
     return business
 
 
-def _sync_services(business: Business, data: ProfileIn) -> None:
+async def _trade(db: AsyncSession, slug: str) -> Trade:
+    trade: Trade | None = await db.scalar(select(Trade).where(Trade.slug == slug, Trade.is_active))
+    if trade is None:
+        raise RuleError("Choose a trade from the list")
+    return trade
+
+
+def _sync_trades(business: Business) -> None:
+    approved = business.second_trade_status == SecondTradeStatus.approved
+    second = business.second_trade if approved else None
+    trades = [business.main_trade, *([second] if second else [])]
+    business.trades = sorted(trades, key=lambda t: t.name)
+
+
+async def _listed_services(db: AsyncSession, business: Business) -> dict[uuid.UUID, TradeService]:
+    """What the owner may tick: the lists of their trades. A second trade counts once approved."""
+    # A service that we took off the list stays with the businesses that already have it.
+    kept = {s.trade_service_id for s in business.services if s.trade_service_id}
+    rows = await db.scalars(
+        select(TradeService).where(
+            TradeService.trade_id.in_([t.id for t in business.trades]),
+            TradeService.is_active | TradeService.id.in_(kept),
+        )
+    )
+    return {row.id: row for row in rows}
+
+
+def _sync_services(
+    business: Business, data: ProfileIn, listed: dict[uuid.UUID, TradeService]
+) -> None:
     """Keep ids stable, because bookings will refer to them."""
     existing = {service.id: service for service in business.services}
     services = []
@@ -167,7 +206,10 @@ def _sync_services(business: Business, data: ProfileIn) -> None:
         # An id from another business is not in `existing`, so it can never be changed here.
         service = existing.pop(item.id, None) if item.id else None
         service = service or Service(id=uuid.uuid4())
-        service.name = item.name
+        if item.trade_service_id and item.trade_service_id not in listed:
+            raise RuleError("Choose services from the list of your trade")
+        service.trade_service_id = item.trade_service_id
+        service.name = listed[item.trade_service_id].name if item.trade_service_id else item.name
         service.price_type = item.price_type
         service.price_cents = item.price_cents
         service.callout_fee_cents = item.callout_fee_cents
@@ -217,6 +259,12 @@ async def submit(db: AsyncSession, owner: User) -> Business:
     return business
 
 
+def waits_for_us() -> ColumnElement[bool]:
+    """A listing or a second trade that an admin still has to look at."""
+    second = Business.second_trade_status == SecondTradeStatus.pending
+    return or_(Business.status == BusinessStatus.pending, func.coalesce(second, false()))
+
+
 async def list_for_admin(
     db: AsyncSession, status: BusinessStatus | None, limit: int, offset: int
 ) -> tuple[int, Sequence[Business]]:
@@ -226,7 +274,7 @@ async def list_for_admin(
     total = await db.scalar(select(func.count()).select_from(query.subquery())) or 0
     # Longest wait first, so no owner is forgotten.
     rows = await db.scalars(
-        query.order_by(Business.status != "pending", Business.updated_at, Business.id)
+        query.order_by(~waits_for_us(), Business.updated_at, Business.id)
         .limit(limit)
         .offset(offset)
     )
@@ -261,6 +309,21 @@ async def change_status(
     business.status = status
     business.review_note = note or None
     log(db, admin, "business.status", business, old=old, new=status, note=note)
+    await db.commit()
+    return business
+
+
+async def decide_second_trade(
+    db: AsyncSession, admin: User, business_id: uuid.UUID, *, approved: bool
+) -> Business:
+    business = await get_for_admin(db, business_id, lock=True)
+    if business.second_trade is None or business.second_trade_status != SecondTradeStatus.pending:
+        raise RuleError("This business is not waiting for a second trade")
+    status = SecondTradeStatus.approved if approved else SecondTradeStatus.refused
+    business.second_trade_status = status
+    _sync_trades(business)
+    trade = business.second_trade.slug
+    log(db, admin, "business.second_trade", business, trade=trade, result=status)
     await db.commit()
     return business
 

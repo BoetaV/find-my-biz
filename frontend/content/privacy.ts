@@ -29,7 +29,7 @@ export const privacy: Section[] = [
     heading: "When you book or ask a business something",
     body: [
       "We ask for your name, cellphone number, suburb or town, and the service and time you want. The business cannot answer you without these, so we cannot send a request if you leave them out.",
-      "You may also describe the problem and give an email address. These are optional. Without an email address you get no emails from us, and you see the answer on your private booking page.",
+      "You may also describe the problem and give an email address. These are optional, except that we need a description when you choose “Something else” instead of a service from the list. Without an email address you get no emails from us, and you see the answer on your private booking page.",
       "We use this to:",
       [
         "send your request to the business and show you its answer",

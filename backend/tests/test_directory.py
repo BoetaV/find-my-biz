@@ -13,8 +13,8 @@ async def search(client: AsyncClient, trade: str, place: str) -> dict[str, Any]:
 
 
 async def test_towns_and_suburbs_match_each_other(client: AsyncClient) -> None:
-    town = await live_business(client, trades=["locksmiths"], areas=["gqeberha"])
-    suburb = await live_business(client, trades=["locksmiths"], areas=["gqeberha-walmer"])
+    town = await live_business(client, trade="locksmiths", areas=["gqeberha"])
+    suburb = await live_business(client, trade="locksmiths", areas=["gqeberha-walmer"])
 
     async def slugs(place: str) -> set[str]:
         return {b["slug"] for b in (await search(client, "locksmiths", place))["businesses"]}
@@ -26,8 +26,8 @@ async def test_towns_and_suburbs_match_each_other(client: AsyncClient) -> None:
 
 
 async def test_empty_result_suggests_the_nearest_town(client: AsyncClient) -> None:
-    await live_business(client, trades=["glaziers"], areas=["mthatha"])
-    await live_business(client, trades=["glaziers"], areas=["kariega"])
+    await live_business(client, trade="glaziers", areas=["mthatha"])
+    await live_business(client, trade="glaziers", areas=["kariega"])
     empty = await search(client, "glaziers", "despatch")
     assert (empty["total"], empty["indexable"]) == (0, False)
     assert [p["slug"] for p in empty["nearby"]] == ["kariega", "mthatha"]
@@ -43,7 +43,7 @@ async def test_demo_pages_are_not_indexed(client: AsyncClient) -> None:
 
 async def test_real_pages_are_indexed_once_per_town(client: AsyncClient) -> None:
     areas = ["gqeberha-walmer", "gqeberha-lorraine"]
-    await live_business(client, trades=["welders"], areas=areas)
+    await live_business(client, trade="welders", areas=areas)
     assert (await search(client, "welders", "gqeberha"))["indexable"] is True
     assert (await search(client, "welders", "gqeberha-walmer"))["indexable"] is False
     pages = (await client.get("/sitemap")).json()["pages"]
@@ -58,7 +58,7 @@ async def test_card_shows_the_lowest_price(client: AsyncClient) -> None:
         {"name": "Call-out", "price_type": "fixed", "price_cents": 60000},
         {"name": "Small job", "price_type": "from", "price_cents": 35000},
     ]
-    await live_business(client, trades=["tutors"], areas=["komani"], services=services)
+    await live_business(client, trade="tutors", areas=["komani"], services=services)
     result = await search(client, "tutors", "komani")
     assert result["businesses"][0]["from_price_cents"] == 35000
 

@@ -262,6 +262,23 @@
             }
           },
           {
+            "name": "service",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Service"
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -428,10 +445,17 @@
           {
             "name": "service_id",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
-              "format": "uuid",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "Service Id"
             }
           },
@@ -1215,6 +1239,100 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdminBusinessOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/businesses/{business_id}/second-trade": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Decide Second Trade",
+        "operationId": "decideSecondTrade",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondTradeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBusinessOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/trade-services": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Add Trade Service",
+        "operationId": "addTradeService",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TradeServiceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeServiceOut"
                 }
               }
             }
@@ -3751,12 +3869,39 @@
             "type": "array",
             "title": "Trades"
           },
+          "second_trade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TradeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "second_trade_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SecondTradeStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "areas": {
             "items": {
               "$ref": "#/components/schemas/PlaceRef"
             },
             "type": "array",
             "title": "Areas"
+          },
+          "main_trade": {
+            "$ref": "#/components/schemas/TradeOut"
+          },
+          "other_jobs": {
+            "type": "boolean",
+            "title": "Other Jobs"
           },
           "description": {
             "type": "string",
@@ -3853,7 +3998,11 @@
           "status",
           "is_demo",
           "trades",
+          "second_trade",
+          "second_trade_status",
           "areas",
+          "main_trade",
+          "other_jobs",
           "description",
           "whatsapp_phone",
           "bookings_at_once",
@@ -4204,8 +4353,15 @@
       "BookingIn": {
         "properties": {
           "service_id": {
-            "type": "string",
-            "format": "uuid",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Service Id"
           },
           "starts_at": {
@@ -4404,6 +4560,16 @@
             ],
             "title": "From Price Cents"
           },
+          "service": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "verified": {
             "items": {
               "$ref": "#/components/schemas/VerifiedOut"
@@ -4431,6 +4597,7 @@
           "photo",
           "whatsapp_phone",
           "from_price_cents",
+          "service",
           "verified",
           "rating"
         ],
@@ -4465,6 +4632,26 @@
             "type": "array",
             "title": "Trades"
           },
+          "second_trade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TradeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "second_trade_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SecondTradeStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "areas": {
             "items": {
               "$ref": "#/components/schemas/PlaceRef"
@@ -4481,6 +4668,8 @@
           "status",
           "is_demo",
           "trades",
+          "second_trade",
+          "second_trade_status",
           "areas"
         ],
         "title": "BusinessListItem"
@@ -6059,6 +6248,10 @@
             "type": "integer",
             "title": "Reviews Reported"
           },
+          "second_trades": {
+            "type": "integer",
+            "title": "Second Trades"
+          },
           "whatsapp": {
             "anyOf": [
               {
@@ -6107,6 +6300,13 @@
             },
             "type": "array",
             "title": "Missed Searches"
+          },
+          "typed_services": {
+            "items": {
+              "$ref": "#/components/schemas/TypedService"
+            },
+            "type": "array",
+            "title": "Typed Services"
           }
         },
         "type": "object",
@@ -6117,13 +6317,15 @@
           "invoices_overdue",
           "payments_to_check",
           "reviews_reported",
+          "second_trades",
           "whatsapp",
           "stages",
           "towns",
           "core_trades",
           "coverage",
           "coverage_target",
-          "missed_searches"
+          "missed_searches",
+          "typed_services"
         ],
         "title": "OverviewOut"
       },
@@ -6156,12 +6358,39 @@
             "type": "array",
             "title": "Trades"
           },
+          "second_trade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TradeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "second_trade_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SecondTradeStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "areas": {
             "items": {
               "$ref": "#/components/schemas/PlaceRef"
             },
             "type": "array",
             "title": "Areas"
+          },
+          "main_trade": {
+            "$ref": "#/components/schemas/TradeOut"
+          },
+          "other_jobs": {
+            "type": "boolean",
+            "title": "Other Jobs"
           },
           "description": {
             "type": "string",
@@ -6246,7 +6475,11 @@
           "status",
           "is_demo",
           "trades",
+          "second_trade",
+          "second_trade_status",
           "areas",
+          "main_trade",
+          "other_jobs",
           "description",
           "whatsapp_phone",
           "bookings_at_once",
@@ -6911,15 +7144,27 @@
             "title": "Bookings At Once",
             "default": 1
           },
-          "trades": {
-            "items": {
-              "type": "string",
-              "maxLength": 120
-            },
-            "type": "array",
-            "maxItems": 5,
-            "minItems": 1,
-            "title": "Trades"
+          "trade": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Trade"
+          },
+          "second_trade": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Second Trade"
+          },
+          "other_jobs": {
+            "type": "boolean",
+            "title": "Other Jobs",
+            "default": true
           },
           "areas": {
             "items": {
@@ -6964,7 +7209,7 @@
         "required": [
           "name",
           "whatsapp_phone",
-          "trades",
+          "trade",
           "areas"
         ],
         "title": "ProfileIn"
@@ -7282,6 +7527,10 @@
             "type": "array",
             "title": "Services"
           },
+          "other_jobs": {
+            "type": "boolean",
+            "title": "Other Jobs"
+          },
           "hours": {
             "items": {
               "$ref": "#/components/schemas/HoursOut"
@@ -7335,6 +7584,7 @@
           "trades",
           "areas",
           "services",
+          "other_jobs",
           "hours",
           "photos",
           "verified",
@@ -7986,6 +8236,23 @@
           "place": {
             "$ref": "#/components/schemas/PlaceOut"
           },
+          "service": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TradeServiceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/TradeServiceOut"
+            },
+            "type": "array",
+            "title": "Services"
+          },
           "total": {
             "type": "integer",
             "title": "Total"
@@ -8013,12 +8280,37 @@
         "required": [
           "trade",
           "place",
+          "service",
+          "services",
           "total",
           "businesses",
           "nearby",
           "indexable"
         ],
         "title": "SearchOut"
+      },
+      "SecondTradeIn": {
+        "properties": {
+          "approved": {
+            "type": "boolean",
+            "title": "Approved"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "approved"
+        ],
+        "title": "SecondTradeIn"
+      },
+      "SecondTradeStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "refused"
+        ],
+        "title": "SecondTradeStatus"
       },
       "ServiceIn": {
         "properties": {
@@ -8033,6 +8325,18 @@
               }
             ],
             "title": "Id"
+          },
+          "trade_service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Service Id"
           },
           "name": {
             "type": "string",
@@ -8093,6 +8397,18 @@
             "format": "uuid",
             "title": "Id"
           },
+          "trade_service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Service Id"
+          },
           "name": {
             "type": "string",
             "title": "Name"
@@ -8130,6 +8446,7 @@
         "type": "object",
         "required": [
           "id",
+          "trade_service_id",
           "name",
           "price_type",
           "price_cents",
@@ -8431,7 +8748,7 @@
           },
           "trades": {
             "items": {
-              "$ref": "#/components/schemas/TradeOut"
+              "$ref": "#/components/schemas/TradeWithServices"
             },
             "type": "array",
             "title": "Trades"
@@ -8463,6 +8780,79 @@
         ],
         "title": "TradeOut"
       },
+      "TradeServiceIn": {
+        "properties": {
+          "trade": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Trade"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trade",
+          "name"
+        ],
+        "title": "TradeServiceIn",
+        "description": "A service that owners typed themselves, to add to the list of a trade."
+      },
+      "TradeServiceOut": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "id"
+        ],
+        "title": "TradeServiceOut"
+      },
+      "TradeWithServices": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/TradeServiceOut"
+            },
+            "type": "array",
+            "title": "Services"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "services"
+        ],
+        "title": "TradeWithServices"
+      },
       "TransferIn": {
         "properties": {
           "received_on": {
@@ -8485,6 +8875,35 @@
         ],
         "title": "TransferIn",
         "description": "A bank transfer of the full amount, as it stands on our bank statement."
+      },
+      "TypedService": {
+        "properties": {
+          "trade": {
+            "type": "string",
+            "title": "Trade"
+          },
+          "trade_slug": {
+            "type": "string",
+            "title": "Trade Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trade",
+          "trade_slug",
+          "name",
+          "count"
+        ],
+        "title": "TypedService",
+        "description": "A service that owners typed themselves, because the list of their trade does not have it."
       },
       "UserOut": {
         "properties": {

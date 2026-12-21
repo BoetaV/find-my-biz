@@ -46,15 +46,19 @@ export async function getPlans() {
 
 export const PAGE_SIZE = 20;
 
-/** Null when the trade or place does not exist. Shared by a page and its metadata. */
-export const searchBusinesses = cache(async (trade: string, place: string, page: number) => {
-  const { data, response } = await publicApi().GET("/api/v1/search", {
-    params: { query: { trade, place, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE } },
-    cache: "no-store",
-  });
-  if (!data && response.status !== 404) throw new Error("Search request failed");
-  return data ?? null;
-});
+/** Null when the trade, place or service does not exist. Shared by a page and its metadata. */
+export const searchBusinesses = cache(
+  async (trade: string, place: string, service: string | undefined, page: number) => {
+    const { data, response } = await publicApi().GET("/api/v1/search", {
+      params: {
+        query: { trade, place, service, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
+      },
+      cache: "no-store",
+    });
+    if (!data && response.status !== 404) throw new Error("Search request failed");
+    return data ?? null;
+  },
+);
 
 export const getBusiness = cache(async (slug: string) => {
   const { data, response } = await publicApi().GET("/api/v1/businesses/{slug}", {

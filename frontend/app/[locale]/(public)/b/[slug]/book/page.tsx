@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookingForm } from "@/components/booking-form";
@@ -7,7 +7,9 @@ import { DemoBadge } from "@/components/demo-badge";
 import { TrackClick } from "@/components/track-click";
 import { WhatsappButton } from "@/components/whatsapp-button";
 import { getBusiness } from "@/lib/api/server";
+import { languageOf } from "@/lib/languages";
 import { Link } from "@/lib/navigation";
+import { serviceName } from "@/lib/service-names";
 
 export const instant = false;
 
@@ -25,6 +27,7 @@ export default async function BookPage({ params }: Props) {
   const business = await getBusiness((await params).slug);
   if (!business) notFound();
   const t = await getTranslations();
+  const language = languageOf(await getLocale());
   const bookable = business.services.length > 0 && business.hours.length > 0;
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6">
@@ -50,7 +53,11 @@ export default async function BookPage({ params }: Props) {
           <BookingForm
             slug={business.slug}
             name={business.name}
-            services={business.services}
+            services={business.services.map((service) => ({
+              ...service,
+              name: serviceName(language, service.name),
+            }))}
+            otherJobs={business.other_jobs}
             whatsapp={business.whatsapp_updates}
           />
         </Suspense>

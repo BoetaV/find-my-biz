@@ -36,6 +36,13 @@ class VerificationStatus(StrEnum):
     rejected = "rejected"
 
 
+class SecondTradeStatus(StrEnum):
+    pending = "pending"
+    approved = "approved"
+    refused = "refused"
+
+
+# The main trade, and the second one once an admin has approved it. Search uses only these.
 business_trades = Table(
     "business_trades",
     Base.metadata,
@@ -63,6 +70,10 @@ class Service(IdMixin, Base):
 
     business_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("businesses.id", ondelete="CASCADE"), index=True
+    )
+    # The job in the list of the trade. None for a service that the owner named themselves.
+    trade_service_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("trade_services.id"), index=True
     )
     name: Mapped[str] = mapped_column(String(80))
     price_type: Mapped[str] = mapped_column(String(8))
@@ -128,6 +139,13 @@ class Business(IdMixin, TimestampMixin, Base):
     __table_args__ = (
         CheckConstraint("status IN ('draft', 'pending', 'active', 'suspended')", name="status"),
         CheckConstraint("bookings_at_once BETWEEN 1 AND 50", name="bookings_at_once"),
+        CheckConstraint(
+            "second_trade_status IN ('pending', 'approved', 'refused')", name="second_trade_status"
+        ),
+        CheckConstraint(
+            "(second_trade_id IS NULL) = (second_trade_status IS NULL)", name="second_trade_given"
+        ),
+        CheckConstraint("second_trade_id <> main_trade_id", name="second_trade_differs"),
     )
 
     # One business per owner for now, which keeps tenancy scoping simple.
@@ -142,11 +160,21 @@ class Business(IdMixin, TimestampMixin, Base):
     review_note: Mapped[str | None] = mapped_column(String(500))
     approved_at: Mapped[datetime | None]
     whatsapp_phone: Mapped[str | None] = mapped_column(String(16))
+    main_trade_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("trades.id"))
+    # A second trade counts only after an admin has approved it.
+    second_trade_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("trades.id"))
+    second_trade_status: Mapped[str | None] = mapped_column(String(16))
+    # Whether customers can ask for a job that is not in the list of services.
+    other_jobs: Mapped[bool] = mapped_column(default=True, server_default="true")
     # How many customers can be helped at the same time: chairs, teams or vehicles.
     bookings_at_once: Mapped[int] = mapped_column(default=1, server_default="1")
     is_demo: Mapped[bool] = mapped_column(default=False, server_default="false")
 
     owner: Mapped[User] = relationship(lazy="raise")
+    main_trade: Mapped[Trade] = relationship(lazy="selectin", foreign_keys=[main_trade_id])
+    second_trade: Mapped[Trade | None] = relationship(
+        lazy="selectin", foreign_keys=[second_trade_id]
+    )
     trades: Mapped[list[Trade]] = relationship(
         secondary=business_trades, lazy="selectin", order_by=Trade.name
     )

@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
+import { AddToList } from "@/components/admin-actions";
 import { buttonVariants } from "@/components/ui/button";
 import { requireRole, sessionApi } from "@/lib/api/server";
 import { cn } from "@/lib/utils";
@@ -51,6 +52,11 @@ async function Overview() {
         >
           {t("due", { count: data.due_today })}
         </Link>
+        {data.second_trades > 0 && (
+          <Link href="/admin" className={cn(buttonVariants())}>
+            {t("secondTrades", { count: data.second_trades })}
+          </Link>
+        )}
         {data.ads_to_change > 0 && (
           <Link href="/admin/campaigns?status=changes" className={cn(buttonVariants())}>
             {t("adsToChange", { count: data.ads_to_change })}
@@ -135,6 +141,28 @@ async function Overview() {
           ])}
           empty={t("noMissed")}
         />
+      </Block>
+      <Block title={t("typed")} hint={t("typedHint")}>
+        {data.typed_services.length === 0 ? (
+          <p>{t("noTyped")}</p>
+        ) : (
+          <ul className="max-w-2xl divide-y rounded-xl border">
+            {data.typed_services.map(({ count, ...job }) => (
+              <li
+                key={`${job.trade_slug} ${job.name}`}
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2"
+              >
+                <span className="min-w-0 flex-1 break-words">
+                  {t("typedRow", job)}
+                  <span className="block text-sm text-muted-foreground">
+                    {t("typedCount", { count })}
+                  </span>
+                </span>
+                <AddToList {...job} />
+              </li>
+            ))}
+          </ul>
+        )}
       </Block>
       <Block title={t("stages")}>
         <CountList

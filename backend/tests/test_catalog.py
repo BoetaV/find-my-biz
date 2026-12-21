@@ -17,7 +17,9 @@ async def test_health(client: AsyncClient) -> None:
 async def test_trades_are_grouped(client: AsyncClient) -> None:
     categories = (await client.get("/trades")).json()
     assert len(categories) == 6
-    assert categories[0]["trades"][0] == {"slug": "plumbers", "name": "Plumbers"}
+    first = categories[0]["trades"][0]
+    assert (first["slug"], first["name"]) == ("plumbers", "Plumbers")
+    assert first["services"][0]["name"] == "Unblock toilet or drain"
 
 
 @pytest.mark.parametrize(

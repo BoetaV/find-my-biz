@@ -29,8 +29,8 @@ owner_router = APIRouter(prefix="/owner", tags=["owner"])
 @router.get("/businesses/{slug}/slots", operation_id="listFreeTimes")
 async def list_free_times(
     slug: str,
-    service_id: uuid.UUID,
     db: Db,
+    service_id: uuid.UUID | None = None,
     first: Annotated[date | None, Query(alias="from")] = None,
     days: Annotated[int, Query(ge=1, le=31)] = 14,
 ) -> list[DaySlots]:

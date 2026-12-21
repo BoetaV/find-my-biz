@@ -19,8 +19,8 @@ Success metric: **confirmed bookings per business per month**. When features com
 | Admin (us) | Approve and verify businesses, run campaigns, manage prospects, billing, moderation |
 
 ### Trade categories (seed data; admin can edit)
-- **Building & repairs:** plumbers, electricians, builders, painters, carpenters, roofers, waterproofing, tilers, plasterers, pavers, ceilings & drywall, glaziers, welders, handymen
-- **Power, water & security:** solar & inverters, geysers, boreholes & tanks, gas installers, gates & garage doors, CCTV & alarms, locksmiths
+- **Building & repairs:** plumbers, electricians, builders, painters, carpenters, roofers, waterproofing, tilers, plasterers, pavers, ceilings & drywall, glaziers, welders, general maintenance
+- **Power, water & security:** solar & inverters, boreholes & tanks, gas installers, gates & garage doors, CCTV & alarms, locksmiths
 - **Home & garden:** cleaners, garden services, tree felling, pest control, pools, carpet & upholstery cleaning, rubble removal, movers
 - **Appliances & tech:** appliance repair, aircon & refrigeration, cellphone & computer repair, DStv & satellite, internet installers
 - **Vehicles:** mobile mechanics, auto electricians, panel beaters, car wash, tyres, towing
@@ -74,7 +74,7 @@ Keep this list accurate. On Windows run them in Git Bash or WSL, with `make` ins
 make up          # start everything
 make migrate     # alembic upgrade head
 make revision m="message"
-make seed        # trades, Eastern Cape places, demo businesses
+make seed        # trades and their jobs, Eastern Cape places, demo businesses
 make admin       # create an admin account
 make test        # backend + frontend unit and API tests
 make e2e         # browser tests against the running stack
@@ -88,8 +88,8 @@ make translations # write the texts to spreadsheets for a fluent speaker to chec
 
 - `User` – role, phone (E.164), email
 - `Business` – slug, status (`draft|pending|active|suspended`), WhatsApp number, plan
-- `Trade`, `Place` (province > district/metro > town > suburb), `BusinessTrade`, `ServiceArea`
-- `Service` – duration, price type (`fixed|from|quote`), call-out fee
+- `Trade`, `TradeService` (one job in the list of a trade), `Place` (province > district/metro > town > suburb), `BusinessTrade`, `ServiceArea`
+- `Service` – what one business offers: a listed job or its own words, duration, price type (`fixed|from|quote`), call-out fee
 - `Verification` – type, registration number, document, expiry, checked by
 - `AvailabilityRule`, `TimeOff`
 - `Booking` – customer details, time range, status, source, campaign
@@ -109,6 +109,14 @@ make translations # write the texts to spreadsheets for a fluent speaker to chec
 - `AuditLog`
 
 ## Rules that must not be broken
+
+**Trades and services**
+- A business has one main trade, locked after approval. A second trade counts only after an admin approves it. `business_trades` holds only trades that count: change it only through the business service.
+- Every trade has a list of jobs in `backend/app/service_lists.json`. Owners tick what they do and set their own price. An owner may type a job that is not in the list; an admin can add it to the list from the overview.
+- The seed adds missing jobs and never renames or removes one. A new or changed name also goes in `frontend/messages/services.json`.
+- General maintenance is for small jobs. Never put electrical or gas work in its list: that needs a registered person.
+- Search by job is a filter (`?service=`) on the trade and town page, and is not indexed.
+- Customers can ask for "Something else" with a description, unless the owner turned it off. It holds one hour and is always by quote.
 
 **Bookings**
 - Prevent double booking in the database: a Postgres exclusion constraint on business + lane + `tstzrange` for blocking statuses. An application check alone is not enough.

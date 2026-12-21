@@ -135,7 +135,11 @@ export default async function BusinessPage({ params }: Props) {
 
       <section className="grid gap-3">
         <h2 className="text-2xl">{t("Profile.services")}</h2>
-        <ServiceList services={business.services} />
+        <ServiceList
+          services={business.services}
+          bookAt={bookable ? business.slug : undefined}
+          otherJobs={business.other_jobs}
+        />
       </section>
 
       {business.photos.length > 0 && (

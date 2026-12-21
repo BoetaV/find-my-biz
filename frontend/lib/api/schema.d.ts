@@ -488,6 +488,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/businesses/{business_id}/second-trade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Second Trade */
+        post: operations["decideSecondTrade"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trade-services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Trade Service */
+        post: operations["addTradeService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/registrations/{registration_id}/check": {
         parameters: {
             query?: never;
@@ -1325,8 +1359,13 @@ export interface components {
             is_demo: boolean;
             /** Trades */
             trades: components["schemas"]["TradeOut"][];
+            second_trade: components["schemas"]["TradeOut"] | null;
+            second_trade_status: components["schemas"]["SecondTradeStatus"] | null;
             /** Areas */
             areas: components["schemas"]["PlaceRef"][];
+            main_trade: components["schemas"]["TradeOut"];
+            /** Other Jobs */
+            other_jobs: boolean;
             /** Description */
             description: string;
             /** Whatsapp Phone */
@@ -1487,11 +1526,8 @@ export interface components {
         };
         /** BookingIn */
         BookingIn: {
-            /**
-             * Service Id
-             * Format: uuid
-             */
-            service_id: string;
+            /** Service Id */
+            service_id: string | null;
             /**
              * Starts At
              * Format: date-time
@@ -1558,6 +1594,7 @@ export interface components {
             whatsapp_phone: string | null;
             /** From Price Cents */
             from_price_cents: number | null;
+            service: components["schemas"]["ServiceOut"] | null;
             /** Verified */
             verified: components["schemas"]["VerifiedOut"][];
             rating: components["schemas"]["RatingOut"] | null;
@@ -1578,6 +1615,8 @@ export interface components {
             is_demo: boolean;
             /** Trades */
             trades: components["schemas"]["TradeOut"][];
+            second_trade: components["schemas"]["TradeOut"] | null;
+            second_trade_status: components["schemas"]["SecondTradeStatus"] | null;
             /** Areas */
             areas: components["schemas"]["PlaceRef"][];
         };
@@ -2224,6 +2263,8 @@ export interface components {
             payments_to_check: number;
             /** Reviews Reported */
             reviews_reported: number;
+            /** Second Trades */
+            second_trades: number;
             whatsapp: components["schemas"]["WhatsappUse"] | null;
             /** Stages */
             stages: components["schemas"]["StageCount"][];
@@ -2237,6 +2278,8 @@ export interface components {
             coverage_target: number;
             /** Missed Searches */
             missed_searches: components["schemas"]["MissedSearch"][];
+            /** Typed Services */
+            typed_services: components["schemas"]["TypedService"][];
         };
         /** OwnBusinessOut */
         OwnBusinessOut: {
@@ -2254,8 +2297,13 @@ export interface components {
             is_demo: boolean;
             /** Trades */
             trades: components["schemas"]["TradeOut"][];
+            second_trade: components["schemas"]["TradeOut"] | null;
+            second_trade_status: components["schemas"]["SecondTradeStatus"] | null;
             /** Areas */
             areas: components["schemas"]["PlaceRef"][];
+            main_trade: components["schemas"]["TradeOut"];
+            /** Other Jobs */
+            other_jobs: boolean;
             /** Description */
             description: string;
             /** Whatsapp Phone */
@@ -2524,8 +2572,15 @@ export interface components {
              * @default 1
              */
             bookings_at_once: number;
-            /** Trades */
-            trades: string[];
+            /** Trade */
+            trade: string;
+            /** Second Trade */
+            second_trade?: string | null;
+            /**
+             * Other Jobs
+             * @default true
+             */
+            other_jobs: boolean;
             /** Areas */
             areas: string[];
             /**
@@ -2673,6 +2728,8 @@ export interface components {
             areas: components["schemas"]["PlaceRef"][];
             /** Services */
             services: components["schemas"]["ServiceOut"][];
+            /** Other Jobs */
+            other_jobs: boolean;
             /** Hours */
             hours: components["schemas"]["HoursOut"][];
             /** Photos */
@@ -2940,6 +2997,9 @@ export interface components {
         SearchOut: {
             trade: components["schemas"]["TradeOut"];
             place: components["schemas"]["PlaceOut"];
+            service: components["schemas"]["TradeServiceOut"] | null;
+            /** Services */
+            services: components["schemas"]["TradeServiceOut"][];
             /** Total */
             total: number;
             /** Businesses */
@@ -2949,10 +3009,22 @@ export interface components {
             /** Indexable */
             indexable: boolean;
         };
+        /** SecondTradeIn */
+        SecondTradeIn: {
+            /** Approved */
+            approved: boolean;
+        };
+        /**
+         * SecondTradeStatus
+         * @enum {string}
+         */
+        SecondTradeStatus: "pending" | "approved" | "refused";
         /** ServiceIn */
         ServiceIn: {
             /** Id */
             id?: string | null;
+            /** Trade Service Id */
+            trade_service_id?: string | null;
             /** Name */
             name: string;
             price_type: components["schemas"]["PriceType"];
@@ -2973,6 +3045,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Trade Service Id */
+            trade_service_id: string | null;
             /** Name */
             name: string;
             price_type: components["schemas"]["PriceType"];
@@ -3110,7 +3184,7 @@ export interface components {
             /** Name */
             name: string;
             /** Trades */
-            trades: components["schemas"]["TradeOut"][];
+            trades: components["schemas"]["TradeWithServices"][];
         };
         /** TradeOut */
         TradeOut: {
@@ -3118,6 +3192,37 @@ export interface components {
             slug: string;
             /** Name */
             name: string;
+        };
+        /**
+         * TradeServiceIn
+         * @description A service that owners typed themselves, to add to the list of a trade.
+         */
+        TradeServiceIn: {
+            /** Trade */
+            trade: string;
+            /** Name */
+            name: string;
+        };
+        /** TradeServiceOut */
+        TradeServiceOut: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** TradeWithServices */
+        TradeWithServices: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Services */
+            services: components["schemas"]["TradeServiceOut"][];
         };
         /**
          * TransferIn
@@ -3131,6 +3236,20 @@ export interface components {
             received_on: string;
             /** Reference */
             reference: string;
+        };
+        /**
+         * TypedService
+         * @description A service that owners typed themselves, because the list of their trade does not have it.
+         */
+        TypedService: {
+            /** Trade */
+            trade: string;
+            /** Trade Slug */
+            trade_slug: string;
+            /** Name */
+            name: string;
+            /** Count */
+            count: number;
         };
         /** UserOut */
         UserOut: {
@@ -3379,6 +3498,7 @@ export interface operations {
             query: {
                 trade: string;
                 place: string;
+                service?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -3490,8 +3610,8 @@ export interface operations {
     };
     listFreeTimes: {
         parameters: {
-            query: {
-                service_id: string;
+            query?: {
+                service_id?: string | null;
                 from?: string | null;
                 days?: number;
             };
@@ -4039,6 +4159,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminBusinessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decideSecondTrade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecondTradeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBusinessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addTradeService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TradeServiceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TradeServiceOut"];
                 };
             };
             /** @description Validation Error */

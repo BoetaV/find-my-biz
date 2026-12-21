@@ -18,10 +18,11 @@ async def search(
     db: Db,
     trade: Annotated[str, Query(max_length=80)],
     place: Annotated[str, Query(max_length=120)],
+    service: Annotated[str | None, Query(max_length=80)] = None,
     limit: Annotated[int, Query(ge=1, le=50)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> SearchOut:
-    return await directory.search(db, trade, place, limit, offset)
+    return await directory.search(db, trade, place, service, limit, offset)
 
 
 @router.get("/businesses/{slug}", operation_id="getBusiness")

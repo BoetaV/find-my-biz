@@ -20,11 +20,12 @@ from app.models.business import (
     Photo,
     PriceType,
     RegistrationType,
+    SecondTradeStatus,
     Service,
     Verification,
     VerificationStatus,
 )
-from app.models.catalog import Place, Trade, TradeCategory
+from app.models.catalog import Place, Trade, TradeCategory, TradeService
 from app.models.marketing import (
     Campaign,
     CampaignFigures,
@@ -90,6 +91,7 @@ __all__ = [
     "Review",
     "Role",
     "SearchMiss",
+    "SecondTradeStatus",
     "Service",
     "Subscription",
     "SubscriptionStatus",
@@ -97,6 +99,7 @@ __all__ = [
     "TimeOff",
     "Trade",
     "TradeCategory",
+    "TradeService",
     "User",
     "UserSession",
     "Verification",

@@ -138,7 +138,7 @@ async def test_quiet_prospects_are_forgotten_after_a_year(
 
 
 async def test_overview(client: AsyncClient) -> None:
-    await live_business(client, trades=["painters"], areas=["despatch"])
+    await live_business(client, trade="painters", areas=["despatch"])
     client.cookies.clear()
     search = {"trade": "tilers", "place": "kariega"}
     for body in (

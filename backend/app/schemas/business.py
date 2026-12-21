@@ -11,9 +11,15 @@ from pydantic import (
     model_validator,
 )
 
-from app.models.business import BusinessStatus, PriceType, RegistrationType, VerificationStatus
+from app.models.business import (
+    BusinessStatus,
+    PriceType,
+    RegistrationType,
+    SecondTradeStatus,
+    VerificationStatus,
+)
 from app.schemas.auth import Name, Phone
-from app.schemas.catalog import PlaceOut, PlaceRef, TradeOut
+from app.schemas.catalog import PlaceOut, PlaceRef, TradeOut, TradeServiceOut
 
 Cents = Annotated[int, Field(ge=1, le=100_000_000)]
 
@@ -22,7 +28,8 @@ def _unique(values: list[str]) -> list[str]:
     return list(dict.fromkeys(values))
 
 
-Slugs = Annotated[list[Annotated[str, Field(max_length=120)]], AfterValidator(_unique)]
+Slug = Annotated[str, Field(max_length=120)]
+Slugs = Annotated[list[Slug], AfterValidator(_unique)]
 
 
 class Strict(BaseModel):
@@ -35,6 +42,8 @@ class FromRow(BaseModel):
 
 class ServiceIn(Strict):
     id: uuid.UUID | None = None
+    # A job from the list of the trade. Its name in the list then replaces `name`.
+    trade_service_id: uuid.UUID | None = None
     name: Annotated[str, StringConstraints(min_length=2, max_length=80)]
     price_type: PriceType
     price_cents: Cents | None = None
@@ -70,7 +79,10 @@ class ProfileIn(Strict):
     description: Annotated[str, StringConstraints(max_length=600)] = ""
     whatsapp_phone: Phone
     bookings_at_once: Annotated[int, Field(ge=1, le=50)] = 1
-    trades: Annotated[Slugs, Field(min_length=1, max_length=5)]
+    trade: Slug
+    # Works only after an admin has approved it.
+    second_trade: Slug | None = None
+    other_jobs: bool = True
     areas: Annotated[Slugs, Field(min_length=1, max_length=30)]
     services: Annotated[list[ServiceIn], Field(max_length=20)] = []
     hours: Annotated[list[HoursIn], Field(max_length=7)] = []
@@ -82,11 +94,17 @@ class ProfileIn(Strict):
             raise ValueError("Give each day once")
         if len({r.type for r in self.registrations}) != len(self.registrations):
             raise ValueError("Give each registration once")
+        if self.second_trade == self.trade:
+            raise ValueError("The second trade must be another one")
+        listed = [s.trade_service_id for s in self.services if s.trade_service_id]
+        if len(set(listed)) != len(listed):
+            raise ValueError("Give each service once")
         return self
 
 
 class ServiceOut(FromRow):
     id: uuid.UUID
+    trade_service_id: uuid.UUID | None
     name: str
     price_type: PriceType
     price_cents: int | None
@@ -128,14 +146,19 @@ class BusinessListItem(FromRow):
     status: BusinessStatus
     is_demo: bool
     trades: list[TradeOut]
+    second_trade: TradeOut | None
+    second_trade_status: SecondTradeStatus | None
     areas: list[PlaceRef]
 
 
 class OwnBusinessOut(BusinessListItem):
+    main_trade: TradeOut
+    other_jobs: bool
     description: str
     whatsapp_phone: str | None
     bookings_at_once: int
     review_note: str | None
+    # After approval the name and the main trade stay as we checked them.
     name_locked: bool
     services: list[ServiceOut]
     hours: list[HoursOut]
@@ -159,6 +182,17 @@ class BusinessPage(BaseModel):
 class StatusIn(Strict):
     status: BusinessStatus
     note: Annotated[str, StringConstraints(max_length=500)] = ""
+
+
+class SecondTradeIn(Strict):
+    approved: bool
+
+
+class TradeServiceIn(Strict):
+    """A service that owners typed themselves, to add to the list of a trade."""
+
+    trade: Slug
+    name: Annotated[str, StringConstraints(min_length=2, max_length=80)]
 
 
 class RegistrationCheckIn(Strict):
@@ -190,6 +224,8 @@ class PublicBusinessOut(FromRow):
     trades: list[TradeOut]
     areas: list[PlaceRef]
     services: list[ServiceOut]
+    # Whether customers can ask for a job that is not in `services`.
+    other_jobs: bool
     hours: list[HoursOut]
     photos: list[PhotoOut]
     verified: list[VerifiedOut]
@@ -208,6 +244,8 @@ class BusinessCard(BaseModel):
     photo: PhotoOut | None
     whatsapp_phone: str | None
     from_price_cents: int | None
+    # The service that was searched for, with the price of this business.
+    service: ServiceOut | None
     verified: list[VerifiedOut]
     rating: RatingOut | None
 
@@ -215,6 +253,9 @@ class BusinessCard(BaseModel):
 class SearchOut(BaseModel):
     trade: TradeOut
     place: PlaceOut
+    # The chosen service, and all that the businesses in this place offer.
+    service: TradeServiceOut | None
+    services: list[TradeServiceOut]
     total: int
     businesses: list[BusinessCard]
     # Towns that do have this trade, filled in only when nothing was found.

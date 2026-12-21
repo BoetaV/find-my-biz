@@ -5,9 +5,11 @@ import { describe, expect, it } from "vitest";
 import { API_SENTENCES } from "@/lib/api-message";
 import { makeDates } from "@/lib/dates";
 import { isLanguage, languageOf, LANGUAGES, LOCALES, pathIn, splitPath } from "@/lib/languages";
+import { serviceName } from "@/lib/service-names";
 import { tradeName } from "@/lib/trade-names";
 import af from "@/messages/af.json";
 import en from "@/messages/en.json";
+import services from "@/messages/services.json";
 import trades from "@/messages/trades.json";
 import xh from "@/messages/xh.json";
 
@@ -56,6 +58,19 @@ it("has a name for each trade, and keeps the English one for a new trade", () =>
   expect(tradeName("af", { slug: "plumbers", name: "Plumbers" })).toBe("Loodgieters");
   expect(tradeName("en", { slug: "plumbers", name: "Plumbers" })).toBe("Plumbers");
   expect(tradeName("xh", { slug: "new-trade", name: "New trade" })).toBe("New trade");
+});
+
+it("has a name for each listed service, and leaves what an owner typed alone", () => {
+  const file = join(import.meta.dirname, "../../backend/app/service_lists.json");
+  const lists = JSON.parse(readFileSync(file, "utf8")) as Record<string, string[]>;
+  const wanted = [...new Set([...Object.values(lists).flat(), en.Book.other])].sort();
+  expect(Object.keys(services).sort()).toEqual(wanted);
+  for (const [name, names] of Object.entries(services)) {
+    expect(names.xh && names.af, name).toBeTruthy();
+  }
+  expect(serviceName("af", "Repair leak")).toBe("Herstel lek");
+  expect(serviceName("en", "Repair leak")).toBe("Repair leak");
+  expect(serviceName("xh", "My own job")).toBe("My own job");
 });
 
 it("recognises the sentences that the API really sends", () => {

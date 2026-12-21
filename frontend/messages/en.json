@@ -140,7 +140,13 @@
     "submit": "Send for approval",
     "submitting": "Sending…",
     "trades": "Trades",
-    "areas": "Areas served"
+    "areas": "Areas served",
+    "secondTrade": "Second trade",
+    "secondTradeStatus": {
+      "pending": "{trade} (waiting for approval)",
+      "approved": "{trade} (approved)",
+      "refused": "{trade} (not approved)"
+    }
   },
   "Admin": {
     "title": "Businesses",
@@ -175,7 +181,11 @@
       "pending": "Not checked yet",
       "verified": "Checked",
       "rejected": "Not on the register"
-    }
+    },
+    "secondTrade": "Second trade",
+    "secondTradeAsk": "This business also wants to be listed under {trade}. Approve it only when they really do both, and ask for a registration number if the trade needs one.",
+    "approveTrade": "Approve second trade",
+    "refuseTrade": "Do not approve"
   },
   "Status": {
     "draft": "Draft",
@@ -217,7 +227,11 @@
     "from": "From {price}",
     "quote": "Price on quote",
     "view": "View profile",
-    "noPhoto": "No photo yet"
+    "noPhoto": "No photo yet",
+    "serviceTitle": "{service}: {trade} in {place}",
+    "emptyService": "Nobody in {place} offers this yet: {service}.",
+    "chooseService": "What needs doing?",
+    "allServices": "Any job"
   },
   "Profile": {
     "whatsapp": "WhatsApp",
@@ -243,7 +257,10 @@
     "reviews": "Reviews",
     "noReviews": "No reviews yet. Only customers who booked here can write one.",
     "reviewsHint": "Only customers whose booking on Khangela was completed can write a review.",
-    "newest": "These are the {count} newest."
+    "newest": "These are the {count} newest.",
+    "bookService": "Book: {service}",
+    "other": "Is your job not in the list?",
+    "otherLink": "Describe it and ask for a quote"
   },
   "Registration": {
     "electrical": "Registered electrical contractor",
@@ -282,13 +299,13 @@
     "description": "What do you do?",
     "descriptionHint": "A few plain sentences, up to 600 characters",
     "whatsapp": "WhatsApp number",
-    "trades": "Your trades",
-    "tradesHint": "Choose up to 5. Tap a group to open it.",
+    "trades": "Your trade",
+    "tradesHint": "Choose the one trade you are known for. Do you do many small jobs? Choose General maintenance. It leaves out electrical and gas work, because that needs a registered person.",
     "chosen": "{count, plural, =0 {} other {# chosen}}",
     "areas": "Where do you work?",
     "areasHint": "Choose every town you travel to. Tap a district to open it.",
     "services": "Services and prices",
-    "servicesHint": "Start with your three most common jobs",
+    "servicesHint": "Tick each job you do, then give its price and how long it takes. Customers search by these jobs.",
     "service": "Service {number}",
     "serviceName": "Service name",
     "priceType": "Price",
@@ -297,7 +314,7 @@
     "quote": "By quote",
     "price": "Amount in rand",
     "callout": "Call-out fee in rand (optional)",
-    "addService": "Add a service",
+    "addService": "Add a job that is not in the list",
     "removeService": "Remove service {number}",
     "hours": "Working hours",
     "open": "Open on {day}",
@@ -312,7 +329,6 @@
     "errors": {
       "name": "Enter your business name",
       "phone": "Enter a valid phone number, for example 082 123 4567",
-      "trades": "Choose 1 to 5 trades",
       "areas": "Choose at least one place",
       "serviceName": "Name the service",
       "price": "Enter an amount, for example 450",
@@ -320,7 +336,10 @@
       "hours": "Closing time must be after opening time",
       "number": "Use 2 to 40 characters",
       "description": "Use up to 600 characters",
-      "atOnce": "Enter a number from 1 to 50"
+      "atOnce": "Enter a number from 1 to 50",
+      "trade": "Choose your main trade",
+      "secondTrade": "Choose a different trade, or none",
+      "tooMany": "Choose up to 20 jobs"
     },
     "remove": "Remove",
     "duration": "How long does it take?",
@@ -328,7 +347,22 @@
     "length": "{hours, plural, =0 {} one {# hour} other {# hours}} {minutes, plural, =0 {} other {# minutes}}",
     "atOnceTitle": "Bookings at the same time",
     "atOnce": "How many customers can you help at once?",
-    "atOnceHint": "For example 3 if you have three chairs or three teams. Customers can keep booking a time until it has this many bookings."
+    "atOnceHint": "For example 3 if you have three chairs or three teams. Customers can keep booking a time until it has this many bookings.",
+    "mainTrade": "Main trade",
+    "chooseTrade": "Choose a trade",
+    "tradeLocked": "Main trade: {trade}. We approved you for this trade, so it cannot be changed here.",
+    "secondTrade": "Second trade (optional)",
+    "secondTradeHint": "Only if you really do both. We check it first, and it shows on your page once we approve it.",
+    "noSecondTrade": "None",
+    "secondTradeStatus": {
+      "pending": "Waiting for our approval. You can add its jobs after that.",
+      "approved": "Approved. It shows on your page.",
+      "refused": "We did not approve this trade."
+    },
+    "servicesFirst": "Choose your trade first. Its list of jobs then shows here.",
+    "listOf": "Jobs for {trade}",
+    "otherJobs": "Customers may also ask for something else",
+    "otherJobsHint": "They describe the job and ask for a quote. We keep one hour free for it."
   },
   "Book": {
     "title": "Book {name}",
@@ -377,10 +411,15 @@
       "phone": "Enter a valid phone number, for example 082 123 4567",
       "suburb": "Enter the suburb or town where the job is",
       "details": "Use up to 1000 characters",
-      "email": "Enter a valid email, or leave this empty"
+      "email": "Enter a valid email, or leave this empty",
+      "describe": "Describe the job in a few words"
     },
     "whatsappConsent": "Yes, Khangela may send me WhatsApp messages about this booking with {name}: the answer, a reminder and changes. No adverts. I can stop them at any time.",
-    "whatsappOn": "Send me messages about this booking"
+    "whatsappOn": "Send me messages about this booking",
+    "other": "Something else",
+    "otherHint": "You describe the job, and they answer with a price.",
+    "otherProblem": "What do you need?",
+    "otherProblemHint": "For example: the outside tap broke off the wall"
   },
   "Booking": {
     "title": "Your booking",
@@ -801,7 +840,15 @@
     "overdue": "{count, plural, one {# overdue invoice} other {# overdue invoices}}",
     "paymentsToCheck": "{count, plural, one {# payment to check} other {# payments to check}}",
     "reviewsReported": "{count, plural, one {# reported review} other {# reported reviews}}",
-    "whatsapp": "Automatic WhatsApp messages this month: {sent} of at most {limit}. Not delivered or not sent: {lost}."
+    "whatsapp": "Automatic WhatsApp messages this month: {sent} of at most {limit}. Not delivered or not sent: {lost}.",
+    "secondTrades": "{count, plural, one {# second trade to check} other {# second trades to check}}",
+    "typed": "Jobs that owners typed themselves",
+    "typedHint": "They are not in the list of the trade, so customers cannot search for them. Add the common ones. It can take an hour before owners see a new job in the list.",
+    "typedRow": "{name} ({trade})",
+    "typedCount": "{count, plural, one {# business} other {# businesses}}",
+    "noTyped": "None at the moment.",
+    "addToList": "Add to list",
+    "addToListLabel": "Add {name} to the list for {trade}"
   },
   "Months": {
     "previous": "Previous month",

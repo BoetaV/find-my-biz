@@ -51,7 +51,7 @@ Good sources: referrals, walk-ins, hardware stores and suppliers, business chamb
 
 Seed `Place` from an official source, with old and new names as aliases.
 
-**Open the next wave when** the current one has at least 5 active businesses in each of 6 core trades (plumber, electrician, builder, painter, handyman, cleaner), a median reply time under 4 hours, and bookings growing for 2 months. These are starting targets; adjust them with real data.
+**Open the next wave when** the current one has at least 5 active businesses in each of 6 core trades (plumber, electrician, builder, painter, general maintenance, cleaner), a median reply time under 4 hours, and bookings growing for 2 months. These are starting targets; adjust them with real data.
 
 ## Dashboard
 - **Owner:** new leads, awaiting reply, bookings, results by source, reply time

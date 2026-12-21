@@ -19,6 +19,7 @@ const rows = [
     slug.replaceAll("-", " "),
     names[language],
   ]),
+  ...Object.entries(read("services")).map(([name, names]) => ["Service", name, names[language]]),
 ];
 // Semicolons and the mark at the start let Excel open it in columns with the right letters.
 const cell = (text = "") => `"${text.replaceAll('"', '""')}"`;

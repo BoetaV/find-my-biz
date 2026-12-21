@@ -2,7 +2,11 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BusinessDecision, RegistrationCheck } from "@/components/admin-actions";
+import {
+  BusinessDecision,
+  RegistrationCheck,
+  SecondTradeDecision,
+} from "@/components/admin-actions";
 import { BusinessSummary } from "@/components/business-summary";
 import { HoursTable } from "@/components/hours-table";
 import { Photo } from "@/components/photo";
@@ -15,10 +19,9 @@ type Props = PageProps<"/[locale]/admin/businesses/[id]">;
 async function Review({ params }: Pick<Props, "params">) {
   await requireRole("admin");
   const { id } = await params;
-  const { data: business, response } = await (await sessionApi()).GET(
-    "/api/v1/admin/businesses/{business_id}",
-    { params: { path: { business_id: id } } },
-  );
+  const { data: business, response } = await (
+    await sessionApi()
+  ).GET("/api/v1/admin/businesses/{business_id}", { params: { path: { business_id: id } } });
   if (response.status === 404 || response.status === 422) notFound();
   if (!business) throw new Error("Business request failed");
   const t = await getTranslations("Admin");
@@ -27,7 +30,13 @@ async function Review({ params }: Pick<Props, "params">) {
     <>
       <h1 className="text-3xl break-words">{business.name}</h1>
       <BusinessSummary business={business} />
-      {business.description && <p className="break-words whitespace-pre-line">{business.description}</p>}
+      {business.description && (
+        <p className="break-words whitespace-pre-line">{business.description}</p>
+      )}
+
+      {business.second_trade && business.second_trade_status === "pending" && (
+        <SecondTradeDecision id={business.id} trade={business.second_trade.name} />
+      )}
 
       <section className="grid gap-2">
         <h2 className="text-2xl">{t("contact")}</h2>
@@ -55,7 +64,11 @@ async function Review({ params }: Pick<Props, "params">) {
 
       <section className="grid gap-3">
         <h2 className="text-2xl">{t("services")}</h2>
-        {business.services.length ? <ServiceList services={business.services} /> : <p>{t("none")}</p>}
+        {business.services.length ? (
+          <ServiceList services={business.services} />
+        ) : (
+          <p>{t("none")}</p>
+        )}
       </section>
 
       <section className="grid gap-3">

@@ -51,10 +51,6 @@
     "xh": "Abakhi",
     "af": "Bouers"
   },
-  "cctv-alarms": {
-    "xh": "Iikhamera nee-alam",
-    "af": "Kameras en alarms"
-  },
   "car-wash": {
     "xh": "Ukuhlanjwa kweemoto",
     "af": "Motorwas"
@@ -70,6 +66,10 @@
   "caterers": {
     "xh": "Abaphekeli bemisitho",
     "af": "Spyseniers"
+  },
+  "cctv-alarms": {
+    "xh": "Iikhamera nee-alam",
+    "af": "Kameras en alarms"
   },
   "ceilings-drywall": {
     "xh": "Iisilingi needonga ezomileyo",
@@ -87,10 +87,6 @@
     "xh": "OoDJ",
     "af": "DJ’s"
   },
-  "dstv-satellite": {
-    "xh": "I-DStv nesathelayithi",
-    "af": "DStv en satelliet"
-  },
   "dressmakers": {
     "xh": "Abathungi",
     "af": "Kleremakers"
@@ -98,6 +94,10 @@
   "driving-schools": {
     "xh": "Izikolo zokuqhuba",
     "af": "Bestuurskole"
+  },
+  "dstv-satellite": {
+    "xh": "I-DStv nesathelayithi",
+    "af": "DStv en satelliet"
   },
   "electricians": {
     "xh": "Oosombane",
@@ -115,9 +115,9 @@
     "xh": "Amasango neengcango zegaraji",
     "af": "Hekke en motorhuisdeure"
   },
-  "geysers": {
-    "xh": "Iigiza",
-    "af": "Geisers"
+  "general-maintenance": {
+    "xh": "Ukulungiswa ngokubanzi",
+    "af": "Algemene instandhouding"
   },
   "glaziers": {
     "xh": "Abafaki beeglasi",
@@ -126,10 +126,6 @@
   "hairdressers": {
     "xh": "Abalungisi beenwele",
     "af": "Haarkappers"
-  },
-  "handymen": {
-    "xh": "Abalungisi bezinto ngezinto",
-    "af": "Nutsmanne"
   },
   "internet-installers": {
     "xh": "Abafakeli be-intanethi",

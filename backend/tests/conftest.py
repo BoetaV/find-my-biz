@@ -95,7 +95,7 @@ def profile(**changes: Any) -> dict[str, Any]:
         "name": f"Test Business {uuid.uuid4().hex[:8]}",
         "description": "Geyser repairs",
         "whatsapp_phone": "082 123 4567",
-        "trades": ["plumbers"],
+        "trade": "plumbers",
         "areas": ["jeffreys-bay"],
         "services": [{"name": "Fix a leak", "price_type": "from", "price_cents": 45050}],
         "hours": [{"weekday": 0, "opens": "08:00", "closes": "17:00"}],
