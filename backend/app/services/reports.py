@@ -172,7 +172,7 @@ async def list_for_month(db: AsyncSession, month: date | None) -> list[ReportRow
         Campaign.ends_on >= month,
     )
     rows = await db.execute(
-        select(Business.id, Business.name, Report.id, Report.published_at)
+        select(Business.id, Business.name, Business.is_demo, Report.id, Report.published_at)
         .outerjoin(Report, (Report.business_id == Business.id) & (Report.month == month))
         .where(or_(Business.id.in_(ran), Report.id.is_not(None)))
         .order_by(Business.name)
@@ -184,6 +184,11 @@ async def list_for_month(db: AsyncSession, month: date | None) -> list[ReportRow
         return "published" if published_at else "draft"
 
     return [
-        ReportRow(business_id=key, business_name=name, state=state(report_id, published_at))
-        for key, name, report_id, published_at in rows
+        ReportRow(
+            business_id=key,
+            business_name=name,
+            is_demo=is_demo,
+            state=state(report_id, published_at),
+        )
+        for key, name, is_demo, report_id, published_at in rows
     ]

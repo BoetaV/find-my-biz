@@ -108,10 +108,15 @@ export async function getOwnBusiness() {
 /** Everything the owner's dashboard shows about bookings, leads and results. */
 export async function getOverview() {
   const client = await sessionApi();
-  const [summary, results] = await Promise.all([
+  const [summary, results, ads] = await Promise.all([
     client.GET("/api/v1/owner/bookings/summary"),
     client.GET("/api/v1/owner/results"),
+    client.GET("/api/v1/owner/campaigns"),
   ]);
-  if (!summary.data || !results.data) throw new Error("Overview request failed");
-  return { summary: summary.data, results: results.data };
+  if (!summary.data || !results.data || !ads.data) throw new Error("Overview request failed");
+  return {
+    summary: summary.data,
+    results: results.data,
+    adsWaiting: ads.data.filter(({ state }) => state === "sent").length,
+  };
 }

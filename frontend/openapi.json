@@ -2117,6 +2117,47 @@
       }
     },
     "/api/v1/admin/campaigns/{campaign_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get Campaign",
+        "operationId": "getCampaign",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "tags": [
           "admin"
@@ -3122,6 +3163,10 @@
             "type": "string",
             "title": "Business Name"
           },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
           "kind": {
             "$ref": "#/components/schemas/CampaignKind"
           },
@@ -3150,6 +3195,7 @@
           "id",
           "name",
           "business_name",
+          "is_demo",
           "kind",
           "theme",
           "channel",
@@ -3415,6 +3461,10 @@
             "type": "string",
             "title": "Business Slug"
           },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
           "can_edit": {
             "type": "boolean",
             "title": "Can Edit"
@@ -3474,6 +3524,7 @@
           "business_id",
           "business_name",
           "business_slug",
+          "is_demo",
           "can_edit",
           "figures",
           "months",
@@ -5531,6 +5582,10 @@
             "type": "string",
             "title": "Business Name"
           },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
           "state": {
             "type": "string",
             "enum": [
@@ -5545,6 +5600,7 @@
         "required": [
           "business_id",
           "business_name",
+          "is_demo",
           "state"
         ],
         "title": "ReportRow"

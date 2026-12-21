@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  approvedAd,
   expectAccessible,
   expectNoOverflow,
   liveBusiness,
@@ -13,22 +14,15 @@ const inDays = (days: number) =>
 
 test("an ad is followed from click to cost per booking", async ({ browser }) => {
   test.setTimeout(90_000);
-  const { owner, admin, slug, name, close } = await liveBusiness(browser);
+  const { owner, admin, slug, close } = await liveBusiness(browser);
 
-  await admin.goto("/admin/campaigns");
-  await admin.getByText("New campaign").click();
-  await admin.getByRole("button", { name: "Create campaign" }).click();
-  await expect(admin.getByText("Choose one from the list")).toBeVisible();
-  await expectAccessible(admin);
-  await admin.getByLabel("Business", { exact: true }).selectOption({ label: name });
-  await admin.getByLabel("Name of the ad").fill(`Leaks ${slug}`);
-  await admin.getByLabel("Budget in rand").fill("500");
-  await admin.getByLabel("First day").fill(inDays(0));
-  await admin.getByLabel("Last day").fill(inDays(7));
-  await admin.getByRole("button", { name: "Create campaign" }).click();
-  const card = admin.getByRole("listitem").filter({ hasText: `Leaks ${slug}` });
-  const link = await card.getByText(`/b/${slug}?c=`).innerText();
-  const code = link.split("?c=")[1] ?? "";
+  const ad = await approvedAd(owner, admin, {
+    name: `Leaks ${slug}`,
+    business_id: (await (await owner.request.get("/api/v1/owner/business")).json()).id,
+    starts_on: inDays(0),
+    ends_on: inDays(7),
+  });
+  const code = ad.code;
   expect(code).toMatch(/^[A-Z2-9]{6}$/);
 
   // The visitor taps the ad, looks at the profile, asks on WhatsApp and then books.
@@ -81,9 +75,10 @@ test("an ad is followed from click to cost per booking", async ({ browser }) => 
   await expectNoOverflow(owner);
   await owner.screenshot({ path: "screenshots/results-owner-360.png", fullPage: true });
 
-  await card.getByLabel("Spent so far").fill("199,99");
-  await card.getByRole("button", { name: "Save amount" }).click();
-  await expect(card.getByText("R199.99 for each confirmed booking (1).")).toBeVisible();
+  await admin.goto(`/admin/campaigns/${ad.id}`);
+  await admin.getByLabel("Spent, in rand").fill("199,99");
+  await admin.getByRole("button", { name: "Save figures" }).click();
+  await expect(admin.getByText("R199.99 for each confirmed booking (1).")).toBeVisible();
   await admin.screenshot({ path: "screenshots/campaigns-1280.png" });
   await close();
 });

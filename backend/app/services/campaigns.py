@@ -134,6 +134,7 @@ async def _admin_out(db: AsyncSession, rows: Sequence[Campaign]) -> list[Campaig
                 business_id=campaign.business_id,
                 business_name=campaign.business.name,
                 business_slug=campaign.business.slug,
+                is_demo=campaign.business.is_demo,
                 can_edit=_can_edit(campaign),
                 figures=figures[campaign.id],
                 months=_months(campaign),
@@ -144,7 +145,7 @@ async def _admin_out(db: AsyncSession, rows: Sequence[Campaign]) -> list[Campaig
     return result
 
 
-async def _one(db: AsyncSession, campaign_id: uuid.UUID) -> CampaignOut:
+async def get(db: AsyncSession, campaign_id: uuid.UUID) -> CampaignOut:
     fresh = await db.scalar(
         select(Campaign)
         .options(*_loaded)
@@ -217,7 +218,7 @@ async def create(db: AsyncSession, admin: User, data: CampaignIn) -> CampaignOut
     await db.flush()
     _log(db, admin, "campaign.created", campaign, **_content(campaign))
     await db.commit()
-    return await _one(db, campaign.id)
+    return await get(db, campaign.id)
 
 
 async def edit(
@@ -234,7 +235,7 @@ async def edit(
     campaign.sent_at = campaign.approved_at = None
     _log(db, admin, "campaign.edited", campaign, **_content(campaign))
     await db.commit()
-    return await _one(db, campaign_id)
+    return await get(db, campaign_id)
 
 
 async def send(db: AsyncSession, admin: User, campaign_id: uuid.UUID) -> CampaignOut:
@@ -253,7 +254,7 @@ async def send(db: AsyncSession, admin: User, campaign_id: uuid.UUID) -> Campaig
     _log(db, admin, "campaign.sent", campaign)
     db.add(Job(kind="owner_approve_ad", campaign_id=campaign.id))
     await db.commit()
-    return await _one(db, campaign_id)
+    return await get(db, campaign_id)
 
 
 async def stop(db: AsyncSession, admin: User, campaign_id: uuid.UUID) -> CampaignOut:
@@ -263,7 +264,7 @@ async def stop(db: AsyncSession, admin: User, campaign_id: uuid.UUID) -> Campaig
     _log(db, admin, "campaign.stopped", campaign, old=campaign.status)
     campaign.status = S.stopped
     await db.commit()
-    return await _one(db, campaign_id)
+    return await get(db, campaign_id)
 
 
 async def save_figures(
@@ -287,7 +288,7 @@ async def save_figures(
             setattr(row, field, value)
     _log(db, admin, "campaign.figures", campaign, month=str(month), old=old, new=values)
     await db.commit()
-    return await _one(db, campaign_id)
+    return await get(db, campaign_id)
 
 
 async def calendar(db: AsyncSession, month: date | None) -> list[CalendarItem]:
@@ -304,12 +305,13 @@ async def calendar(db: AsyncSession, month: date | None) -> list[CalendarItem]:
         .order_by(Campaign.starts_on, Campaign.name)
         .limit(1000)
     )
-    fields = set(CalendarItem.model_fields) - {"business_name", "state"}
+    fields = set(CalendarItem.model_fields) - {"business_name", "is_demo", "state"}
     return [
         CalendarItem.model_validate(
             {
                 **{field: getattr(row, field) for field in fields},
                 "business_name": row.business.name,
+                "is_demo": row.business.is_demo,
                 "state": state_of(row),
             }
         )

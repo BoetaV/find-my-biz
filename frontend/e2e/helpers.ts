@@ -27,18 +27,35 @@ export async function expectNoOverflow(page: Page) {
 export const phone = { viewport: { width: 360, height: 800 } };
 
 /** A new number each time, because bookings are limited per phone number. */
-export const newPhone = () => `083${Math.floor(Math.random() * 1e7).toString().padStart(7, "0")}`;
+export const newPhone = () =>
+  `083${Math.floor(Math.random() * 1e7)
+    .toString()
+    .padStart(7, "0")}`;
+
+async function send(page: Page, method: string, path: string, data?: object) {
+  const response = await page.request.fetch(`/api/v1${path}`, { method, data });
+  expect(response.ok(), `${method} ${path}: ${response.status()}`).toBe(true);
+  return response.json();
+}
+
+/** An ad that the owner approved, made through the API. */
+export async function approvedAd(owner: Page, admin: Page, changes: object) {
+  const ad = await send(admin, "POST", "/admin/campaigns", {
+    channel: "facebook",
+    message: "Tap dripping?",
+    budget_cents: 50000,
+    ...changes,
+  });
+  const { sent_at } = await send(admin, "POST", `/admin/campaigns/${ad.id}/send`);
+  await send(owner, "POST", `/owner/campaigns/${ad.id}/answer`, { answer: "approved", sent_at });
+  return ad as { id: string; code: string };
+}
 
 /** A signed-in owner whose business is live and open every day. Set up through the API. */
 export async function liveBusiness(browser: Browser, changes: object = {}) {
   const owner = await (await browser.newContext(phone)).newPage();
   const admin = await (await browser.newContext()).newPage();
   const id = `${Date.now()}-${test.info().parallelIndex}`;
-  const send = async (page: Page, method: string, path: string, data?: object) => {
-    const response = await page.request.fetch(`/api/v1${path}`, { method, data });
-    expect(response.ok(), `${method} ${path}: ${response.status()}`).toBe(true);
-    return response.json();
-  };
   await send(owner, "POST", "/auth/register", {
     name: "Test Owner",
     phone: "0821234567",

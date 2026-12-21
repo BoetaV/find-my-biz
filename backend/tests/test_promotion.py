@@ -89,6 +89,7 @@ async def test_an_ad_waits_for_the_owner(client: AsyncClient, db: AsyncSession) 
 
     await as_admin(client)
     path = f"/admin/campaigns/{ad['id']}"
+    assert (await client.get(path)).json()["state"] == "changes"
     edited = (await client.put(path, json=body(message="Free quote this week"))).json()
     assert (edited["state"], edited["owner_note"]) == ("draft", "Wrong price")
     assert await send(client, ad) == 200
@@ -200,6 +201,7 @@ async def test_owners_reach_only_their_own_ads_and_reports(client: AsyncClient) 
         assert (await client.get(admin_path)).status_code == 403
     assert (await client.put(path, json=words)).status_code == 403
     assert (await client.post(f"/admin/campaigns/{ad['id']}/send")).status_code == 403
+    assert (await client.get(f"/admin/campaigns/{ad['id']}")).status_code == 403
 
 
 # --- Figures, calendar and reports ---

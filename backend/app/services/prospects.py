@@ -253,7 +253,8 @@ async def overview(db: AsyncSession) -> OverviewOut:
         due_today=due or 0,
         ads_to_change=to_change or 0,
         reports_to_write=sum(
-            row.state != "published" for row in await reports.list_for_month(db, None)
+            row.state != "published" and not row.is_demo
+            for row in await reports.list_for_month(db, None)
         ),
         stages=[StageCount(stage=stage, count=stages.get(stage, 0)) for stage in S],
         towns=[NameCount(name=name, count=number) for name, number in by_town],

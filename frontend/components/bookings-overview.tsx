@@ -8,10 +8,11 @@ import { cn } from "@/lib/utils";
 type Props = {
   summary: components["schemas"]["BookingSummary"];
   results: components["schemas"]["ResultsOut"];
+  adsWaiting: number;
 };
 
 /** What needs the owner's attention, first thing on the dashboard. */
-export function BookingsOverview({ summary, results }: Props) {
+export function BookingsOverview({ summary, results, adsWaiting }: Props) {
   const t = useTranslations("Overview");
   return (
     <section className="grid gap-4 rounded-xl border p-5">
@@ -22,6 +23,11 @@ export function BookingsOverview({ summary, results }: Props) {
       {summary.requests > 0 && (
         <Link href="/dashboard/bookings" className={cn(buttonVariants(), "justify-self-start")}>
           {t("requests", { count: summary.requests })}
+        </Link>
+      )}
+      {adsWaiting > 0 && (
+        <Link href="/dashboard/ads" className={cn(buttonVariants(), "justify-self-start")}>
+          {t("adsWaiting", { count: adsWaiting })}
         </Link>
       )}
       {summary.unfinished > 0 && (
@@ -58,6 +64,18 @@ export function BookingsOverview({ summary, results }: Props) {
           className="inline-flex min-h-11 items-center text-primary underline"
         >
           {t("leads")}
+        </Link>
+        <Link
+          href="/dashboard/ads"
+          className="inline-flex min-h-11 items-center text-primary underline"
+        >
+          {t("ads")}
+        </Link>
+        <Link
+          href="/dashboard/reports"
+          className="inline-flex min-h-11 items-center text-primary underline"
+        >
+          {t("reports")}
         </Link>
         <Link
           href="/dashboard/time-off"

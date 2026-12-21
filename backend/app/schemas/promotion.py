@@ -88,6 +88,7 @@ class CampaignOut(OwnerCampaignOut, CampaignCounts):
     business_id: uuid.UUID
     business_name: str
     business_slug: str
+    is_demo: bool
     can_edit: bool
     figures: list[FiguresOut]
     # Months that figures can be entered for.
@@ -119,6 +120,7 @@ class CalendarItem(FromRow):
     id: uuid.UUID
     name: str
     business_name: str
+    is_demo: bool
     kind: CampaignKind
     theme: Theme
     channel: Channel
@@ -167,4 +169,5 @@ class ReportIn(Strict):
 class ReportRow(FromRow):
     business_id: uuid.UUID
     business_name: str
+    is_demo: bool
     state: Literal["to_write", "draft", "published"]

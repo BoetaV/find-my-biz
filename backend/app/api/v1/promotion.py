@@ -77,6 +77,11 @@ async def create_campaign(data: CampaignIn, admin: Admin, db: Db) -> CampaignOut
     return await campaigns.create(db, admin, data)
 
 
+@admin_router.get("/campaigns/{campaign_id}", operation_id="getCampaign")
+async def get_campaign(campaign_id: uuid.UUID, db: Db) -> CampaignOut:
+    return await campaigns.get(db, campaign_id)
+
+
 @admin_router.put("/campaigns/{campaign_id}", operation_id="editCampaign")
 async def edit_campaign(
     campaign_id: uuid.UUID, data: CampaignEdit, admin: Admin, db: Db

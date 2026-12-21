@@ -737,7 +737,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Get Campaign */
+        get: operations["getCampaign"];
         /** Edit Campaign */
         put: operations["editCampaign"];
         post?: never;
@@ -1082,6 +1083,8 @@ export interface components {
             name: string;
             /** Business Name */
             business_name: string;
+            /** Is Demo */
+            is_demo: boolean;
             kind: components["schemas"]["CampaignKind"];
             theme: components["schemas"]["Theme"];
             channel: components["schemas"]["Channel"];
@@ -1224,6 +1227,8 @@ export interface components {
             business_name: string;
             /** Business Slug */
             business_slug: string;
+            /** Is Demo */
+            is_demo: boolean;
             /** Can Edit */
             can_edit: boolean;
             /** Figures */
@@ -2012,6 +2017,8 @@ export interface components {
             business_id: string;
             /** Business Name */
             business_name: string;
+            /** Is Demo */
+            is_demo: boolean;
             /**
              * State
              * @enum {string}
@@ -3656,6 +3663,37 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
