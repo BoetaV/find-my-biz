@@ -8,6 +8,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   timeout: 30_000,
   expect: { timeout: 10_000 },
-  reporter: "list",
+  // On GitHub, errors also show on the page of the run.
+  reporter: process.env.CI ? [["list"], ["github"]] : "list",
   use: { baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3100", trace: "retain-on-failure" },
 });
