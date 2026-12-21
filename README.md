@@ -23,6 +23,9 @@ shows the latest ones. The `worker` container sends them, and the reminders.
 For frontend work with instant reload, run `docker compose stop web`, then `npm ci` and
 `npm run dev` in `frontend/`.
 
+Browser tests create a few accounts, and sign-ups are limited to 10 per address in 15 minutes, so
+`make e2e` can run once or so in that time. "Too many attempts" in a failed test means that limit.
+
 To run backend tests faster, give each part its own database, for example
 `TEST_DATABASE_NAME=khangela_test_a pytest tests/test_auth.py`.
 

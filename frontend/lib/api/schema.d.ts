@@ -488,6 +488,197 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/businesses/{slug}/clicks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Click */
+        post: operations["recordClick"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Search */
+        post: operations["recordSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Leads */
+        get: operations["listLeads"];
+        put?: never;
+        /** Add Lead */
+        post: operations["addLead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/leads/{lead_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Lead Status */
+        post: operations["changeLeadStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/leads/{lead_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Lead */
+        delete: operations["removeLead"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Results */
+        get: operations["getResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Campaigns */
+        get: operations["listCampaigns"];
+        put?: never;
+        /** Create Campaign */
+        post: operations["createCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/campaigns/{campaign_id}/spend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Campaign Spend */
+        post: operations["recordCampaignSpend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Overview */
+        get: operations["getOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/prospects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Prospects */
+        get: operations["listProspects"];
+        put?: never;
+        /** Add Prospect */
+        post: operations["addProspect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/prospects/{prospect_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Prospect */
+        put: operations["saveProspect"];
+        post?: never;
+        /** Remove Prospect */
+        delete: operations["removeProspect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -612,8 +803,6 @@ export interface components {
             requests: number;
             /** Unfinished */
             unfinished: number;
-            /** Confirmed This Month */
-            confirmed_this_month: number;
             /** Today */
             today: components["schemas"]["OwnerBookingOut"][];
         };
@@ -666,6 +855,145 @@ export interface components {
          * @enum {string}
          */
         BusinessStatus: "draft" | "pending" | "active" | "suspended";
+        /** CampaignIn */
+        CampaignIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Name */
+            name: string;
+            channel: components["schemas"]["Channel"];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Budget Cents
+             * @default 0
+             */
+            budget_cents: number;
+        };
+        /** CampaignOut */
+        CampaignOut: {
+            /** Views */
+            views: number;
+            /** Whatsapp Taps */
+            whatsapp_taps: number;
+            /** Leads */
+            leads: number;
+            /** Bookings */
+            bookings: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            channel: components["schemas"]["Channel"];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Code */
+            code: string;
+            /** Business Name */
+            business_name: string;
+            /** Business Slug */
+            business_slug: string;
+            /** Budget Cents */
+            budget_cents: number;
+            /** Spend Cents */
+            spend_cents: number;
+            /** Cost Per Booking Cents */
+            cost_per_booking_cents: number | null;
+        };
+        /** CampaignPage */
+        CampaignPage: {
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["CampaignOut"][];
+        };
+        /** CampaignResult */
+        CampaignResult: {
+            /** Views */
+            views: number;
+            /** Whatsapp Taps */
+            whatsapp_taps: number;
+            /** Leads */
+            leads: number;
+            /** Bookings */
+            bookings: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            channel: components["schemas"]["Channel"];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+        };
+        /**
+         * Channel
+         * @description Where a campaign runs. Each value is also a LeadSource.
+         * @enum {string}
+         */
+        Channel: "facebook" | "instagram" | "qr" | "referral";
+        /** ClickIn */
+        ClickIn: {
+            type: components["schemas"]["ClickType"];
+            /** Code */
+            code?: string | null;
+        };
+        /**
+         * ClickOut
+         * @description What the WhatsApp link needs. It comes from our data, never from the address.
+         */
+        ClickOut: {
+            /** Name */
+            name: string;
+            /** Whatsapp Phone */
+            whatsapp_phone: string | null;
+            /** Campaign Code */
+            campaign_code: string | null;
+        };
+        /**
+         * ClickType
+         * @enum {string}
+         */
+        ClickType: "view" | "whatsapp" | "call" | "book";
+        /** CoverageRow */
+        CoverageRow: {
+            /** Town */
+            town: string;
+            /** Counts */
+            counts: number[];
+        };
         /**
          * CustomerBookingOut
          * @description What the customer sees through their private link.
@@ -751,6 +1079,71 @@ export interface components {
              */
             closes: string;
         };
+        /** LeadIn */
+        LeadIn: {
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            source: components["schemas"]["LeadSource"];
+            /**
+             * Wants
+             * @default
+             */
+            wants: string;
+            /** Code */
+            code?: string | null;
+        };
+        /** LeadOut */
+        LeadOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Customer Phone */
+            customer_phone: string;
+            /** Wants */
+            wants: string;
+            source: components["schemas"]["LeadSource"];
+            status: components["schemas"]["LeadStatus"];
+            lost_reason: components["schemas"]["LostReason"] | null;
+            /**
+             * Last Contact At
+             * Format: date-time
+             */
+            last_contact_at: string;
+            /** Waiting Since */
+            waiting_since: string | null;
+            /** Has Open Booking */
+            has_open_booking: boolean;
+            /** Is Late */
+            is_late: boolean;
+        };
+        /** LeadPage */
+        LeadPage: {
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["LeadOut"][];
+        };
+        /**
+         * LeadSource
+         * @enum {string}
+         */
+        LeadSource: "booking_form" | "whatsapp" | "call" | "facebook" | "instagram" | "qr" | "referral" | "direct";
+        /**
+         * LeadStatus
+         * @enum {string}
+         */
+        LeadStatus: "new" | "contacted" | "quoted" | "booked" | "completed" | "lost";
+        /** LeadStatusIn */
+        LeadStatusIn: {
+            status: components["schemas"]["LeadStatus"];
+            lost_reason?: components["schemas"]["LostReason"] | null;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -760,6 +1153,44 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /**
+         * LostReason
+         * @enum {string}
+         */
+        LostReason: "price" | "no_reply" | "too_far" | "not_available" | "cancelled" | "spam";
+        /** MissedSearch */
+        MissedSearch: {
+            /** Trade */
+            trade: string;
+            /** Place */
+            place: string;
+            /** Count */
+            count: number;
+        };
+        /** NameCount */
+        NameCount: {
+            /** Name */
+            name: string;
+            /** Count */
+            count: number;
+        };
+        /** OverviewOut */
+        OverviewOut: {
+            /** Due Today */
+            due_today: number;
+            /** Stages */
+            stages: components["schemas"]["StageCount"][];
+            /** Towns */
+            towns: components["schemas"]["NameCount"][];
+            /** Core Trades */
+            core_trades: string[];
+            /** Coverage */
+            coverage: components["schemas"]["CoverageRow"][];
+            /** Coverage Target */
+            coverage_target: number;
+            /** Missed Searches */
+            missed_searches: components["schemas"]["MissedSearch"][];
         };
         /** OwnBusinessOut */
         OwnBusinessOut: {
@@ -920,6 +1351,117 @@ export interface components {
              */
             registrations: components["schemas"]["RegistrationIn"][];
         };
+        /**
+         * ProspectConsent
+         * @enum {string}
+         */
+        ProspectConsent: "unknown" | "asked" | "given" | "refused";
+        /** ProspectIn */
+        ProspectIn: {
+            /** Business Name */
+            business_name: string;
+            /** Trade */
+            trade: string;
+            /** Town */
+            town: string;
+            /**
+             * Contact Name
+             * @default
+             */
+            contact_name: string;
+            /** Phone */
+            phone: string;
+            source: components["schemas"]["ProspectSource"];
+            /**
+             * Found On
+             * Format: date
+             */
+            found_on: string;
+            /** @default unknown */
+            consent: components["schemas"]["ProspectConsent"];
+            /**
+             * Consent Note
+             * @default
+             */
+            consent_note: string;
+            /** Next Action On */
+            next_action_on?: string | null;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Is Busy
+             * @default false
+             */
+            is_busy: boolean;
+            /**
+             * No Online Booking
+             * @default false
+             */
+            no_online_booking: boolean;
+            /** @default identified */
+            stage: components["schemas"]["ProspectStage"];
+        };
+        /** ProspectOut */
+        ProspectOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Business Name */
+            business_name: string;
+            trade: components["schemas"]["TradeOut"];
+            town: components["schemas"]["PlaceRef"];
+            /** Contact Name */
+            contact_name: string;
+            /** Phone */
+            phone: string;
+            source: components["schemas"]["ProspectSource"];
+            /**
+             * Found On
+             * Format: date
+             */
+            found_on: string;
+            consent: components["schemas"]["ProspectConsent"];
+            /** Consent On */
+            consent_on: string | null;
+            /** Consent Note */
+            consent_note: string;
+            /** Next Action On */
+            next_action_on: string | null;
+            /** Notes */
+            notes: string;
+            /** Is Busy */
+            is_busy: boolean;
+            /** No Online Booking */
+            no_online_booking: boolean;
+            stage: components["schemas"]["ProspectStage"];
+            /** Score */
+            score: number;
+            /** Is Due */
+            is_due: boolean;
+        };
+        /** ProspectPage */
+        ProspectPage: {
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["ProspectOut"][];
+        };
+        /**
+         * ProspectSource
+         * @description Lawful ways to find a business. Scraped or bought lists have no value here on purpose.
+         * @enum {string}
+         */
+        ProspectSource: "referral" | "walk_in" | "supplier" | "chamber" | "support_office" | "trade_body" | "signage" | "came_to_us";
+        /**
+         * ProspectStage
+         * @enum {string}
+         */
+        ProspectStage: "identified" | "contacted" | "interested" | "demo" | "signed_up" | "live" | "paying" | "not_now" | "declined" | "do_not_contact";
         /** PublicBusinessOut */
         PublicBusinessOut: {
             /** Slug */
@@ -994,11 +1536,44 @@ export interface components {
          * @enum {string}
          */
         RegistrationType: "electrical" | "plumbing" | "gas" | "home_builder";
+        /** ResultsOut */
+        ResultsOut: {
+            /** Views */
+            views: number;
+            /** Whatsapp Taps */
+            whatsapp_taps: number;
+            /** Leads */
+            leads: number;
+            /** Bookings */
+            bookings: number;
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Sources */
+            sources: components["schemas"]["SourceResult"][];
+            /** Campaigns */
+            campaigns: components["schemas"]["CampaignResult"][];
+            /** Late Leads */
+            late_leads: number;
+            /** Reply Minutes */
+            reply_minutes: number | null;
+            /** Replies */
+            replies: number;
+        };
         /**
          * Role
          * @enum {string}
          */
         Role: "customer" | "owner" | "admin";
+        /** SearchIn */
+        SearchIn: {
+            /** Trade */
+            trade: string;
+            /** Place */
+            place: string;
+        };
         /** SearchOut */
         SearchOut: {
             trade: components["schemas"]["TradeOut"];
@@ -1069,6 +1644,25 @@ export interface components {
             trade: string;
             /** Place */
             place: string;
+        };
+        /** SourceResult */
+        SourceResult: {
+            source: components["schemas"]["LeadSource"];
+            /** Leads */
+            leads: number;
+            /** Bookings */
+            bookings: number;
+        };
+        /** SpendIn */
+        SpendIn: {
+            /** Spend Cents */
+            spend_cents: number;
+        };
+        /** StageCount */
+        StageCount: {
+            stage: components["schemas"]["ProspectStage"];
+            /** Count */
+            count: number;
         };
         /** StatusIn */
         StatusIn: {
@@ -2031,6 +2625,488 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AdminBusinessOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recordClick: {
+        parameters: {
+            query?: never;
+            header?: {
+                "user-agent"?: string | null;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClickIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClickOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recordSearch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "user-agent"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listLeads: {
+        parameters: {
+            query?: {
+                view?: "open" | "closed";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    changeLeadStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removeLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getResults: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listCampaigns: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recordCampaignSpend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewOut"];
+                };
+            };
+        };
+    };
+    listProspects: {
+        parameters: {
+            query?: {
+                stage?: components["schemas"]["ProspectStage"] | null;
+                due?: boolean;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addProspect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProspectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    saveProspect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProspectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removeProspect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -2,12 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { whatsappClass } from "@/components/whatsapp-button";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { formatDay, formatTime, whatsappLink } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 type Booking = components["schemas"]["OwnerBookingOut"];
 type Status = Booking["status"];
@@ -106,10 +106,7 @@ export function BookingActions({ booking: initial, businessName }: Props) {
                 }),
               )}
               rel="noreferrer"
-              className={cn(
-                buttonVariants(),
-                "bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90",
-              )}
+              className={whatsappClass}
             >
               {t("whatsapp")}
             </a>

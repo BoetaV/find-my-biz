@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookingForm } from "@/components/booking-form";
 import { DemoBadge } from "@/components/demo-badge";
+import { TrackClick } from "@/components/track-click";
 import { WhatsappButton } from "@/components/whatsapp-button";
 import { getBusiness } from "@/lib/api/server";
 
@@ -27,6 +28,7 @@ export default async function BookPage({ params }: Props) {
   const bookable = business.services.length > 0 && business.hours.length > 0;
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6">
+      <TrackClick slug={business.slug} type="book" />
       <div className="grid min-w-0 justify-items-start gap-2">
         <Link
           href={`/b/${business.slug}`}
@@ -53,7 +55,7 @@ export default async function BookPage({ params }: Props) {
       {business.whatsapp_phone && (
         <div className="flex flex-wrap items-center gap-3 border-t pt-5">
           <p>{t("Book.ask")}</p>
-          <WhatsappButton name={business.name} phone={business.whatsapp_phone} />
+          <WhatsappButton name={business.name} slug={business.slug} />
         </div>
       )}
     </div>

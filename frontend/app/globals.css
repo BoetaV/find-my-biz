@@ -61,6 +61,14 @@
   h2 {
     @apply font-heading font-bold text-balance;
   }
+  /* The usual triangle disappears when a summary is a flex row. */
+  summary::after {
+    content: "+" / "";
+    @apply ml-3 text-2xl leading-none font-normal text-primary;
+  }
+  details[open] > summary::after {
+    content: "\2212" / "";
+  }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }

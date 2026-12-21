@@ -1244,6 +1244,751 @@
         }
       }
     },
+    "/api/v1/businesses/{slug}/clicks": {
+      "post": {
+        "tags": [
+          "tracking"
+        ],
+        "summary": "Record Click",
+        "operationId": "recordClick",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User-Agent"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClickIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClickOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/searches": {
+      "post": {
+        "tags": [
+          "tracking"
+        ],
+        "summary": "Record Search",
+        "operationId": "recordSearch",
+        "parameters": [
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User-Agent"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/leads": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "List Leads",
+        "operationId": "listLeads",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "open",
+                "closed"
+              ],
+              "type": "string",
+              "default": "open",
+              "title": "View"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Add Lead",
+        "operationId": "addLead",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/leads/{lead_id}/status": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Change Lead Status",
+        "operationId": "changeLeadStatus",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadStatusIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/leads/{lead_id}": {
+      "delete": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Remove Lead",
+        "operationId": "removeLead",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/results": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Get Results",
+        "operationId": "getResults",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/campaigns": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Campaigns",
+        "operationId": "listCampaigns",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Create Campaign",
+        "operationId": "createCampaign",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/campaigns/{campaign_id}/spend": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Record Campaign Spend",
+        "operationId": "recordCampaignSpend",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpendIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/overview": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get Overview",
+        "operationId": "getOverview",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/prospects": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Prospects",
+        "operationId": "listProspects",
+        "parameters": [
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ProspectStage"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "name": "due",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Due"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspectPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Add Prospect",
+        "operationId": "addProspect",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProspectIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspectOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/prospects/{prospect_id}": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Save Prospect",
+        "operationId": "saveProspect",
+        "parameters": [
+          {
+            "name": "prospect_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Prospect Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProspectIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspectOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Remove Prospect",
+        "operationId": "removeProspect",
+        "parameters": [
+          {
+            "name": "prospect_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Prospect Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -1554,10 +2299,6 @@
             "type": "integer",
             "title": "Unfinished"
           },
-          "confirmed_this_month": {
-            "type": "integer",
-            "title": "Confirmed This Month"
-          },
           "today": {
             "items": {
               "$ref": "#/components/schemas/OwnerBookingOut"
@@ -1570,7 +2311,6 @@
         "required": [
           "requests",
           "unfinished",
-          "confirmed_this_month",
           "today"
         ],
         "title": "BookingSummary"
@@ -1728,6 +2468,324 @@
           "suspended"
         ],
         "title": "BusinessStatus"
+      },
+      "CampaignIn": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "budget_cents": {
+            "type": "integer",
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Budget Cents",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "business_id",
+          "name",
+          "channel",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "CampaignIn"
+      },
+      "CampaignOut": {
+        "properties": {
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "whatsapp_taps": {
+            "type": "integer",
+            "title": "Whatsapp Taps"
+          },
+          "leads": {
+            "type": "integer",
+            "title": "Leads"
+          },
+          "bookings": {
+            "type": "integer",
+            "title": "Bookings"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "business_name": {
+            "type": "string",
+            "title": "Business Name"
+          },
+          "business_slug": {
+            "type": "string",
+            "title": "Business Slug"
+          },
+          "budget_cents": {
+            "type": "integer",
+            "title": "Budget Cents"
+          },
+          "spend_cents": {
+            "type": "integer",
+            "title": "Spend Cents"
+          },
+          "cost_per_booking_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Booking Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "views",
+          "whatsapp_taps",
+          "leads",
+          "bookings",
+          "id",
+          "name",
+          "channel",
+          "starts_on",
+          "ends_on",
+          "code",
+          "business_name",
+          "business_slug",
+          "budget_cents",
+          "spend_cents",
+          "cost_per_booking_cents"
+        ],
+        "title": "CampaignOut"
+      },
+      "CampaignPage": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CampaignOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "CampaignPage"
+      },
+      "CampaignResult": {
+        "properties": {
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "whatsapp_taps": {
+            "type": "integer",
+            "title": "Whatsapp Taps"
+          },
+          "leads": {
+            "type": "integer",
+            "title": "Leads"
+          },
+          "bookings": {
+            "type": "integer",
+            "title": "Bookings"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "views",
+          "whatsapp_taps",
+          "leads",
+          "bookings",
+          "id",
+          "name",
+          "channel",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "CampaignResult"
+      },
+      "Channel": {
+        "type": "string",
+        "enum": [
+          "facebook",
+          "instagram",
+          "qr",
+          "referral"
+        ],
+        "title": "Channel",
+        "description": "Where a campaign runs. Each value is also a LeadSource."
+      },
+      "ClickIn": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ClickType"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "ClickIn"
+      },
+      "ClickOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "whatsapp_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Phone"
+          },
+          "campaign_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "whatsapp_phone",
+          "campaign_code"
+        ],
+        "title": "ClickOut",
+        "description": "What the WhatsApp link needs. It comes from our data, never from the address."
+      },
+      "ClickType": {
+        "type": "string",
+        "enum": [
+          "view",
+          "whatsapp",
+          "call",
+          "book"
+        ],
+        "title": "ClickType"
+      },
+      "CoverageRow": {
+        "properties": {
+          "town": {
+            "type": "string",
+            "title": "Town"
+          },
+          "counts": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "town",
+          "counts"
+        ],
+        "title": "CoverageRow"
       },
       "CustomerBookingOut": {
         "properties": {
@@ -1930,6 +2988,198 @@
         ],
         "title": "HoursOut"
       },
+      "LeadIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Phone"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LeadSource"
+          },
+          "wants": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Wants",
+            "default": ""
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 12,
+                "pattern": "^[A-Za-z0-9]{4,12}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "phone",
+          "source"
+        ],
+        "title": "LeadIn"
+      },
+      "LeadOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "customer_name": {
+            "type": "string",
+            "title": "Customer Name"
+          },
+          "customer_phone": {
+            "type": "string",
+            "title": "Customer Phone"
+          },
+          "wants": {
+            "type": "string",
+            "title": "Wants"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LeadSource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LeadStatus"
+          },
+          "lost_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LostReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_contact_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Contact At"
+          },
+          "waiting_since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting Since"
+          },
+          "has_open_booking": {
+            "type": "boolean",
+            "title": "Has Open Booking"
+          },
+          "is_late": {
+            "type": "boolean",
+            "title": "Is Late"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "customer_name",
+          "customer_phone",
+          "wants",
+          "source",
+          "status",
+          "lost_reason",
+          "last_contact_at",
+          "waiting_since",
+          "has_open_booking",
+          "is_late"
+        ],
+        "title": "LeadOut"
+      },
+      "LeadPage": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LeadOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "LeadPage"
+      },
+      "LeadSource": {
+        "type": "string",
+        "enum": [
+          "booking_form",
+          "whatsapp",
+          "call",
+          "facebook",
+          "instagram",
+          "qr",
+          "referral",
+          "direct"
+        ],
+        "title": "LeadSource"
+      },
+      "LeadStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "contacted",
+          "quoted",
+          "booked",
+          "completed",
+          "lost"
+        ],
+        "title": "LeadStatus"
+      },
+      "LeadStatusIn": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/LeadStatus"
+          },
+          "lost_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LostReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "LeadStatusIn"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -1951,6 +3201,117 @@
           "password"
         ],
         "title": "LoginIn"
+      },
+      "LostReason": {
+        "type": "string",
+        "enum": [
+          "price",
+          "no_reply",
+          "too_far",
+          "not_available",
+          "cancelled",
+          "spam"
+        ],
+        "title": "LostReason"
+      },
+      "MissedSearch": {
+        "properties": {
+          "trade": {
+            "type": "string",
+            "title": "Trade"
+          },
+          "place": {
+            "type": "string",
+            "title": "Place"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trade",
+          "place",
+          "count"
+        ],
+        "title": "MissedSearch"
+      },
+      "NameCount": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "count"
+        ],
+        "title": "NameCount"
+      },
+      "OverviewOut": {
+        "properties": {
+          "due_today": {
+            "type": "integer",
+            "title": "Due Today"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/StageCount"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "towns": {
+            "items": {
+              "$ref": "#/components/schemas/NameCount"
+            },
+            "type": "array",
+            "title": "Towns"
+          },
+          "core_trades": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Core Trades"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageRow"
+            },
+            "type": "array",
+            "title": "Coverage"
+          },
+          "coverage_target": {
+            "type": "integer",
+            "title": "Coverage Target"
+          },
+          "missed_searches": {
+            "items": {
+              "$ref": "#/components/schemas/MissedSearch"
+            },
+            "type": "array",
+            "title": "Missed Searches"
+          }
+        },
+        "type": "object",
+        "required": [
+          "due_today",
+          "stages",
+          "towns",
+          "core_trades",
+          "coverage",
+          "coverage_target",
+          "missed_searches"
+        ],
+        "title": "OverviewOut"
       },
       "OwnBusinessOut": {
         "properties": {
@@ -2389,6 +3750,269 @@
         ],
         "title": "ProfileIn"
       },
+      "ProspectConsent": {
+        "type": "string",
+        "enum": [
+          "unknown",
+          "asked",
+          "given",
+          "refused"
+        ],
+        "title": "ProspectConsent"
+      },
+      "ProspectIn": {
+        "properties": {
+          "business_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Business Name"
+          },
+          "trade": {
+            "type": "string",
+            "title": "Trade"
+          },
+          "town": {
+            "type": "string",
+            "title": "Town"
+          },
+          "contact_name": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Contact Name",
+            "default": ""
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Phone"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ProspectSource"
+          },
+          "found_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Found On"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ProspectConsent",
+            "default": "unknown"
+          },
+          "consent_note": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Consent Note",
+            "default": ""
+          },
+          "next_action_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Action On"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Notes",
+            "default": ""
+          },
+          "is_busy": {
+            "type": "boolean",
+            "title": "Is Busy",
+            "default": false
+          },
+          "no_online_booking": {
+            "type": "boolean",
+            "title": "No Online Booking",
+            "default": false
+          },
+          "stage": {
+            "$ref": "#/components/schemas/ProspectStage",
+            "default": "identified"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "business_name",
+          "trade",
+          "town",
+          "phone",
+          "source",
+          "found_on"
+        ],
+        "title": "ProspectIn"
+      },
+      "ProspectOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "business_name": {
+            "type": "string",
+            "title": "Business Name"
+          },
+          "trade": {
+            "$ref": "#/components/schemas/TradeOut"
+          },
+          "town": {
+            "$ref": "#/components/schemas/PlaceRef"
+          },
+          "contact_name": {
+            "type": "string",
+            "title": "Contact Name"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ProspectSource"
+          },
+          "found_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Found On"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ProspectConsent"
+          },
+          "consent_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent On"
+          },
+          "consent_note": {
+            "type": "string",
+            "title": "Consent Note"
+          },
+          "next_action_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Action On"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "is_busy": {
+            "type": "boolean",
+            "title": "Is Busy"
+          },
+          "no_online_booking": {
+            "type": "boolean",
+            "title": "No Online Booking"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/ProspectStage"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "is_due": {
+            "type": "boolean",
+            "title": "Is Due"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "business_name",
+          "trade",
+          "town",
+          "contact_name",
+          "phone",
+          "source",
+          "found_on",
+          "consent",
+          "consent_on",
+          "consent_note",
+          "next_action_on",
+          "notes",
+          "is_busy",
+          "no_online_booking",
+          "stage",
+          "score",
+          "is_due"
+        ],
+        "title": "ProspectOut"
+      },
+      "ProspectPage": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProspectOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "ProspectPage"
+      },
+      "ProspectSource": {
+        "type": "string",
+        "enum": [
+          "referral",
+          "walk_in",
+          "supplier",
+          "chamber",
+          "support_office",
+          "trade_body",
+          "signage",
+          "came_to_us"
+        ],
+        "title": "ProspectSource",
+        "description": "Lawful ways to find a business. Scraped or bought lists have no value here on purpose."
+      },
+      "ProspectStage": {
+        "type": "string",
+        "enum": [
+          "identified",
+          "contacted",
+          "interested",
+          "demo",
+          "signed_up",
+          "live",
+          "paying",
+          "not_now",
+          "declined",
+          "do_not_contact"
+        ],
+        "title": "ProspectStage"
+      },
       "PublicBusinessOut": {
         "properties": {
           "slug": {
@@ -2609,6 +4233,78 @@
         ],
         "title": "RegistrationType"
       },
+      "ResultsOut": {
+        "properties": {
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "whatsapp_taps": {
+            "type": "integer",
+            "title": "Whatsapp Taps"
+          },
+          "leads": {
+            "type": "integer",
+            "title": "Leads"
+          },
+          "bookings": {
+            "type": "integer",
+            "title": "Bookings"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceResult"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "campaigns": {
+            "items": {
+              "$ref": "#/components/schemas/CampaignResult"
+            },
+            "type": "array",
+            "title": "Campaigns"
+          },
+          "late_leads": {
+            "type": "integer",
+            "title": "Late Leads"
+          },
+          "reply_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Minutes"
+          },
+          "replies": {
+            "type": "integer",
+            "title": "Replies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "views",
+          "whatsapp_taps",
+          "leads",
+          "bookings",
+          "month",
+          "sources",
+          "campaigns",
+          "late_leads",
+          "reply_minutes",
+          "replies"
+        ],
+        "title": "ResultsOut"
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -2617,6 +4313,27 @@
           "admin"
         ],
         "title": "Role"
+      },
+      "SearchIn": {
+        "properties": {
+          "trade": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Trade"
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Place"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trade",
+          "place"
+        ],
+        "title": "SearchIn"
       },
       "SearchOut": {
         "properties": {
@@ -2838,6 +4555,61 @@
           "place"
         ],
         "title": "SitemapPage"
+      },
+      "SourceResult": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/LeadSource"
+          },
+          "leads": {
+            "type": "integer",
+            "title": "Leads"
+          },
+          "bookings": {
+            "type": "integer",
+            "title": "Bookings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "leads",
+          "bookings"
+        ],
+        "title": "SourceResult"
+      },
+      "SpendIn": {
+        "properties": {
+          "spend_cents": {
+            "type": "integer",
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Spend Cents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spend_cents"
+        ],
+        "title": "SpendIn"
+      },
+      "StageCount": {
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/ProspectStage"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage",
+          "count"
+        ],
+        "title": "StageCount"
       },
       "StatusIn": {
         "properties": {

@@ -5,16 +5,20 @@ import type { components } from "@/lib/api/schema";
 import { formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/** What needs the owner's attention, first thing on the dashboard. */
-export function BookingsOverview({
-  summary,
-}: {
+type Props = {
   summary: components["schemas"]["BookingSummary"];
-}) {
+  results: components["schemas"]["ResultsOut"];
+};
+
+/** What needs the owner's attention, first thing on the dashboard. */
+export function BookingsOverview({ summary, results }: Props) {
   const t = useTranslations("Overview");
   return (
     <section className="grid gap-4 rounded-xl border p-5">
       <h2 className="text-2xl">{t("heading")}</h2>
+      {results.late_leads > 0 && (
+        <p className="font-medium text-destructive">{t("late", { count: results.late_leads })}</p>
+      )}
       {summary.requests > 0 && (
         <Link href="/dashboard/bookings" className={cn(buttonVariants(), "justify-self-start")}>
           {t("requests", { count: summary.requests })}
@@ -42,13 +46,18 @@ export function BookingsOverview({
           ))}
         </ul>
       )}
-      <p>{t("month", { count: summary.confirmed_this_month })}</p>
       <div className="flex flex-wrap gap-x-6">
         <Link
           href="/dashboard/bookings?view=upcoming"
           className="inline-flex min-h-11 items-center text-primary underline"
         >
           {t("all")}
+        </Link>
+        <Link
+          href="/dashboard/leads"
+          className="inline-flex min-h-11 items-center text-primary underline"
+        >
+          {t("leads")}
         </Link>
         <Link
           href="/dashboard/time-off"

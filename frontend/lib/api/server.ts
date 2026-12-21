@@ -10,7 +10,17 @@ type Role = components["schemas"]["Role"];
 
 const baseUrl = process.env.API_URL ?? "http://localhost:8100";
 
-const publicApi = () => createClient<paths>({ baseUrl });
+export const publicApi = () => createClient<paths>({ baseUrl });
+
+/** What the API needs to count a real visitor once and to spot robots. */
+export function passOn(from: Headers) {
+  const headers: Record<string, string> = {};
+  for (const name of ["cookie", "user-agent", "x-forwarded-for"]) {
+    const value = from.get(name);
+    if (value) headers[name] = value;
+  }
+  return headers;
+}
 
 /** Trades and places for the search form. They rarely change, so they are cached. */
 export async function getSearchOptions() {
@@ -95,8 +105,13 @@ export async function getOwnBusiness() {
   return data ?? null;
 }
 
-export async function getBookingSummary() {
-  const { data } = await (await sessionApi()).GET("/api/v1/owner/bookings/summary");
-  if (!data) throw new Error("Booking summary request failed");
-  return data;
+/** Everything the owner's dashboard shows about bookings, leads and results. */
+export async function getOverview() {
+  const client = await sessionApi();
+  const [summary, results] = await Promise.all([
+    client.GET("/api/v1/owner/bookings/summary"),
+    client.GET("/api/v1/owner/results"),
+  ]);
+  if (!summary.data || !results.data) throw new Error("Overview request failed");
+  return { summary: summary.data, results: results.data };
 }

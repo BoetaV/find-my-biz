@@ -372,6 +372,6 @@ async def results(db: AsyncSession, business: Business, month: date | None) -> R
             for c in campaigns
         ],
         late_leads=late or 0,
-        reply_minutes=None if median is None else round(float(median) / 60),
+        reply_minutes=None if median is None else max(1, round(float(median) / 60)),
         replies=replies,
     )
