@@ -69,6 +69,7 @@ class ProfileIn(Strict):
     name: Name
     description: Annotated[str, StringConstraints(max_length=600)] = ""
     whatsapp_phone: Phone
+    bookings_at_once: Annotated[int, Field(ge=1, le=50)] = 1
     trades: Annotated[Slugs, Field(min_length=1, max_length=5)]
     areas: Annotated[Slugs, Field(min_length=1, max_length=30)]
     services: Annotated[list[ServiceIn], Field(max_length=20)] = []
@@ -133,6 +134,7 @@ class BusinessListItem(FromRow):
 class OwnBusinessOut(BusinessListItem):
     description: str
     whatsapp_phone: str | None
+    bookings_at_once: int
     review_note: str | None
     name_locked: bool
     services: list[ServiceOut]

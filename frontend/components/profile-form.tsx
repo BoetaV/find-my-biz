@@ -273,6 +273,17 @@ export function ProfileForm({ business, tradeGroups, areaGroups }: Props) {
         )}
       </Section>
 
+      <Section title={tf("atOnceTitle")}>
+        <FormField
+          id="at-once"
+          label={tf("atOnce")}
+          hint={tf("atOnceHint")}
+          inputMode="numeric"
+          error={message(errors.at_once?.message)}
+          {...register("at_once")}
+        />
+      </Section>
+
       <Section title={tf("hours")}>
         {WEEKDAYS.map((key, index) => {
           const day = t(`Days.${key}`);

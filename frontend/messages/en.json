@@ -250,12 +250,16 @@
       "callout": "Enter an amount, or leave this empty",
       "hours": "Closing time must be after opening time",
       "number": "Use 2 to 40 characters",
-      "description": "Use up to 600 characters"
+      "description": "Use up to 600 characters",
+      "atOnce": "Enter a number from 1 to 50"
     },
     "remove": "Remove",
     "duration": "How long does it take?",
     "durationHint": "Include travel. We keep this time free for each booking.",
-    "length": "{hours, plural, =0 {} one {# hour} other {# hours}} {minutes, plural, =0 {} other {# minutes}}"
+    "length": "{hours, plural, =0 {} one {# hour} other {# hours}} {minutes, plural, =0 {} other {# minutes}}",
+    "atOnceTitle": "Bookings at the same time",
+    "atOnce": "How many customers can you help at once?",
+    "atOnceHint": "For example 3 if you have three chairs or three teams. Customers can keep booking a time until it has this many bookings."
   },
   "Book": {
     "title": "Book {name}",

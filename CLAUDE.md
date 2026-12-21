@@ -100,7 +100,8 @@ make api-client  # regenerate frontend client from OpenAPI
 ## Rules that must not be broken
 
 **Bookings**
-- Prevent double booking in the database: a Postgres exclusion constraint on business + `tstzrange` for blocking statuses. An application check alone is not enough.
+- Prevent double booking in the database: a Postgres exclusion constraint on business + lane + `tstzrange` for blocking statuses. An application check alone is not enough.
+- An owner sets how many bookings can run at the same time (chairs, teams; default 1). Each booking gets a lane, and requests for one business are handled one at a time.
 - Status flow: `requested → confirmed → completed`, or `declined | cancelled | no_show`. Change status only through the booking service, and log each change.
 - A customer can book with name and phone only. No account required.
 - A request holds its time until the owner answers. Customers book at least 2 hours and at most 60 days ahead, with at most 3 open requests per phone number per business.

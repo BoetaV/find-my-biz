@@ -1323,6 +1323,10 @@
             ],
             "title": "Whatsapp Phone"
           },
+          "bookings_at_once": {
+            "type": "integer",
+            "title": "Bookings At Once"
+          },
           "review_note": {
             "anyOf": [
               {
@@ -1402,6 +1406,7 @@
           "areas",
           "description",
           "whatsapp_phone",
+          "bookings_at_once",
           "review_note",
           "name_locked",
           "services",
@@ -1998,6 +2003,10 @@
             ],
             "title": "Whatsapp Phone"
           },
+          "bookings_at_once": {
+            "type": "integer",
+            "title": "Bookings At Once"
+          },
           "review_note": {
             "anyOf": [
               {
@@ -2065,6 +2074,7 @@
           "areas",
           "description",
           "whatsapp_phone",
+          "bookings_at_once",
           "review_note",
           "name_locked",
           "services",
@@ -2313,6 +2323,13 @@
             "type": "string",
             "maxLength": 32,
             "title": "Whatsapp Phone"
+          },
+          "bookings_at_once": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Bookings At Once",
+            "default": 1
           },
           "trades": {
             "items": {

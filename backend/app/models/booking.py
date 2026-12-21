@@ -34,10 +34,14 @@ class Booking(IdMixin, TimestampMixin, Base):
         # The guard against double booking. Checks in the application are only for nicer messages.
         ExcludeConstraint(
             (column("business_id"), "="),
+            (column("lane"), "="),
             (column("during"), "&&"),
             where=text("status IN ('requested', 'confirmed')"),
             using="gist",
             name="ex_bookings_no_overlap",
+            # Checked at once, unless the booking service is moving bookings between lanes.
+            deferrable=True,
+            initially="IMMEDIATE",
         ),
         CheckConstraint(
             "status IN ('requested', 'confirmed', 'completed', 'declined', 'cancelled', 'no_show')",
@@ -47,6 +51,7 @@ class Booking(IdMixin, TimestampMixin, Base):
             "NOT isempty(during) AND lower(during) IS NOT NULL AND upper(during) IS NOT NULL",
             name="during_bounded",
         ),
+        CheckConstraint("lane >= 1", name="lane_positive"),
         CheckConstraint(r"customer_phone ~ '^\+[1-9][0-9]{6,14}$'", name="phone_e164"),
         Index("ix_bookings_business_id_starts", "business_id", func.lower(column("during"))),
     )
@@ -72,6 +77,9 @@ class Booking(IdMixin, TimestampMixin, Base):
     suburb: Mapped[str] = mapped_column(String(120))
     details: Mapped[str] = mapped_column(String(1000), default="", server_default="")
     during: Mapped[Range[datetime]] = mapped_column(TSTZRANGE)
+    # A business that helps several customers at once has that many lanes. Two bookings in one
+    # lane never overlap. Lanes are only for counting: they are not a chair or a person.
+    lane: Mapped[int] = mapped_column(default=1, server_default="1")
     status: Mapped[str] = mapped_column(
         String(16), default=BookingStatus.requested, server_default="requested"
     )

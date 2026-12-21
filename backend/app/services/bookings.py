@@ -4,7 +4,7 @@ import uuid
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
-from sqlalchemy import ColumnElement, func, select
+from sqlalchemy import ColumnElement, func, select, text
 from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -48,6 +48,8 @@ TRANSITIONS: dict[BookingStatus, tuple[BookingStatus, ...]] = {
     S.confirmed: (S.completed, S.no_show, S.cancelled),
 }
 
+type Span = tuple[datetime, datetime]
+
 _starts = func.lower(Booking.during)
 _ends = func.upper(Booking.during)
 
@@ -55,10 +57,21 @@ _ends = func.upper(Booking.during)
 # --- Free times ---
 
 
-async def _bookable(db: AsyncSession, slug: str, service_id: uuid.UUID) -> tuple[Business, Service]:
-    business = await db.scalar(
-        select(Business).where(Business.slug == slug, Business.status == BusinessStatus.active)
-    )
+def _has_room(start: datetime, end: datetime, booked: list[Span], limit: int) -> bool:
+    """Whether fewer than `limit` bookings run at every moment between start and end."""
+    clashes = [(b, e) for b, e in booked if b < end and e > start]
+    moments = [start, *(b for b, _ in clashes if b > start)]
+    return all(sum(b <= m < e for b, e in clashes) < limit for m in moments)
+
+
+async def _bookable(
+    db: AsyncSession, slug: str, service_id: uuid.UUID, *, lock: bool = False
+) -> tuple[Business, Service]:
+    query = select(Business).where(Business.slug == slug, Business.status == BusinessStatus.active)
+    if lock:
+        # Requests for one business go one at a time, so counting and choosing a lane is safe.
+        query = query.with_for_update(key_share=True)
+    business = await db.scalar(query)
     if business:
         for service in business.services:
             if service.id == service_id:
@@ -85,8 +98,9 @@ async def _free_starts(
             TimeOff.ends_at > opening,
         )
     )
-    busy = [(b.lower, b.upper) for b in booked if b.lower and b.upper]
-    busy += [(t.starts_at, t.ends_at) for t in away]
+    taken = [(b.lower, b.upper) for b in booked if b.lower and b.upper]
+    # Time off closes the whole business, however many customers it can help at once.
+    closed = [(t.starts_at, t.ends_at) for t in away]
     hours = {rule.weekday: rule for rule in business.hours}
     length = timedelta(minutes=service.duration_minutes)
     earliest = utc_now() + MIN_NOTICE
@@ -100,7 +114,11 @@ async def _free_starts(
             closes = datetime.combine(day, rule.closes, LOCAL).astimezone(UTC)
             while start + length <= closes:
                 end = start + length
-                if start >= earliest and all(end <= b or start >= e for b, e in busy):
+                if (
+                    start >= earliest
+                    and all(end <= b or start >= e for b, e in closed)
+                    and _has_room(start, end, taken, business.bookings_at_once)
+                ):
                     starts.append(start)
                 start += SLOT_STEP
         days.append(DaySlots(day=day, starts=starts))
@@ -139,8 +157,50 @@ def _log(db: AsyncSession, booking: Booking, actor: User | None, old: str | None
     )
 
 
+async def _overlapping(
+    db: AsyncSession, business: Business, span: Range[datetime]
+) -> list[Booking]:
+    rows = await db.scalars(
+        select(Booking)
+        .where(
+            Booking.business_id == business.id,
+            Booking.status.in_(BLOCKING),
+            Booking.during.overlaps(span),
+        )
+        .order_by(_starts, Booking.id)
+    )
+    return list(rows)
+
+
+async def _choose_lane(db: AsyncSession, business: Business, booking: Booking) -> None:
+    """Give a booking a free lane. Needs the business to be locked and to have room."""
+    span = booking.during
+    used = {b.lane for b in await _overlapping(db, business, span)}
+    free = [n for n in range(1, business.bookings_at_once + 1) if n not in used]
+    if free:
+        booking.lane = free[0]
+        return
+    # There is room at every moment, but not in one single lane. Deal the bookings that touch
+    # each other out again, earliest first, which never needs more lanes than run at once.
+    while True:
+        group = await _overlapping(db, business, span)
+        wider = Range(
+            min([booking.starts_at, *(b.starts_at for b in group)]),
+            max([booking.ends_at, *(b.ends_at for b in group)]),
+        )
+        if wider == span:
+            break
+        span = wider
+    await db.execute(text("SET CONSTRAINTS ex_bookings_no_overlap DEFERRED"))
+    lanes: list[datetime] = []  # when each lane is free again
+    for item in sorted([*group, booking], key=lambda b: b.starts_at):
+        lane = next((i for i, end in enumerate(lanes) if end <= item.starts_at), len(lanes))
+        lanes[lane : lane + 1] = [item.ends_at]
+        item.lane = lane + 1
+
+
 async def request_booking(db: AsyncSession, slug: str, data: BookingIn) -> Booking:
-    business, service = await _bookable(db, slug, data.service_id)
+    business, service = await _bookable(db, slug, data.service_id, lock=True)
     start = data.starts_at.astimezone(UTC)
     day = start.astimezone(LOCAL).date()
     taken = RuleError("That time is no longer free. Please choose another time")
@@ -176,9 +236,11 @@ async def request_booking(db: AsyncSession, slug: str, data: BookingIn) -> Booki
         status=S.requested,
         source="booking_form",
     )
+    await _choose_lane(db, business, booking)
     db.add(booking)
     try:
         await db.flush()
+        await db.execute(text("SET CONSTRAINTS ex_bookings_no_overlap IMMEDIATE"))
     except IntegrityError as exc:
         await db.rollback()
         # Someone else booked an overlapping time after we looked.

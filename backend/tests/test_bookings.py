@@ -113,6 +113,79 @@ async def test_same_time_at_another_business_is_fine(client: AsyncClient) -> Non
     assert (await book(client, second, at(9))).status_code == 201
 
 
+# --- Several bookings at once ---
+
+
+async def with_chairs(client: AsyncClient, chairs: int) -> dict[str, Any]:
+    cut = {"name": "Haircut", "price_type": "fixed", "price_cents": 12000}
+    return await live_business(client, hours=EVERY_DAY, services=[cut], bookings_at_once=chairs)
+
+
+async def test_simultaneous_requests_fill_every_chair_and_no_more(client: AsyncClient) -> None:
+    shop = await with_chairs(client, 3)
+    results = await asyncio.gather(*(book(client, shop, at(9)) for _ in range(6)))
+    assert sorted(r.status_code for r in results) == [201, 201, 201, 409, 409, 409]
+    assert "09:00" not in await free(client, shop)
+    assert "10:00" in await free(client, shop)
+
+
+async def test_room_split_over_two_chairs_is_still_used(
+    client: AsyncClient, db: AsyncSession
+) -> None:
+    shop = await with_chairs(client, 2)
+    await book(client, shop, at(10))
+    await book(client, shop, at(10))
+    # The first of the two goes away, so 10:00 is left in the second lane.
+    first = await db.scalar(
+        select(Booking.id).where(Booking.business_id == uuid.UUID(shop["id"]), Booking.lane == 1)
+    )
+    assert await change(client, str(first), "declined") == 200
+    await book(client, shop, at(9))
+    # 09:30 now touches a booking in each lane, but only one is busy at any moment.
+    assert "09:30" in await free(client, shop)
+    assert (await book(client, shop, at(9, 30))).status_code == 201
+    assert "09:30" not in await free(client, shop)
+    assert (await book(client, shop, at(9, 30))).status_code == 409
+    lanes = await db.execute(
+        select(Booking.during, Booking.lane).where(
+            Booking.business_id == uuid.UUID(shop["id"]), Booking.status == "requested"
+        )
+    )
+    starts = [(r.lower, n) for r, n in lanes if r.lower]
+    assert sorted((f"{s.astimezone(LOCAL):%H:%M}", n) for s, n in starts) == [
+        ("09:00", 1),
+        ("09:30", 2),
+        ("10:00", 1),
+    ]
+
+
+async def test_fewer_chairs_keeps_bookings_and_stops_new_ones(client: AsyncClient) -> None:
+    shop = await with_chairs(client, 2)
+    await book(client, shop, at(9))
+    await book(client, shop, at(9))
+    changed = profile(
+        name=shop["name"], hours=EVERY_DAY, services=shop["services"], bookings_at_once=1
+    )
+    assert (await client.put("/owner/business", json=changed)).status_code == 200
+    assert (await client.get("/owner/bookings")).json()["total"] == 2
+    assert "09:00" not in await free(client, shop)
+    assert (await book(client, shop, at(9))).status_code == 409
+    assert (await book(client, shop, at(10))).status_code == 201
+
+
+async def test_time_off_closes_every_chair(client: AsyncClient) -> None:
+    shop = await with_chairs(client, 3)
+    await client.post("/owner/time-off", json={"starts_at": at(0), "ends_at": at(23)})
+    assert await free(client, shop) == []
+
+
+@pytest.mark.parametrize("chairs", [0, 51, "many"])
+async def test_chairs_must_make_sense(client: AsyncClient, chairs: Any) -> None:
+    await register_owner(client)
+    response = await client.put("/owner/business", json=profile(bookings_at_once=chairs))
+    assert response.status_code == 422
+
+
 # --- Free times ---
 
 

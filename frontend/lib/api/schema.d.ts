@@ -531,6 +531,8 @@ export interface components {
             description: string;
             /** Whatsapp Phone */
             whatsapp_phone: string | null;
+            /** Bookings At Once */
+            bookings_at_once: number;
             /** Review Note */
             review_note: string | null;
             /** Name Locked */
@@ -781,6 +783,8 @@ export interface components {
             description: string;
             /** Whatsapp Phone */
             whatsapp_phone: string | null;
+            /** Bookings At Once */
+            bookings_at_once: number;
             /** Review Note */
             review_note: string | null;
             /** Name Locked */
@@ -891,6 +895,11 @@ export interface components {
             description: string;
             /** Whatsapp Phone */
             whatsapp_phone: string;
+            /**
+             * Bookings At Once
+             * @default 1
+             */
+            bookings_at_once: number;
             /** Trades */
             trades: string[];
             /** Areas */
