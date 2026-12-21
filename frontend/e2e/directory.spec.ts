@@ -4,7 +4,7 @@ import { expectAccessible, expectNoOverflow, logIn } from "./helpers";
 test("from sign-up to a live listing, and off again", async ({ browser, page }) => {
   test.setTimeout(60_000);
   // Long on purpose, to check that names wrap on a small screen.
-  const name = `Test Upholstery and Carpet Cleaning Services ${Date.now()}`;
+  const name = `Test Upholstery and Carpet Cleaning Services ${Date.now()}-${test.info().parallelIndex}`;
   await page.setViewportSize({ width: 360, height: 800 });
 
   await page.goto("/register");

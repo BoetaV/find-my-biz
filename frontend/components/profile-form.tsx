@@ -110,11 +110,11 @@ export function ProfileForm({ business, categories, areaGroups }: Props) {
     const [main, other] = getValues(["trade", "second_trade"]);
     const known = new Set(listsFor(main, other).flatMap((t) => t.services.map(({ id }) => id)));
     const kept = getValues("services").filter(({ listed }) => !listed || known.has(listed));
-    if (kept.length < watched[0].length) services.replace(kept);
+    if (kept.length < getValues("services").length) services.replace(kept);
   }
 
   function toggle(job: { id: string; name: string }) {
-    const index = watched[0].findIndex(({ listed }) => listed === job.id);
+    const index = getValues("services").findIndex(({ listed }) => listed === job.id);
     if (index >= 0) services.remove(index);
     else
       services.append({ ...emptyService, listed: job.id, name: job.name }, { shouldFocus: false });
@@ -258,7 +258,8 @@ export function ProfileForm({ business, categories, areaGroups }: Props) {
                     <input
                       type="checkbox"
                       className="size-5 shrink-0 accent-primary"
-                      checked={watched[0].some(({ listed }) => listed === job.id)}
+                      // From the list itself, so the tick shows at once. Watched values come a moment later.
+                      checked={services.fields.some(({ listed }) => listed === job.id)}
                       onChange={() => toggle(job)}
                     />
                     {job.name}
