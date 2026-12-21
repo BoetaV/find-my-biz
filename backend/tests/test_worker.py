@@ -10,7 +10,10 @@ from app.core.clock import utc_now
 from app.integrations.email import OutboxSender, _message
 from app.jobs.worker import MAX_ATTEMPTS, run_next
 from app.models import Job
+from app.services.reports import last_month
+from tests.conftest import live_business, log_in
 from tests.test_bookings import at, book, bookable, change, first_id
+from tests.test_promotion import draft
 
 
 class FakeSender:
@@ -99,6 +102,32 @@ async def test_reminder_waits_and_is_dropped_after_a_cancellation(
     assert subject.startswith("Reminder:")
     await client.post("/bookings/cancel", json={"token": token})
     assert not [s for s in await make_due() if s.startswith("Reminder:")]
+
+
+async def test_owner_hears_about_ads_and_reports(
+    client: AsyncClient, empty_queue: AsyncSession
+) -> None:
+    shop = await live_business(client)
+    owner = (await client.get("/auth/me")).json()["email"]
+    await log_in(client, "admin@demo.example")
+    ad = await draft(client, shop)
+    path = f"/admin/campaigns/{ad['id']}"
+    await client.post(f"{path}/send")
+    [(to, subject, body)] = await deliver(empty_queue)
+    assert (to, subject) == (owner, "Please check this ad: Leaking taps")
+    assert "/dashboard/ads" in body
+    # Stopped before the email went out: there is nothing left to approve.
+    second = await draft(client, shop)
+    await client.post(f"/admin/campaigns/{second['id']}/send")
+    await client.post(f"/admin/campaigns/{second['id']}/stop")
+    assert await deliver(empty_queue) == []
+
+    words = {"worked": "Photos", "next_change": "More", "publish": True}
+    await client.put(f"/admin/reports/{shop['id']}/{last_month()}", json=words)
+    [(to, subject, body)] = await deliver(empty_queue)
+    assert to == owner
+    assert subject.startswith("Your report for ")
+    assert f"/dashboard/reports/{last_month():%Y-%m}" in body
 
 
 async def test_failures_are_retried_then_given_up(

@@ -2,7 +2,9 @@
 
 import asyncio
 import logging
+import uuid
 from datetime import timedelta
+from typing import Any
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,9 +13,9 @@ from sqlalchemy.orm import joinedload
 from app.core.clock import utc_now
 from app.core.db import get_sessionmaker
 from app.integrations.email import EmailSender, get_sender
-from app.models import Booking, Business, Job, Lead, User, UserSession
+from app.models import Booking, Business, Campaign, Job, Lead, Report, User, UserSession
 from app.services import prospects
-from app.services.notifications import Email, build, lead_waiting
+from app.services.notifications import Email, ad_waiting, build, lead_waiting, report_ready
 
 log = logging.getLogger("worker")
 
@@ -22,18 +24,28 @@ IDLE_SECONDS = 5
 KEEP_FINISHED = timedelta(days=30)
 
 
+async def _with_owner(db: AsyncSession, model: Any, key: uuid.UUID) -> Any:
+    """A row that belongs to a business, and the email address of its owner."""
+    result = await db.execute(
+        select(model, User.email)
+        .join(Business, Business.id == model.business_id)
+        .join(User, User.id == Business.owner_id)
+        .where(model.id == key)
+        .execution_options(populate_existing=True)
+    )
+    return result.one_or_none()
+
+
 async def _email_for(db: AsyncSession, job: Job) -> Email | None:
     if job.lead_id:
-        row = (
-            await db.execute(
-                select(Lead, User.email)
-                .join(Business, Business.id == Lead.business_id)
-                .join(User, User.id == Business.owner_id)
-                .where(Lead.id == job.lead_id)
-                .execution_options(populate_existing=True)
-            )
-        ).one_or_none()
+        row = await _with_owner(db, Lead, job.lead_id)
         return lead_waiting(*row) if row else None
+    if job.campaign_id:
+        row = await _with_owner(db, Campaign, job.campaign_id)
+        return ad_waiting(*row) if row else None
+    if job.report_id:
+        row = await _with_owner(db, Report, job.report_id)
+        return report_ready(*row) if row else None
     booking = await db.scalar(
         select(Booking)
         .options(joinedload(Booking.business).joinedload(Business.owner))

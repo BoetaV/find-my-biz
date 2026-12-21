@@ -303,6 +303,9 @@ async def remove(db: AsyncSession, owner: User, business: Business, lead_id: uui
     await db.commit()
 
 
+_CAMPAIGN_FIELDS = ("id", "name", "kind", "channel", "starts_on", "ends_on")
+
+
 async def results(db: AsyncSession, business: Business, month: date | None) -> ResultsOut:
     """What this month's visitors, leads and requests came to. Each is counted by its own date."""
     first = (month or local_today()).replace(day=1)
@@ -327,14 +330,15 @@ async def results(db: AsyncSession, business: Business, month: date | None) -> R
             select(Campaign)
             .where(
                 Campaign.business_id == business.id,
+                Campaign.approved_at.is_not(None),
                 Campaign.starts_on < after,
                 or_(Campaign.ends_on >= first, Campaign.created_at >= start),
             )
             .order_by(Campaign.starts_on.desc(), Campaign.created_at.desc())
-            .limit(20)
+            .limit(100)
         )
     ).all()
-    per_campaign = await tracking.count_by_campaign(db, [c.id for c in campaigns])
+    per_campaign = await tracking.count_by_campaign(db, [c.id for c in campaigns], (start, end))
     replies, median = (
         await db.execute(
             select(
@@ -365,7 +369,7 @@ async def results(db: AsyncSession, business: Business, month: date | None) -> R
         campaigns=[
             CampaignResult.model_validate(
                 {
-                    **{f: getattr(c, f) for f in ("id", "name", "channel", "starts_on", "ends_on")},
+                    **{f: getattr(c, f) for f in _CAMPAIGN_FIELDS},
                     **per_campaign[c.id],
                 }
             )

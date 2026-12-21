@@ -5,11 +5,20 @@ import uuid
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Identity, Index, String, func
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    ForeignKey,
+    Identity,
+    Index,
+    String,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, IdMixin, TimestampMixin
-from app.models.business import Business
+from app.models.business import Business, Photo
 
 
 class Channel(StrEnum):
@@ -19,6 +28,29 @@ class Channel(StrEnum):
     instagram = "instagram"
     qr = "qr"
     referral = "referral"
+
+
+class CampaignKind(StrEnum):
+    ad = "ad"  # paid
+    post = "post"  # free, on the business's own page
+
+
+class Theme(StrEnum):
+    problem = "problem"
+    finished_job = "finished_job"
+    offer = "offer"
+    team = "team"
+    tip = "tip"
+
+
+class CampaignStatus(StrEnum):
+    """Whether an approved one is planned, running or over follows from its dates."""
+
+    draft = "draft"
+    sent = "sent"  # waiting for the owner
+    changes = "changes"  # the owner wants something changed
+    approved = "approved"
+    stopped = "stopped"
 
 
 class LeadSource(StrEnum):
@@ -71,13 +103,18 @@ def new_code() -> str:
 
 
 class Campaign(IdMixin, TimestampMixin, Base):
-    """One ad with its own short code, so results can be compared ad by ad."""
+    """One ad or post with its own short code, so results can be compared one by one."""
 
     __tablename__ = "campaigns"
     __table_args__ = (
         _one_of("channel", Channel),
         CheckConstraint("starts_on <= ends_on", name="starts_before_ends"),
-        CheckConstraint("budget_cents >= 0 AND spend_cents >= 0", name="money_not_negative"),
+        CheckConstraint("budget_cents >= 0", name="money_not_negative"),
+        CheckConstraint("kind = 'ad' OR budget_cents = 0", name="posts_are_free"),
+        CheckConstraint("status <> 'approved' OR approved_at IS NOT NULL", name="approval_dated"),
+        _one_of("kind", CampaignKind),
+        _one_of("theme", Theme),
+        _one_of("status", CampaignStatus),
     )
 
     business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"), index=True)
@@ -87,9 +124,55 @@ class Campaign(IdMixin, TimestampMixin, Base):
     starts_on: Mapped[date]
     ends_on: Mapped[date]
     budget_cents: Mapped[int] = mapped_column(default=0, server_default="0")
-    spend_cents: Mapped[int] = mapped_column(default=0, server_default="0")
+    kind: Mapped[str] = mapped_column(String(16), default="ad", server_default="ad")
+    theme: Mapped[str] = mapped_column(String(16), default="problem", server_default="problem")
+    message: Mapped[str] = mapped_column(String(600), default="", server_default="")
+    photo_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("photos.id", ondelete="SET NULL"), index=True
+    )
+    status: Mapped[str] = mapped_column(String(16), default="draft", server_default="draft")
+    sent_at: Mapped[datetime | None]
+    # The owner agreed to this text, budget and these dates. Emptied by every edit.
+    approved_at: Mapped[datetime | None]
+    owner_note: Mapped[str] = mapped_column(String(300), default="", server_default="")
 
     business: Mapped[Business] = relationship(lazy="raise")
+    photo: Mapped[Photo | None] = relationship(lazy="raise")
+
+
+class CampaignFigures(Base):
+    """What Meta reports for one ad in one month. We copy it from Ads Manager by hand."""
+
+    __tablename__ = "campaign_figures"
+    __table_args__ = (
+        CheckConstraint("extract(day FROM month) = 1", name="first_of_month"),
+        CheckConstraint(
+            "spend_cents >= 0 AND reach >= 0 AND link_clicks >= 0", name="not_negative"
+        ),
+    )
+
+    campaign_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("campaigns.id"), primary_key=True)
+    month: Mapped[date] = mapped_column(primary_key=True)
+    spend_cents: Mapped[int]
+    # Empty when Meta does not show it. Reach of two ads cannot be added up: people overlap.
+    reach: Mapped[int | None]
+    link_clicks: Mapped[int | None]
+
+
+class Report(IdMixin, TimestampMixin, Base):
+    """Our words for one business and month. The numbers always come from the records."""
+
+    __tablename__ = "reports"
+    __table_args__ = (
+        UniqueConstraint("business_id", "month"),
+        CheckConstraint("extract(day FROM month) = 1", name="first_of_month"),
+    )
+
+    business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"))
+    month: Mapped[date]
+    worked: Mapped[str] = mapped_column(String(300))
+    next_change: Mapped[str] = mapped_column(String(300))
+    published_at: Mapped[datetime | None]
 
 
 class ClickEvent(Base):

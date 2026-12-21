@@ -9,7 +9,8 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import LOCAL, local_today, utc_now
-from app.models import AvailabilityRule, Booking, ClickEvent, Job, Lead
+from app.core.db import get_sessionmaker
+from app.models import AvailabilityRule, Booking, Campaign, ClickEvent, Job, Lead
 from app.services.leads import reminder_at
 from tests.conftest import log_in
 from tests.test_bookings import at, book, bookable, change, first_id
@@ -24,7 +25,7 @@ async def click(client: AsyncClient, shop: dict[str, Any], kind: str, **more: An
 
 
 async def campaign(client: AsyncClient, shop: dict[str, Any], **changes: Any) -> dict[str, Any]:
-    """Made by an admin. Leaves the client logged in as before."""
+    """Made by an admin and approved. Leaves the client logged in as before."""
     before = dict(client.cookies)
     await log_in(client, "admin@demo.example")
     body = {
@@ -38,9 +39,17 @@ async def campaign(client: AsyncClient, shop: dict[str, Any], **changes: Any) ->
     }
     response = await client.post("/admin/campaigns", json=body)
     assert response.status_code == 201, response.text
+    result: dict[str, Any] = response.json()
+    # test_promotion.py covers the real way to an approval.
+    async with get_sessionmaker()() as session:
+        await session.execute(
+            update(Campaign)
+            .where(Campaign.id == uuid.UUID(result["id"]))
+            .values(status="approved", approved_at=utc_now())
+        )
+        await session.commit()
     client.cookies.clear()
     client.cookies.update(before)
-    result: dict[str, Any] = response.json()
     return result
 
 
@@ -319,15 +328,15 @@ async def test_cost_per_booking_is_whole_cents(client: AsyncClient, db: AsyncSes
     values = {"campaign_id": uuid.UUID(ad["id"]), "status": "confirmed"}
     mine = Booking.business_id == uuid.UUID(shop["id"])
     await log_in(client, "admin@demo.example")
-    path = f"/admin/campaigns/{ad['id']}/spend"
-    before = (await client.post(path, json={"spend_cents": 10000})).json()
+    path, month = f"/admin/campaigns/{ad['id']}/figures", {"month": str(local_today())}
+    before = (await client.put(path, json={**month, "spend_cents": 10000})).json()
     assert (before["bookings"], before["cost_per_booking_cents"]) == (0, None)
     await db.execute(update(Booking).where(mine).values(**values))
     await db.commit()
-    after = (await client.post(path, json={"spend_cents": 10001})).json()
+    after = (await client.put(path, json={**month, "spend_cents": 10001})).json()
     assert (after["bookings"], after["cost_per_booking_cents"]) == (3, 3334)
     for wrong in (-1, 10.5, "R100"):
-        assert (await client.post(path, json={"spend_cents": wrong})).status_code == 422
+        assert (await client.put(path, json={**month, "spend_cents": wrong})).status_code == 422
 
 
 async def test_only_admins_manage_campaigns_and_only_for_live_businesses(

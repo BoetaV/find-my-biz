@@ -1612,154 +1612,6 @@
         }
       }
     },
-    "/api/v1/admin/campaigns": {
-      "get": {
-        "tags": [
-          "admin"
-        ],
-        "summary": "List Campaigns",
-        "operationId": "listCampaigns",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0,
-              "title": "Offset"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CampaignPage"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "admin"
-        ],
-        "summary": "Create Campaign",
-        "operationId": "createCampaign",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CampaignIn"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CampaignOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/campaigns/{campaign_id}/spend": {
-      "post": {
-        "tags": [
-          "admin"
-        ],
-        "summary": "Record Campaign Spend",
-        "operationId": "recordCampaignSpend",
-        "parameters": [
-          {
-            "name": "campaign_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Campaign Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SpendIn"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CampaignOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/admin/overview": {
       "get": {
         "tags": [
@@ -1989,6 +1841,695 @@
         }
       }
     },
+    "/api/v1/owner/campaigns": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "List Own Campaigns",
+        "operationId": "listOwnCampaigns",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OwnerCampaignOut"
+                  },
+                  "type": "array",
+                  "title": "Response Listowncampaigns"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/campaigns/{campaign_id}/answer": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Answer Campaign",
+        "operationId": "answerCampaign",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerCampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/reports": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "List Own Reports",
+        "operationId": "listOwnReports",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "type": "array",
+                  "title": "Response Listownreports"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/reports/{month}": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Get Own Report",
+        "operationId": "getOwnReport",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/campaigns": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Campaigns",
+        "operationId": "listCampaigns",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CampaignStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Create Campaign",
+        "operationId": "createCampaign",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/campaigns/{campaign_id}": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Edit Campaign",
+        "operationId": "editCampaign",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/campaigns/{campaign_id}/send": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Send Campaign",
+        "operationId": "sendCampaign",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/campaigns/{campaign_id}/stop": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Stop Campaign",
+        "operationId": "stopCampaign",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/campaigns/{campaign_id}/figures": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Save Campaign Figures",
+        "operationId": "saveCampaignFigures",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campaign Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FiguresIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/calendar": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get Calendar",
+        "operationId": "getCalendar",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarItem"
+                  },
+                  "title": "Response Getcalendar"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Reports",
+        "operationId": "listReports",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportRow"
+                  },
+                  "title": "Response Listreports"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports/{business_id}/{month}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get Report",
+        "operationId": "getReport",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Save Report",
+        "operationId": "saveReport",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Month"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -2017,6 +2558,25 @@
   },
   "components": {
     "schemas": {
+      "AdSpend": {
+        "properties": {
+          "campaign_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Campaign Id"
+          },
+          "spend_cents": {
+            "type": "integer",
+            "title": "Spend Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "campaign_id",
+          "spend_cents"
+        ],
+        "title": "AdSpend"
+      },
       "AdminBusinessOut": {
         "properties": {
           "id": {
@@ -2164,6 +2724,84 @@
           "owner_phone"
         ],
         "title": "AdminBusinessOut"
+      },
+      "AdminReportOut": {
+        "properties": {
+          "report": {
+            "$ref": "#/components/schemas/ReportOut"
+          },
+          "spend": {
+            "items": {
+              "$ref": "#/components/schemas/AdSpend"
+            },
+            "type": "array",
+            "title": "Spend"
+          },
+          "spend_cents": {
+            "type": "integer",
+            "title": "Spend Cents"
+          },
+          "ad_bookings": {
+            "type": "integer",
+            "title": "Ad Bookings"
+          },
+          "cost_per_booking_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Booking Cents"
+          },
+          "can_publish": {
+            "type": "boolean",
+            "title": "Can Publish"
+          }
+        },
+        "type": "object",
+        "required": [
+          "report",
+          "spend",
+          "spend_cents",
+          "ad_bookings",
+          "cost_per_booking_cents",
+          "can_publish"
+        ],
+        "title": "AdminReportOut",
+        "description": "Spend stands apart, so it cannot slip into what the owner sees."
+      },
+      "AnswerIn": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "changes"
+            ],
+            "title": "Answer"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Note",
+            "default": ""
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Sent At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answer",
+          "sent_at"
+        ],
+        "title": "AnswerIn"
       },
       "BookedOut": {
         "properties": {
@@ -2469,13 +3107,60 @@
         ],
         "title": "BusinessStatus"
       },
-      "CampaignIn": {
+      "CalendarItem": {
         "properties": {
-          "business_id": {
+          "id": {
             "type": "string",
             "format": "uuid",
-            "title": "Business Id"
+            "title": "Id"
           },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "business_name": {
+            "type": "string",
+            "title": "Business Name"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CampaignKind"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CampaignState"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "business_name",
+          "kind",
+          "theme",
+          "channel",
+          "starts_on",
+          "ends_on",
+          "state"
+        ],
+        "title": "CalendarItem"
+      },
+      "CampaignEdit": {
+        "properties": {
           "name": {
             "type": "string",
             "maxLength": 80,
@@ -2484,6 +3169,32 @@
           },
           "channel": {
             "$ref": "#/components/schemas/Channel"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CampaignKind",
+            "default": "ad"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme",
+            "default": "problem"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Message",
+            "default": ""
+          },
+          "photo_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Id"
           },
           "starts_on": {
             "type": "string",
@@ -2506,13 +3217,91 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "business_id",
           "name",
           "channel",
           "starts_on",
           "ends_on"
         ],
+        "title": "CampaignEdit"
+      },
+      "CampaignIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CampaignKind",
+            "default": "ad"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme",
+            "default": "problem"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Message",
+            "default": ""
+          },
+          "photo_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Id"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "budget_cents": {
+            "type": "integer",
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Budget Cents",
+            "default": 0
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "channel",
+          "starts_on",
+          "ends_on",
+          "business_id"
+        ],
         "title": "CampaignIn"
+      },
+      "CampaignKind": {
+        "type": "string",
+        "enum": [
+          "ad",
+          "post"
+        ],
+        "title": "CampaignKind"
       },
       "CampaignOut": {
         "properties": {
@@ -2544,6 +3333,26 @@
           "channel": {
             "$ref": "#/components/schemas/Channel"
           },
+          "kind": {
+            "$ref": "#/components/schemas/CampaignKind"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "starts_on": {
             "type": "string",
             "format": "date",
@@ -2554,9 +3363,49 @@
             "format": "date",
             "title": "Ends On"
           },
+          "budget_cents": {
+            "type": "integer",
+            "title": "Budget Cents"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CampaignState"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "owner_note": {
+            "type": "string",
+            "title": "Owner Note"
+          },
           "code": {
             "type": "string",
             "title": "Code"
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
           },
           "business_name": {
             "type": "string",
@@ -2566,9 +3415,24 @@
             "type": "string",
             "title": "Business Slug"
           },
-          "budget_cents": {
-            "type": "integer",
-            "title": "Budget Cents"
+          "can_edit": {
+            "type": "boolean",
+            "title": "Can Edit"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/FiguresOut"
+            },
+            "type": "array",
+            "title": "Figures"
+          },
+          "months": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Months"
           },
           "spend_cents": {
             "type": "integer",
@@ -2595,12 +3459,24 @@
           "id",
           "name",
           "channel",
+          "kind",
+          "theme",
+          "message",
+          "photo",
           "starts_on",
           "ends_on",
+          "budget_cents",
+          "state",
+          "sent_at",
+          "approved_at",
+          "owner_note",
           "code",
+          "business_id",
           "business_name",
           "business_slug",
-          "budget_cents",
+          "can_edit",
+          "figures",
+          "months",
           "spend_cents",
           "cost_per_booking_cents"
         ],
@@ -2654,6 +3530,9 @@
             "type": "string",
             "title": "Name"
           },
+          "kind": {
+            "$ref": "#/components/schemas/CampaignKind"
+          },
           "channel": {
             "$ref": "#/components/schemas/Channel"
           },
@@ -2676,11 +3555,37 @@
           "bookings",
           "id",
           "name",
+          "kind",
           "channel",
           "starts_on",
           "ends_on"
         ],
         "title": "CampaignResult"
+      },
+      "CampaignState": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "sent",
+          "changes",
+          "planned",
+          "running",
+          "ended",
+          "stopped"
+        ],
+        "title": "CampaignState"
+      },
+      "CampaignStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "sent",
+          "changes",
+          "approved",
+          "stopped"
+        ],
+        "title": "CampaignStatus",
+        "description": "Whether an approved one is planned, running or over follows from its dates."
       },
       "Channel": {
         "type": "string",
@@ -2921,6 +3826,97 @@
           "starts"
         ],
         "title": "DaySlots"
+      },
+      "FiguresIn": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "spend_cents": {
+            "type": "integer",
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Spend Cents"
+          },
+          "reach": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reach"
+          },
+          "link_clicks": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Clicks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "spend_cents"
+        ],
+        "title": "FiguresIn"
+      },
+      "FiguresOut": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "spend_cents": {
+            "type": "integer",
+            "title": "Spend Cents"
+          },
+          "reach": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reach"
+          },
+          "link_clicks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Clicks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "spend_cents",
+          "reach",
+          "link_clicks"
+        ],
+        "title": "FiguresOut"
       },
       "HTTPValidationError": {
         "properties": {
@@ -3261,6 +4257,14 @@
             "type": "integer",
             "title": "Due Today"
           },
+          "ads_to_change": {
+            "type": "integer",
+            "title": "Ads To Change"
+          },
+          "reports_to_write": {
+            "type": "integer",
+            "title": "Reports To Write"
+          },
           "stages": {
             "items": {
               "$ref": "#/components/schemas/StageCount"
@@ -3304,6 +4308,8 @@
         "type": "object",
         "required": [
           "due_today",
+          "ads_to_change",
+          "reports_to_write",
           "stages",
           "towns",
           "core_trades",
@@ -3571,6 +4577,106 @@
           "actions"
         ],
         "title": "OwnerBookingOut"
+      },
+      "OwnerCampaignOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CampaignKind"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "budget_cents": {
+            "type": "integer",
+            "title": "Budget Cents"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CampaignState"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "owner_note": {
+            "type": "string",
+            "title": "Owner Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "channel",
+          "kind",
+          "theme",
+          "message",
+          "photo",
+          "starts_on",
+          "ends_on",
+          "budget_cents",
+          "state",
+          "sent_at",
+          "approved_at",
+          "owner_note"
+        ],
+        "title": "OwnerCampaignOut",
+        "description": "What the owner approves. Holds the budget, but never what was spent."
       },
       "PhotoOut": {
         "properties": {
@@ -4233,6 +5339,216 @@
         ],
         "title": "RegistrationType"
       },
+      "ReportAd": {
+        "properties": {
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "whatsapp_taps": {
+            "type": "integer",
+            "title": "Whatsapp Taps"
+          },
+          "leads": {
+            "type": "integer",
+            "title": "Leads"
+          },
+          "bookings": {
+            "type": "integer",
+            "title": "Bookings"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CampaignKind"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "reach": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reach"
+          },
+          "link_clicks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Clicks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "views",
+          "whatsapp_taps",
+          "leads",
+          "bookings",
+          "id",
+          "name",
+          "kind",
+          "channel",
+          "starts_on",
+          "ends_on",
+          "reach",
+          "link_clicks"
+        ],
+        "title": "ReportAd"
+      },
+      "ReportIn": {
+        "properties": {
+          "worked": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 2,
+            "title": "Worked"
+          },
+          "next_change": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 2,
+            "title": "Next Change"
+          },
+          "publish": {
+            "type": "boolean",
+            "title": "Publish",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "worked",
+          "next_change"
+        ],
+        "title": "ReportIn"
+      },
+      "ReportOut": {
+        "properties": {
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "whatsapp_taps": {
+            "type": "integer",
+            "title": "Whatsapp Taps"
+          },
+          "leads": {
+            "type": "integer",
+            "title": "Leads"
+          },
+          "bookings": {
+            "type": "integer",
+            "title": "Bookings"
+          },
+          "business_name": {
+            "type": "string",
+            "title": "Business Name"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "ads": {
+            "items": {
+              "$ref": "#/components/schemas/ReportAd"
+            },
+            "type": "array",
+            "title": "Ads"
+          },
+          "worked": {
+            "type": "string",
+            "title": "Worked"
+          },
+          "next_change": {
+            "type": "string",
+            "title": "Next Change"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "views",
+          "whatsapp_taps",
+          "leads",
+          "bookings",
+          "business_name",
+          "month",
+          "ads",
+          "worked",
+          "next_change",
+          "published_at"
+        ],
+        "title": "ReportOut"
+      },
+      "ReportRow": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "business_name": {
+            "type": "string",
+            "title": "Business Name"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "to_write",
+              "draft",
+              "published"
+            ],
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "business_name",
+          "state"
+        ],
+        "title": "ReportRow"
+      },
       "ResultsOut": {
         "properties": {
           "views": {
@@ -4578,22 +5894,6 @@
         ],
         "title": "SourceResult"
       },
-      "SpendIn": {
-        "properties": {
-          "spend_cents": {
-            "type": "integer",
-            "maximum": 100000000.0,
-            "minimum": 0.0,
-            "title": "Spend Cents"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "spend_cents"
-        ],
-        "title": "SpendIn"
-      },
       "StageCount": {
         "properties": {
           "stage": {
@@ -4629,6 +5929,17 @@
           "status"
         ],
         "title": "StatusIn"
+      },
+      "Theme": {
+        "type": "string",
+        "enum": [
+          "problem",
+          "finished_job",
+          "offer",
+          "team",
+          "tip"
+        ],
+        "title": "Theme"
       },
       "TimeOffIn": {
         "properties": {

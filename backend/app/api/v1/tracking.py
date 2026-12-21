@@ -9,9 +9,6 @@ from app.core.config import get_settings
 from app.core.db import Db
 from app.models import ProspectStage, Role
 from app.schemas.marketing import (
-    CampaignIn,
-    CampaignOut,
-    CampaignPage,
     ClickIn,
     ClickOut,
     LeadIn,
@@ -20,7 +17,6 @@ from app.schemas.marketing import (
     LeadStatusIn,
     ResultsOut,
     SearchIn,
-    SpendIn,
 )
 from app.schemas.prospect import OverviewOut, ProspectIn, ProspectOut, ProspectPage
 from app.services import auth, leads, prospects, rate_limit, tracking
@@ -130,23 +126,6 @@ async def get_results(business: OwnBusiness, db: Db, month: date | None = None) 
 
 
 # --- Admin ---
-
-
-@admin_router.get("/campaigns", operation_id="listCampaigns")
-async def list_campaigns(db: Db, limit: Limit = 50, offset: Offset = 0) -> CampaignPage:
-    return await tracking.list_campaigns(db, limit, offset)
-
-
-@admin_router.post("/campaigns", status_code=status.HTTP_201_CREATED, operation_id="createCampaign")
-async def create_campaign(data: CampaignIn, admin: Admin, db: Db) -> CampaignOut:
-    return await tracking.create_campaign(db, admin, data)
-
-
-@admin_router.post("/campaigns/{campaign_id}/spend", operation_id="recordCampaignSpend")
-async def record_campaign_spend(
-    campaign_id: uuid.UUID, data: SpendIn, admin: Admin, db: Db
-) -> CampaignOut:
-    return await tracking.record_spend(db, admin, campaign_id, data.spend_cents)
 
 
 @admin_router.get("/overview", operation_id="getOverview")
