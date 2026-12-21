@@ -1,4 +1,5 @@
 from app.models.base import Base
+from app.models.booking import Booking, BookingStatus, Job, TimeOff
 from app.models.business import (
     AvailabilityRule,
     Business,
@@ -18,8 +19,11 @@ __all__ = [
     "AuditLog",
     "AvailabilityRule",
     "Base",
+    "Booking",
+    "BookingStatus",
     "Business",
     "BusinessStatus",
+    "Job",
     "Photo",
     "Place",
     "PriceType",
@@ -27,6 +31,7 @@ __all__ = [
     "RegistrationType",
     "Role",
     "Service",
+    "TimeOff",
     "Trade",
     "TradeCategory",
     "User",

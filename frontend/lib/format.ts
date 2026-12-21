@@ -33,3 +33,36 @@ export function whatsappLink(phone: string, message: string) {
 export function safeJson(value: unknown) {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
+
+const ZONE = "Africa/Johannesburg";
+const dayParts = new Intl.DateTimeFormat("en-ZA", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: ZONE,
+});
+const clock = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: ZONE,
+});
+
+function dayText(moment: string, length?: number) {
+  const parts = dayParts.formatToParts(new Date(moment));
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  // Joined by hand, because browsers differ on the comma and the leading zero.
+  return `${get("weekday").slice(0, length)} ${Number(get("day"))} ${get("month").slice(0, length)}`;
+}
+
+/** "Monday 21 December". */
+export const formatDay = (moment: string) => dayText(moment);
+
+/** "Mon 21 Dec". */
+export const formatDayShort = (moment: string) => dayText(moment, 3);
+
+/** "08:00" in South African time, wherever the reader's phone is set. */
+export const formatTime = (moment: string) => clock.format(new Date(moment));
+
+/** The value of a datetime-local field, read as South African time (always UTC+2). */
+export const localInputToIso = (value: string) => `${value}:00+02:00`;

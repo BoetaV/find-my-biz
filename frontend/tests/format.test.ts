@@ -1,5 +1,15 @@
 import { expect, it } from "vitest";
-import { centsToInput, formatRand, parseRand, safeJson, whatsappLink } from "@/lib/format";
+import {
+  centsToInput,
+  formatDay,
+  formatDayShort,
+  formatRand,
+  formatTime,
+  localInputToIso,
+  parseRand,
+  safeJson,
+  whatsappLink,
+} from "@/lib/format";
 
 it.each([
   [125000, "R1\u00a0250.00"],
@@ -30,3 +40,12 @@ it("builds a WhatsApp link from the number only", () =>
 
 it("cannot break out of a script tag", () =>
   expect(safeJson({ name: "</script><script>" })).not.toContain("<"));
+
+it("shows booking times in South African time", () => {
+  expect(formatDay("2026-12-21T22:30:00Z")).toBe("Tuesday 22 December");
+  expect(formatDayShort("2026-12-31T22:30:00Z")).toBe("Fri 1 Jan");
+  expect(formatTime("2026-12-21T22:30:00Z")).toBe("00:30");
+  expect(new Date(localInputToIso("2026-12-22T08:00")).toISOString()).toBe(
+    "2026-12-22T06:00:00.000Z",
+  );
+});

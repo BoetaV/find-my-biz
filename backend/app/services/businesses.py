@@ -170,6 +170,7 @@ def _sync_services(business: Business, data: ProfileIn) -> None:
         service.price_type = item.price_type
         service.price_cents = item.price_cents
         service.callout_fee_cents = item.callout_fee_cents
+        service.duration_minutes = item.duration_minutes
         service.position = position
         services.append(service)
     business.services = services

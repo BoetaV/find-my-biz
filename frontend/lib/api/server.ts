@@ -46,6 +46,18 @@ export const getBusiness = cache(async (slug: string) => {
   return data ?? null;
 });
 
+/** A customer's booking, by the private token in their link. Null when there is none. */
+export async function lookUpBooking(token: string) {
+  const { data, response } = await publicApi().POST("/api/v1/bookings/lookup", {
+    body: { token },
+    cache: "no-store",
+  });
+  if (!data && response.status !== 404 && response.status !== 422) {
+    throw new Error("Booking request failed");
+  }
+  return data ?? null;
+}
+
 export async function findPlace(q: string) {
   const { data } = await publicApi().GET("/api/v1/places", {
     params: { query: { q, limit: 1 } },
@@ -81,4 +93,10 @@ export async function getOwnBusiness() {
   const { data, response } = await (await sessionApi()).GET("/api/v1/owner/business");
   if (!data && response.status !== 404) throw new Error("Business request failed");
   return data ?? null;
+}
+
+export async function getBookingSummary() {
+  const { data } = await (await sessionApi()).GET("/api/v1/owner/bookings/summary");
+  if (!data) throw new Error("Booking summary request failed");
+  return data;
 }

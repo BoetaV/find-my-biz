@@ -14,6 +14,7 @@ _name = os.environ.get("TEST_DATABASE_NAME", "khangela_test")
 assert _name.startswith("khangela_test") and _name.replace("_", "").isalnum()
 os.environ["DATABASE_URL"] = f"{_base}/{_name}"
 os.environ["ENVIRONMENT"] = "test"
+os.environ["EMAIL_OUTBOX_DIR"] = tempfile.mkdtemp(prefix="khangela-outbox-")
 os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="khangela-test-")
 
 import pytest

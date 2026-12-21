@@ -172,7 +172,9 @@
     "hours": "Hours",
     "closed": "Closed",
     "areas": "Areas served",
-    "description": "{trades} in {areas}. See services, prices and hours, and contact {name} on Khangela."
+    "description": "{trades} in {areas}. See services, prices and hours, and contact {name} on Khangela.",
+    "book": "Book",
+    "bookLabel": "Book {name}"
   },
   "Registration": {
     "electrical": "Registered electrical contractor",
@@ -250,6 +252,188 @@
       "number": "Use 2 to 40 characters",
       "description": "Use up to 600 characters"
     },
-    "remove": "Remove"
+    "remove": "Remove",
+    "duration": "How long does it take?",
+    "durationHint": "Include travel. We keep this time free for each booking.",
+    "length": "{hours, plural, =0 {} one {# hour} other {# hours}} {minutes, plural, =0 {} other {# minutes}}"
+  },
+  "Book": {
+    "title": "Book {name}",
+    "toProfile": "Back to profile",
+    "unavailable": "This business is not taking online bookings right now.",
+    "ask": "Rather ask first?",
+    "progress": "Step {number} of {total}",
+    "steps": {
+      "service": "What do you need?",
+      "time": "When?",
+      "details": "Your details",
+      "confirm": "Check and send"
+    },
+    "summary": {
+      "service": "Service",
+      "time": "Time",
+      "contact": "You",
+      "area": "Area",
+      "problem": "The problem"
+    },
+    "loadingTimes": "Loading free times…",
+    "timesFailed": "We could not load the free times.",
+    "retry": "Try again",
+    "chooseDay": "Choose a day",
+    "timesOn": "Free times on {day}",
+    "noTimes": "No free times in these two weeks.",
+    "earlier": "Earlier dates",
+    "later": "Later dates",
+    "purpose": "We give these details to {name} so they can answer you and do the job. We will not send you marketing.",
+    "suburb": "Suburb or town",
+    "suburbHint": "Where the job is. You can give the full address later.",
+    "problem": "What is the problem? (optional)",
+    "problemHint": "A sentence or two helps them bring the right tools",
+    "email": "Email (optional)",
+    "emailHint": "Add it if you want the answer and a reminder by email",
+    "check": "Check your request",
+    "notConfirmed": "This is a request. {name} still needs to confirm the time.",
+    "send": "Send request",
+    "sending": "Sending…",
+    "changeTime": "Change time",
+    "changeDetails": "Change details",
+    "back": "Back",
+    "errors": {
+      "name": "Enter your name",
+      "phone": "Enter a valid phone number, for example 082 123 4567",
+      "suburb": "Enter the suburb or town where the job is",
+      "details": "Use up to 1000 characters",
+      "email": "Enter a valid email, or leave this empty"
+    }
+  },
+  "Booking": {
+    "title": "Your booking",
+    "heading": {
+      "requested": "Request sent",
+      "confirmed": "Booking confirmed",
+      "completed": "Job done",
+      "declined": "Request declined",
+      "cancelled": "Booking cancelled",
+      "no_show": "Booking missed"
+    },
+    "body": {
+      "requested": "The time is not confirmed yet. {name} will answer on this page or contact you on the number you gave.",
+      "confirmed": "{name} confirmed this time.",
+      "completed": "{name} marked this job as done.",
+      "declined": "{name} cannot help at this time. You can ask for another time.",
+      "cancelled": "This booking with {name} will not go ahead.",
+      "no_show": "{name} marked this booking as missed."
+    },
+    "note": "Message from {name}: {note}",
+    "business": "Business",
+    "time": "Time",
+    "service": "Service",
+    "area": "Area",
+    "details": "The problem",
+    "reference": "Reference",
+    "saveLink": "Keep the link to this page to see the answer or to cancel. Do not share it: anyone who has it can cancel your booking.",
+    "message": "Hi {name}, this is about my booking on Khangela. Ref: {reference}",
+    "cancel": "Cancel booking",
+    "sure": "Cancel this booking? Other people will be able to take the time.",
+    "yesCancel": "Yes, cancel it",
+    "keep": "Keep it"
+  },
+  "Overview": {
+    "heading": "Bookings today",
+    "requests": "{count, plural, one {# request needs an answer} other {# requests need an answer}}",
+    "unfinished": "{count, plural, one {Say how # job went} other {Say how # jobs went}}",
+    "nothingToday": "No confirmed bookings today.",
+    "month": "{count, plural, =0 {No confirmed bookings this month yet.} one {# confirmed booking this month.} other {# confirmed bookings this month.}}",
+    "all": "All bookings",
+    "timeOff": "Time off"
+  },
+  "Bookings": {
+    "title": "Bookings",
+    "dashboard": "Back to dashboard",
+    "timeOff": "Time off",
+    "loading": "Loading your bookings…",
+    "filter": "Filter bookings",
+    "views": {
+      "requests": "To answer",
+      "upcoming": "Upcoming",
+      "unfinished": "To finish",
+      "history": "History"
+    },
+    "hints": {
+      "requests": "We hold the time until you answer.",
+      "upcoming": "Bookings you confirmed.",
+      "unfinished": "The time has passed. Say how each job went.",
+      "history": "Finished, declined and cancelled bookings."
+    },
+    "empty": {
+      "requests": "Nobody is waiting for an answer.",
+      "upcoming": "No upcoming bookings. Share your booking link on WhatsApp and Facebook to get more.",
+      "unfinished": "Nothing to finish.",
+      "history": "No past bookings yet."
+    },
+    "previous": "Previous page",
+    "next": "Next page",
+    "status": {
+      "requested": "Requested",
+      "confirmed": "Confirmed",
+      "completed": "Done",
+      "declined": "Declined",
+      "cancelled": "Cancelled",
+      "no_show": "Customer missed it"
+    },
+    "tooLate": "This time has passed, so you can no longer confirm it. Decline it to clear it.",
+    "call": "Call {phone}",
+    "reference": "Ref: {reference}",
+    "actions": {
+      "requested": "Request",
+      "confirmed": "Confirm",
+      "declined": "Decline",
+      "cancelled": "Cancel booking",
+      "completed": "Job done",
+      "no_show": "Customer missed it"
+    },
+    "changed": {
+      "requested": "Requested.",
+      "confirmed": "Confirmed.",
+      "declined": "Declined.",
+      "cancelled": "Cancelled.",
+      "completed": "Marked as done.",
+      "no_show": "Marked as missed."
+    },
+    "emailed": "We are emailing the customer.",
+    "tellThem": "The customer gave no email, so tell them on WhatsApp.",
+    "note": "Message to {name} (optional)",
+    "sure": {
+      "requested": "Request",
+      "confirmed": "Confirm",
+      "declined": "Decline request",
+      "cancelled": "Cancel this booking",
+      "completed": "Job done",
+      "no_show": "Customer missed it"
+    },
+    "back": "Go back",
+    "whatsapp": "WhatsApp customer",
+    "messages": {
+      "requested": "Hi {name}, this is {business} about your request for {service} on {time}. Ref: {reference}",
+      "confirmed": "Hi {name}, {business} confirms your booking for {service} on {time}. Ref: {reference}",
+      "declined": "Hi {name}, sorry, {business} cannot do {service} on {time}. Ref: {reference}",
+      "cancelled": "Hi {name}, sorry, {business} has to cancel {service} on {time}. Ref: {reference}"
+    }
+  },
+  "TimeOff": {
+    "title": "Time off",
+    "back": "Back to bookings",
+    "loading": "Loading…",
+    "intro": "Customers cannot book you during these times.",
+    "from": "From",
+    "until": "Until",
+    "add": "Add time off",
+    "planned": "Planned",
+    "empty": "No time off planned.",
+    "range": "{from} to {until}",
+    "clashes": "{count, plural, one {# booking is already in this time. Tell the customer if you cannot go.} other {# bookings are already in this time. Tell the customers if you cannot go.}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {range}",
+    "wrongOrder": "Choose a start, and an end that comes after it."
   }
 }

@@ -77,6 +77,7 @@ make admin       # create an admin account
 make test        # backend + frontend unit and API tests
 make e2e         # browser tests against the running stack
 make lint        # ruff, mypy, eslint, tsc
+make emails      # show the latest booking emails (development)
 make api-client  # regenerate frontend client from OpenAPI
 ```
 
@@ -102,6 +103,9 @@ make api-client  # regenerate frontend client from OpenAPI
 - Prevent double booking in the database: a Postgres exclusion constraint on business + `tstzrange` for blocking statuses. An application check alone is not enough.
 - Status flow: `requested → confirmed → completed`, or `declined | cancelled | no_show`. Change status only through the booking service, and log each change.
 - A customer can book with name and phone only. No account required.
+- A request holds its time until the owner answers. Customers book at least 2 hours and at most 60 days ahead, with at most 3 open requests per phone number per business.
+- A booking keeps the service name and price the customer saw. Customers view and cancel through a private link: never log it or send it to anyone else.
+- Emails go through the `jobs` table, in the same transaction as the change. The worker sends them.
 - Store UTC, display `Africa/Johannesburg`.
 
 **Data**

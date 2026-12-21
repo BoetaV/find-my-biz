@@ -3,7 +3,7 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv UV_COMPILE_BYTECODE=1 PATH="/opt/venv/bin:$PATH"
 RUN pip install --no-cache-dir uv==0.14.0 && useradd --create-home app
 WORKDIR /srv
-RUN mkdir /media-files && chown app /media-files
+RUN mkdir /media-files /outbox && chown app /media-files /outbox
 COPY pyproject.toml uv.lock ./
 
 FROM base AS dev
