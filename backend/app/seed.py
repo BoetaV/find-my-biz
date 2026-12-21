@@ -2,8 +2,7 @@
 
 import asyncio
 import os
-import re
-import unicodedata
+from datetime import time
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,13 +10,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.db import get_engine, get_sessionmaker
 from app.core.security import hash_password
-from app.models import Business, Place, Role, Trade, TradeCategory, User
+from app.core.text import slugify
+from app.models import (
+    AvailabilityRule,
+    Business,
+    Place,
+    Role,
+    Service,
+    Trade,
+    TradeCategory,
+    User,
+)
 from app.seed_data import DEMO_BUSINESSES, DISTRICTS, PROVINCE, TRADES
-
-
-def slugify(value: str) -> str:
-    ascii_value = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
-    return re.sub(r"[^a-z0-9]+", "-", ascii_value.lower().replace("'", "")).strip("-")
 
 
 async def seed_trades(db: AsyncSession) -> None:
@@ -82,14 +86,14 @@ async def _demo_user(db: AsyncSession, email: str, name: str, role: Role, passwo
 
 async def seed_demo(db: AsyncSession, password: str) -> None:
     await _demo_user(db, "admin@demo.example", "Demo Admin", Role.admin, password)
-    for number, (name, trades, places, status) in enumerate(DEMO_BUSINESSES, start=1):
+    for number, demo in enumerate(DEMO_BUSINESSES, start=1):
+        name, trades, places, status, services = demo
         owner = await _demo_user(
             db, f"owner{number}@demo.example", f"Demo Owner {number}", Role.owner, password
         )
-        if await db.scalar(select(Business.id).where(Business.owner_id == owner.id)):
-            continue
-        db.add(
-            Business(
+        business = await db.scalar(select(Business).where(Business.owner_id == owner.id))
+        if business is None:
+            business = Business(
                 owner_id=owner.id,
                 slug=slugify(name),
                 name=name,
@@ -97,8 +101,19 @@ async def seed_demo(db: AsyncSession, password: str) -> None:
                 is_demo=True,
                 trades=list(await db.scalars(select(Trade).where(Trade.slug.in_(trades)))),
                 areas=list(await db.scalars(select(Place).where(Place.slug.in_(places)))),
+                services=[],
+                hours=[],
             )
-        )
+            db.add(business)
+        if business.is_demo and not business.services and not business.hours:
+            business.description = "Demo listing. This is not a real business."
+            business.services = [
+                Service(name=service, price_type=kind, price_cents=cents, position=position)
+                for position, (service, kind, cents) in enumerate(services)
+            ]
+            business.hours = [
+                AvailabilityRule(weekday=day, opens=time(8), closes=time(17)) for day in range(5)
+            ]
 
 
 async def main() -> None:

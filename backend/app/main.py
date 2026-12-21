@@ -5,9 +5,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.v1 import auth, business, catalog
+from app.api.v1 import admin, auth, catalog, directory, owner
 from app.core.config import get_settings
 from app.core.db import Db
+from app.services.businesses import NotFoundError, RuleError
 from app.services.rate_limit import RateLimitedError
 
 _production = get_settings().is_production
@@ -44,6 +45,16 @@ async def rate_limited(_: Request, exc: RateLimitedError) -> JSONResponse:
     )
 
 
+@app.exception_handler(NotFoundError)
+async def not_found(_: Request, exc: NotFoundError) -> JSONResponse:
+    return JSONResponse({"detail": "Not found"}, status_code=404)
+
+
+@app.exception_handler(RuleError)
+async def rule_broken(_: Request, exc: RuleError) -> JSONResponse:
+    return JSONResponse({"detail": str(exc)}, status_code=409)
+
+
 @app.exception_handler(RequestValidationError)
 async def invalid_request(_: Request, exc: RequestValidationError) -> JSONResponse:
     """Drop the submitted values: the default response echoes passwords back."""
@@ -51,7 +62,7 @@ async def invalid_request(_: Request, exc: RequestValidationError) -> JSONRespon
     return JSONResponse({"detail": errors}, status_code=422)
 
 
-for router in (auth.router, catalog.router, business.owner_router, business.admin_router):
+for router in (auth.router, catalog.router, directory.router, owner.router, admin.router):
     app.include_router(router, prefix="/api/v1")
 
 

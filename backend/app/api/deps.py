@@ -6,7 +6,7 @@ from fastapi import Depends, HTTPException, Request, status
 from app.core.config import get_settings
 from app.core.db import Db
 from app.models import Business, Role, User
-from app.services import auth, catalog
+from app.services import auth, businesses
 
 
 async def current_user(request: Request, db: Db) -> User:
@@ -35,7 +35,7 @@ Admin = Annotated[User, Depends(require_role(Role.admin))]
 
 async def own_business(owner: Owner, db: Db) -> Business:
     """The only way owner routes get a business: from the session, never from the request."""
-    business = await catalog.business_for_owner(db, owner.id)
+    business = await businesses.for_owner(db, owner.id)
     if business is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "You have not added a business yet")
     return business

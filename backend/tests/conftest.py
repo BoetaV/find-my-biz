@@ -1,13 +1,20 @@
 import asyncio
 import os
+import tempfile
+import uuid
 from collections.abc import AsyncIterator, Iterator
+from typing import Any
 
 # Tests use their own database, never the development one. Set before the app is imported.
 _base = os.environ.get(
     "TEST_DATABASE_SERVER", "postgresql+asyncpg://khangela:khangela@localhost:5460"
 )
-os.environ["DATABASE_URL"] = f"{_base}/khangela_test"
+# Give each run its own TEST_DATABASE_NAME to run parts of the suite side by side.
+_name = os.environ.get("TEST_DATABASE_NAME", "khangela_test")
+assert _name.startswith("khangela_test") and _name.replace("_", "").isalnum()
+os.environ["DATABASE_URL"] = f"{_base}/{_name}"
 os.environ["ENVIRONMENT"] = "test"
+os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="khangela-test-")
 
 import pytest
 from alembic.config import Config
@@ -28,8 +35,8 @@ async def _recreate_database() -> None:
         f"{_base}/postgres", isolation_level="AUTOCOMMIT", poolclass=NullPool
     )
     async with engine.connect() as connection:
-        await connection.execute(text("DROP DATABASE IF EXISTS khangela_test WITH (FORCE)"))
-        await connection.execute(text("CREATE DATABASE khangela_test"))
+        await connection.execute(text(f"DROP DATABASE IF EXISTS {_name} WITH (FORCE)"))
+        await connection.execute(text(f"CREATE DATABASE {_name}"))
     await engine.dispose()
 
 
@@ -68,3 +75,47 @@ async def client(db: AsyncSession) -> AsyncIterator[AsyncClient]:
 async def log_in(client: AsyncClient, email: str) -> None:
     response = await client.post("/auth/login", json={"email": email, "password": DEMO_PASSWORD})
     assert response.status_code == 200, response.text
+
+
+async def register_owner(client: AsyncClient) -> None:
+    client.cookies.clear()
+    body = {
+        "name": "Test Owner",
+        "email": f"{uuid.uuid4().hex}@example.com",
+        "phone": "0821234567",
+        "password": "a-long-password",
+    }
+    response = await client.post("/auth/register", json=body)
+    assert response.status_code == 201, response.text
+
+
+def profile(**changes: Any) -> dict[str, Any]:
+    return {
+        "name": f"Test Business {uuid.uuid4().hex[:8]}",
+        "description": "Geyser repairs",
+        "whatsapp_phone": "082 123 4567",
+        "trades": ["plumbers"],
+        "areas": ["jeffreys-bay"],
+        "services": [{"name": "Fix a leak", "price_type": "from", "price_cents": 45050}],
+        "hours": [{"weekday": 0, "opens": "08:00", "closes": "17:00"}],
+        "registrations": [],
+        **changes,
+    }
+
+
+async def live_business(client: AsyncClient, **changes: Any) -> dict[str, Any]:
+    """Sign up, fill in, submit and approve. Leaves the client logged in as the owner."""
+    await register_owner(client)
+    owner_cookies = dict(client.cookies)
+    saved = await client.put("/owner/business", json=profile(**changes))
+    assert saved.status_code == 200, saved.text
+    assert (await client.post("/owner/business/submit")).status_code == 200
+    await log_in(client, "admin@demo.example")
+    approved = await client.post(
+        f"/admin/businesses/{saved.json()['id']}/status", json={"status": "active"}
+    )
+    assert approved.status_code == 200, approved.text
+    client.cookies.clear()
+    client.cookies.update(owner_cookies)
+    result: dict[str, Any] = saved.json()
+    return result
