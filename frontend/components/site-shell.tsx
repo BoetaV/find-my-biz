@@ -1,9 +1,11 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { Link } from "@/lib/navigation";
 
-export function SiteShell({ action, children }: { action: ReactNode; children: ReactNode }) {
+type Props = { action: ReactNode; below?: ReactNode; children: ReactNode };
+
+export function SiteShell({ action, below, children }: Props) {
   const t = useTranslations("Nav");
   return (
     <>
@@ -28,6 +30,7 @@ export function SiteShell({ action, children }: { action: ReactNode; children: R
           {action}
         </div>
       </header>
+      {below}
       <main id="content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:py-12">
         {children}
       </main>

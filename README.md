@@ -20,6 +20,9 @@ make up migrate seed
 Without `SMTP_HOST` no email is sent: booking emails are written to files, and `make emails`
 shows the latest ones. The `worker` container sends them, and the reminders.
 
+The public pages also have isiXhosa (`/xh`) and Afrikaans (`/af`) drafts. They show only with
+`PREVIEW_LANGUAGES=true`; see [docs/translations.md](docs/translations.md).
+
 For frontend work with instant reload, run `docker compose stop web`, then `npm ci` and
 `npm run dev` in `frontend/`.
 

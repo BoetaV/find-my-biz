@@ -1047,5 +1047,65 @@
       "fake": "Hide: not a real job"
     },
     "removeReply": "Remove the answer"
+  },
+  "Languages": {
+    "label": "Language",
+    "draft": "Draft translation. A fluent speaker still has to check it."
+  },
+  "Dates": {
+    "days": {
+      "0": "Monday",
+      "1": "Tuesday",
+      "2": "Wednesday",
+      "3": "Thursday",
+      "4": "Friday",
+      "5": "Saturday",
+      "6": "Sunday"
+    },
+    "daysShort": {
+      "0": "Mon",
+      "1": "Tue",
+      "2": "Wed",
+      "3": "Thu",
+      "4": "Fri",
+      "5": "Sat",
+      "6": "Sun"
+    },
+    "months": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
+    "monthsShort": {
+      "1": "Jan",
+      "2": "Feb",
+      "3": "Mar",
+      "4": "Apr",
+      "5": "May",
+      "6": "Jun",
+      "7": "Jul",
+      "8": "Aug",
+      "9": "Sep",
+      "10": "Oct",
+      "11": "Nov",
+      "12": "Dec"
+    }
+  },
+  "ApiErrors": {
+    "taken": "That time is no longer free. Please choose another time",
+    "waiting": "You already have requests waiting for this business to answer",
+    "changed": "This booking has changed. Refresh the page and try again",
+    "noReview": "This booking cannot be reviewed",
+    "reviewHidden": "We hid this review, so it cannot be changed",
+    "tooMany": "Too many attempts. Please wait a few minutes and try again."
   }
 }

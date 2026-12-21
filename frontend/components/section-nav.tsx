@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
+import { splitPath } from "@/lib/languages";
 import { cn } from "@/lib/utils";
 
 type Props = { label: string; items: { href: string; text: string }[] };
 
 export function SectionNav({ label, items }: Props) {
-  const path = usePathname();
+  // The server sees the inner address, with /en in front.
+  const path = splitPath(usePathname()).rest;
   // The longest match wins, so /admin is not also active on /admin/campaigns.
   const active = items
     .filter(({ href }) => path === href || path.startsWith(`${href}/`))

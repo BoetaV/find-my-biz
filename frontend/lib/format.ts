@@ -25,14 +25,6 @@ export function formatDate(isoDate: string) {
   );
 }
 
-/** The South African date of a moment. */
-export function formatDateOf(moment: string) {
-  return new Intl.DateTimeFormat("en-ZA", {
-    dateStyle: "long",
-    timeZone: "Africa/Johannesburg",
-  }).format(new Date(moment));
-}
-
 export function whatsappLink(phone: string, message: string) {
   return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }

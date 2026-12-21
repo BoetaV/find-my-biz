@@ -1,18 +1,21 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { getSitemap } from "@/lib/api/server";
+import { isChecked, type Language, LOCALES, pathIn } from "@/lib/languages";
 import { siteUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const { businesses, pages } = await getSitemap();
-  return [
-    { url: siteUrl() },
-    { url: `${siteUrl()}/pricing` },
-    ...pages.map(({ trade, place }) => ({ url: `${siteUrl()}/${trade}/${place}` })),
+  const url = (language: Language, path: string) =>
+    siteUrl() + (path === "/" && language === "en" ? "" : pathIn(language, path));
+  return LOCALES.filter(isChecked).flatMap((language) => [
+    { url: url(language, "/") },
+    { url: url(language, "/pricing") },
+    ...pages.map(({ trade, place }) => ({ url: url(language, `/${trade}/${place}`) })),
     ...businesses.map(({ slug, updated_at }) => ({
-      url: `${siteUrl()}/b/${slug}`,
+      url: url(language, `/b/${slug}`),
       lastModified: updated_at,
     })),
-  ];
+  ]);
 }

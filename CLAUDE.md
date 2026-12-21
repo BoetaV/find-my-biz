@@ -54,9 +54,10 @@ backend/
   alembic/
   tests/
 frontend/
-  app/(public)/    # home, search, /[trade]/[town], /b/[slug]
-  app/(business)/  # owner dashboard
-  app/(admin)/     # approvals, campaigns, prospects
+  app/[locale]/(public)/    # home, search, /[trade]/[town], /b/[slug]
+  app/[locale]/(business)/  # owner dashboard
+  app/[locale]/(admin)/     # approvals, campaigns, prospects
+  messages/        # texts: en, xh, af, and trade names
   components/ui/   # shadcn
   components/      # our components
   lib/api/         # client generated from OpenAPI
@@ -79,6 +80,7 @@ make e2e         # browser tests against the running stack
 make lint        # ruff, mypy, eslint, tsc
 make emails      # show the latest booking emails (development)
 make api-client  # regenerate frontend client from OpenAPI
+make translations # write the texts to spreadsheets for a fluent speaker to check
 ```
 
 ## Core data model
@@ -187,7 +189,14 @@ make api-client  # regenerate frontend client from OpenAPI
 - Business profile: **Book** and **WhatsApp** buttons always visible on mobile.
 - Booking takes 4 steps or fewer: service, time, details, confirm.
 - SEO: server-rendered `/[trade]/[town]` pages, `LocalBusiness` structured data, sitemap, and Open Graph images for Facebook and WhatsApp previews. Do not index pages with no businesses.
-- WCAG 2.2 AA. Plain English, with strings in translation files so isiXhosa and Afrikaans can follow.
+- WCAG 2.2 AA. Plain English, with strings in translation files.
+
+**Languages**
+- Public pages are in English (no prefix), isiXhosa (`/xh`) and Afrikaans (`/af`). The dashboard, admin pages, emails and WhatsApp messages are in English only.
+- A language is live only when `checked` is true in `frontend/lib/languages.ts`. Set it only after a fluent speaker has read every text: `docs/translations.md`. Never publish a machine translation unchecked. `PREVIEW_LANGUAGES=true` shows drafts, marked and not indexed: never set it on the live site.
+- Changing an English public text means changing it in both other languages, and having them checked again.
+- Public pages link with `Link` from `@/lib/navigation`, and write dates with `lib/dates`, because many phones do not know isiXhosa month names. Dashboard and admin pages use `next/link`.
+- A sentence of the API that customers can see needs an entry in `lib/api-message.ts`.
 
 ## Skills
 

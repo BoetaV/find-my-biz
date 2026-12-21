@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
-import { formatDay, formatDayShort, formatTime } from "@/lib/format";
+import { useDates } from "@/lib/dates";
+import { formatTime } from "@/lib/format";
 
 const DAYS = 14;
 const LAST_PAGE = 4; // The API offers times up to 60 days ahead.
@@ -28,6 +29,7 @@ function dayFromNow(days: number) {
 
 export function TimePicker({ slug, serviceId, chosen, onChoose }: Props) {
   const t = useTranslations("Book");
+  const dates = useDates();
   const [page, setPage] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [days, setDays] = useState<Day[] | "failed">();
@@ -79,12 +81,15 @@ export function TimePicker({ slug, serviceId, chosen, onChoose }: Props) {
     days.find((item) => item.day === picked) ??
     days.find((item) => chosen && item.starts.includes(chosen)) ??
     days[0];
-  const heading = day && t("timesOn", { day: formatDay(day.starts[0] ?? day.day) });
+  const heading = day && t("timesOn", { day: dates.day(day.starts[0] ?? day.day) });
   return (
     <div className="grid gap-5">
       {day ? (
         <>
-          <div role="group" aria-label={t("chooseDay")} className="grid grid-cols-3 gap-2 sm:grid-cols-5"
+          <div
+            role="group"
+            aria-label={t("chooseDay")}
+            className="grid grid-cols-3 gap-2 sm:grid-cols-5"
           >
             {days.map((item) => (
               <button
@@ -94,7 +99,7 @@ export function TimePicker({ slug, serviceId, chosen, onChoose }: Props) {
                 className={choice}
                 onClick={() => setPicked(item.day)}
               >
-                {formatDayShort(item.starts[0] ?? item.day)}
+                {dates.dayShort(item.starts[0] ?? item.day)}
               </button>
             ))}
           </div>

@@ -1,0 +1,346 @@
+{
+  "Meta": {
+    "title": "Khangela: iinkonzo zasekuhlaleni eMpuma Koloni",
+    "description": "Fumana uze ubhukishe abatywini bemibhobho, oosombane, abacoci nezinye iinkonzo zasekuhlaleni eMpuma Koloni."
+  },
+  "Languages": {
+    "label": "Ulwimi",
+    "draft": "Le nguqulelo isalungiswa. Umntu osithetha kakuhle isiXhosa kusafuneka ayijonge."
+  },
+  "Nav": {
+    "home": "Iphepha lokuqala leKhangela",
+    "skip": "Yiya kumxholo",
+    "login": "Ngena",
+    "logout": "Phuma"
+  },
+  "Home": {
+    "heading": "Uncedo lwasekuhlaleni, kubantu abakufutshane nawe",
+    "intro": "Khangela amashishini amancinci eenkonzo eMpuma Koloni uze uqhagamshelane nawo ngqo.",
+    "cta": "Faka ishishini lakho",
+    "tradesHeading": "Iinkonzo onokuzikhangela",
+    "error": "Asikwazanga ukuzisa iinkonzo. Nceda uvule iphepha kwakhona.",
+    "ctaHeading": "Ingaba uneshishini leenkonzo?",
+    "ctaBody": "Lifake kwiKhangela. Akuhlawulwa ukufaka iprofayile yakho.",
+    "loading": "Iyavuleka…",
+    "prices": "Jonga ukuba kuxabisa malini"
+  },
+  "Form": {
+    "name": "Igama lakho",
+    "email": "I-imeyile",
+    "phone": "Inombolo yeselfowuni",
+    "phoneHint": "Umzekelo 082 123 4567",
+    "password": "Iphasiwedi",
+    "passwordHint": "Oonobumba abali-10 ubuncinane",
+    "purpose": "Sisebenzisa ezi nkcukacha ukulawula iakhawunti yakho nokuqhagamshelana nawe ngeshishini lakho. Asisayi kukuthumelela iintengiso.",
+    "errors": {
+      "name": "Faka igama lakho",
+      "email": "Faka i-imeyile echanekileyo, umzekelo igama@example.com",
+      "phone": "Faka inombolo yefowuni echanekileyo, umzekelo 082 123 4567",
+      "password": "Sebenzisa oonobumba abali-10 ubuncinane",
+      "passwordRequired": "Faka iphasiwedi yakho",
+      "invalid": "Nceda ujonge iinkcukacha zakho uze uzame kwakhona.",
+      "badLogin": "I-imeyile okanye iphasiwedi ayichanekanga",
+      "emailTaken": "Loo imeyile sele ineakhawunti. Endaweni yoko ngena.",
+      "tooMany": "Uzame kaninzi. Nceda ulinde imizuzu embalwa uze uzame kwakhona.",
+      "network": "Asikwazanga ukufikelela kwiKhangela. Jonga uqhagamshelwano lwakho uze uzame kwakhona.",
+      "generic": "Ayiphumelelanga loo nto. Nceda uzame kwakhona."
+    }
+  },
+  "Login": {
+    "heading": "Ngena",
+    "submit": "Ngena",
+    "submitting": "Uyangena…",
+    "switch": "Umtsha kwiKhangela?",
+    "switchLink": "Yenza iakhawunti"
+  },
+  "Register": {
+    "heading": "Yenza iakhawunti yeshishini lakho",
+    "submit": "Yenza iakhawunti",
+    "submitting": "Iakhawunti iyenziwa…",
+    "switch": "Sele uneakhawunti?",
+    "switchLink": "Ngena"
+  },
+  "Error": {
+    "heading": "Kukho into engahambanga kakuhle",
+    "body": "Eli phepha alivulekanga. Nceda uzame kwakhona.",
+    "retry": "Zama kwakhona",
+    "notFound": "Asilifumananga elo phepha",
+    "home": "Yiya kwiphepha lokuqala"
+  },
+  "Search": {
+    "trade": "Udinga ntoni?",
+    "tradePlaceholder": "Khetha inkonzo",
+    "place": "Uphi?",
+    "placeHint": "Idolophu okanye ihlomela lakho, umzekelo Gqeberha",
+    "submit": "Khangela",
+    "notFoundHeading": "Asiyifumananga loo ndawo",
+    "notFoundBody": "Jonga upelo, okanye uzame igama ledolophu ekufutshane. Amagama amadala namatsha eedolophu ayasebenza omabini.",
+    "unavailable": "Ukukhangela akusebenzi ngoku. Nceda uvule iphepha kwakhona."
+  },
+  "Results": {
+    "title": "{trade}: {place}",
+    "description": "{trade}: {place}, eMpuma Koloni. Thelekisa amaxabiso, iindawo ezisetyenzwayo nobhaliso esiluqinisekisileyo.",
+    "formerly": "Ikwabizwa ngokuba yi: {names}",
+    "count": "{count, plural, one {Ishishini eli-#} other {Amashishini ali-#}}",
+    "order": "Ulandelelwano lutshintsha yonke imihla. Ayiloluhlu lwabona balungileyo.",
+    "empty": "Akukabikho nto apha: {trade}, {place}.",
+    "nearby": "Zama indawo enazo:",
+    "again": "Khangela kwakhona",
+    "previous": "Iphepha elingaphambili",
+    "next": "Iphepha elilandelayo",
+    "areas": "Usebenza e: {areas}",
+    "moreAreas": "{areas} nezinye ezi-{count}",
+    "from": "Ukusuka ku-{price}",
+    "quote": "Cela ixabiso",
+    "view": "Jonga iprofayile",
+    "noPhoto": "Akukabikho foto"
+  },
+  "Profile": {
+    "whatsapp": "WhatsApp",
+    "whatsappLabel": "WhatsApp {name}",
+    "message": "Molo {name}, ndinifumene kwiKhangela. Ndingathanda ukubhukisha.",
+    "demoNotice": "Lo ngumzekelo, ayiloshishini lokwenyani.",
+    "services": "Iinkonzo namaxabiso",
+    "from": "ukusuka ku-{price}",
+    "quote": "Cela ixabiso",
+    "callout": "Imali yokuza kuwe {price}",
+    "photos": "Iifoto zomsebenzi wethu",
+    "photoAlt": "Ifoto {number} yomsebenzi: {name}",
+    "verification": "Esikuqinisekisileyo",
+    "checkedOn": "Inombolo iqinisekiswe kwirejista ngomhla we-{date}",
+    "notChecked": "Asiqinisekisanga lubhaliso lweli shishini. Cela ukululubona ukuba umsebenzi wakho uyaludinga.",
+    "hours": "Amaxesha",
+    "closed": "Kuvaliwe",
+    "areas": "Iindawo ezisetyenzwayo",
+    "description": "{trades}: {areas}. Jonga iinkonzo, amaxabiso namaxesha, uze uqhagamshelane no-{name} kwiKhangela.",
+    "book": "Bhukisha",
+    "bookLabel": "Bhukisha: {name}",
+    "messageRef": "Molo {name}, ndinifumene kwiKhangela. Ndingathanda ukubhukisha. Ref: {code}",
+    "reviews": "Izimvo zabathengi",
+    "noReviews": "Akukabikho zimvo. Ngabathengi ababhukishe apha kuphela abanokubhala.",
+    "reviewsHint": "Ngabathengi abanomsebenzi ogqityiweyo obhukishwe kwiKhangela kuphela abanokubhala uluvo.",
+    "newest": "Ezi zezona zintsha zi-{count}."
+  },
+  "Registration": {
+    "electrical": "Ikontraka yombane ebhalisiweyo",
+    "plumbing": "Umtywini wemibhobho obhalisiweyo (PIRB)",
+    "gas": "Umfakeli wegesi obhalisiweyo (SAQCC Gas)",
+    "home_builder": "Umakhi wezindlu obhalisiweyo (NHBRC)",
+    "badge": "Iqinisekisiwe: {name}"
+  },
+  "Status": {
+    "demo": "Umzekelo"
+  },
+  "Days": {
+    "0": "Mvulo",
+    "1": "Lwesibini",
+    "2": "Lwesithathu",
+    "3": "Lwesine",
+    "4": "Lwesihlanu",
+    "5": "Mgqibelo",
+    "6": "Cawa"
+  },
+  "Dates": {
+    "days": {
+      "0": "Mvulo",
+      "1": "Lwesibini",
+      "2": "Lwesithathu",
+      "3": "Lwesine",
+      "4": "Lwesihlanu",
+      "5": "Mgqibelo",
+      "6": "Cawa"
+    },
+    "daysShort": {
+      "0": "Mvu",
+      "1": "Bin",
+      "2": "Tha",
+      "3": "Sin",
+      "4": "Hla",
+      "5": "Mgq",
+      "6": "Caw"
+    },
+    "months": {
+      "1": "Janyuwari",
+      "2": "Februwari",
+      "3": "Matshi",
+      "4": "Epreli",
+      "5": "Meyi",
+      "6": "Juni",
+      "7": "Julayi",
+      "8": "Agasti",
+      "9": "Septemba",
+      "10": "Okthobha",
+      "11": "Novemba",
+      "12": "Disemba"
+    },
+    "monthsShort": {
+      "1": "Jan",
+      "2": "Feb",
+      "3": "Mat",
+      "4": "Epr",
+      "5": "Mey",
+      "6": "Jun",
+      "7": "Jul",
+      "8": "Aga",
+      "9": "Sep",
+      "10": "Okt",
+      "11": "Nov",
+      "12": "Dis"
+    }
+  },
+  "Book": {
+    "title": "Bhukisha: {name}",
+    "toProfile": "Buyela kwiprofayile",
+    "unavailable": "Eli shishini alithathi kubhukisha kwi-intanethi okwangoku.",
+    "ask": "Ufuna ukubuza kuqala?",
+    "progress": "Inyathelo {number} kwali-{total}",
+    "steps": {
+      "service": "Udinga ntoni?",
+      "time": "Nini?",
+      "details": "Iinkcukacha zakho",
+      "confirm": "Jonga uze uthumele"
+    },
+    "summary": {
+      "service": "Inkonzo",
+      "time": "Ixesha",
+      "contact": "Wena",
+      "area": "Indawo",
+      "problem": "Ingxaki",
+      "whatsapp": "WhatsApp"
+    },
+    "loadingTimes": "Kukhangelwa amaxesha akhululekileyo…",
+    "timesFailed": "Asikwazanga ukuzisa amaxesha akhululekileyo.",
+    "retry": "Zama kwakhona",
+    "chooseDay": "Khetha usuku",
+    "timesOn": "Amaxesha akhululekileyo: {day}",
+    "noTimes": "Akukho maxesha akhululekileyo kwezi veki zimbini.",
+    "earlier": "Imihla engaphambili",
+    "later": "Imihla elandelayo",
+    "purpose": "Ezi nkcukacha sizinika u-{name} ukuze akuphendule enze nomsebenzi. Asisayi kukuthumelela iintengiso.",
+    "suburb": "Ihlomela okanye idolophu",
+    "suburbHint": "Apho umsebenzi ukhoyo. Ungayinika kamva idilesi epheleleyo.",
+    "problem": "Yintoni ingxaki? (ukuba uyathanda)",
+    "problemHint": "Isivakalisi okanye ezimbini zibanceda beze nezixhobo ezifanelekileyo",
+    "email": "I-imeyile (ukuba uyathanda)",
+    "emailHint": "Yifake ukuba ufuna impendulo nesikhumbuzo nge-imeyile. Emva komsebenzi sibuza kube kanye ukuba uhambe njani.",
+    "check": "Jonga isicelo sakho",
+    "notConfirmed": "Esi sisicelo. U-{name} kusafuneka aliqinisekise ixesha.",
+    "send": "Thumela isicelo",
+    "sending": "Siyathunyelwa…",
+    "changeTime": "Tshintsha ixesha",
+    "changeDetails": "Tshintsha iinkcukacha",
+    "back": "Buyela umva",
+    "errors": {
+      "name": "Faka igama lakho",
+      "phone": "Faka inombolo yefowuni echanekileyo, umzekelo 082 123 4567",
+      "suburb": "Faka ihlomela okanye idolophu apho umsebenzi ukhoyo",
+      "details": "Sebenzisa oonobumba abangadlulanga kwi-1000",
+      "email": "Faka i-imeyile echanekileyo, okanye uyishiye ingenanto"
+    },
+    "whatsappConsent": "Ewe, iKhangela ingandithumelela imiyalezo ye-WhatsApp malunga noku kubhukisha no-{name}: impendulo, isikhumbuzo notshintsho. Akukho zintengiso. Ndingayimisa nanini na.",
+    "whatsappOn": "Ndithumeleleni imiyalezo malunga noku kubhukisha"
+  },
+  "Booking": {
+    "title": "Ukubhukisha kwakho",
+    "heading": {
+      "requested": "Isicelo sithunyelwe",
+      "confirmed": "Ukubhukisha kuqinisekisiwe",
+      "completed": "Umsebenzi ugqityiwe",
+      "declined": "Isicelo asamkelwanga",
+      "cancelled": "Ukubhukisha kurhoxisiwe",
+      "no_show": "Ukubhukisha kuphosiwe"
+    },
+    "body": {
+      "requested": "Ixesha alikaqinisekiswa. U-{name} uza kuphendula kweli phepha okanye aqhagamshelane nawe kwinombolo oyinikileyo.",
+      "confirmed": "U-{name} uliqinisekisile eli xesha.",
+      "completed": "U-{name} uthe lo msebenzi ugqityiwe.",
+      "declined": "U-{name} akakwazi ukunceda ngeli xesha. Ungacela elinye ixesha.",
+      "cancelled": "Oku kubhukisha no-{name} akusayi kuqhubeka.",
+      "no_show": "U-{name} uthe oku kubhukisha kuphosiwe."
+    },
+    "note": "Umyalezo ovela ku-{name}: {note}",
+    "business": "Ishishini",
+    "time": "Ixesha",
+    "service": "Inkonzo",
+    "area": "Indawo",
+    "details": "Ingxaki",
+    "reference": "Inombolo yesalathiso",
+    "saveLink": "Gcina ikhonkco leli phepha ukuze ubone impendulo, urhoxise, okanye uthi emva komsebenzi uhambe njani. Musa ukwabelana ngalo: nabani na onalo angakurhoxisa ukubhukisha kwakho.",
+    "message": "Molo {name}, oku kumalunga nokubhukisha kwam kwiKhangela. Ref: {reference}",
+    "cancel": "Rhoxisa ukubhukisha",
+    "sure": "Uyafuna ukurhoxisa oku kubhukisha? Abanye abantu baza kukwazi ukuthatha elo xesha.",
+    "yesCancel": "Ewe, kurhoxise",
+    "keep": "Kugcine",
+    "yourReview": "Uluvo lwakho",
+    "askReview": "Kuhambe njani?",
+    "hiddenFor": {
+      "abuse": "Olu luvo silufihlile kuluntu ngenxa yolwimi olusetyenzisiweyo.",
+      "personal_details": "Olu luvo silufihlile kuluntu kuba luneenkcukacha zobuqu.",
+      "fake": "Olu luvo silufihlile kuluntu kuba akubonakali ngathi lumalunga nomsebenzi wokwenyani."
+    },
+    "whatsappOn": "Sikuthumelela imiyalezo ye-WhatsApp malunga noku kubhukisha.",
+    "whatsappStop": "Misa imiyalezo ye-WhatsApp"
+  },
+  "ReviewForm": {
+    "rating": "Amanqaku akho",
+    "ratings": {
+      "1": "1 – Kubi kakhulu",
+      "2": "2 – Kubi",
+      "3": "3 – Kuphakathi",
+      "4": "4 – Kulungile",
+      "5": "5 – Kulunge kakhulu"
+    },
+    "choose": "Khetha amanqaku ukusuka ku-1 ukuya ku-5",
+    "text": "Yintoni abanye abantu abafanele bayazi? (ukuba uyathanda)",
+    "textHint": "Musa ukubhala iifani, iidilesi neenombolo zefowuni.",
+    "public": "Wonke umntu uyalubona uluvo lwakho, negama elithi “{name}” kuphela. Ungalutshintsha okanye ulususe apha.",
+    "replyGoes": "Ukuba uyalutshintsha uluvo lwakho, impendulo yeshishini iyasuka, kuba ibimalunga namazwi amadala.",
+    "save": "Papasha uluvo",
+    "change": "Tshintsha uluvo",
+    "remove": "Susa uluvo"
+  },
+  "Reviews": {
+    "average": "{average} kwisi-5 ({count, plural, one {uluvo olu-#} other {izimvo ezi-#}})",
+    "outOf": "{rating} kwisi-5",
+    "replyFrom": "Impendulo evela ku-{name}"
+  },
+  "Plans": {
+    "title": "Kuxabisa malini",
+    "intro": "Iphepha kwiKhangela lisimahla, kwaye liza kuhlala lisimahla. Hlawula kuphela xa ufuna sikwenzele iintengiso.",
+    "loading": "Kuziswa amaxabiso…",
+    "names": {
+      "free": "Simahla",
+      "promote": "Promote",
+      "grow": "Grow"
+    },
+    "perMonth": "{price} ngenyanga",
+    "free": {
+      "page": "Iphepha lakho elineenkonzo, amaxabiso neefoto",
+      "bookings": "Izicelo zokubhukisha neqhosha le-WhatsApp",
+      "leads": "Uluhlu lwabantu ababuzileyo nalapho bavela khona"
+    },
+    "allOfFree": "Yonke into ekwiSimahla",
+    "short": {
+      "promote": "Intengiso e-1 ngenyanga kuFacebook okanye kwi-Instagram",
+      "grow": "Intengiso e-1 nezithuba ezi-2 veki nganye"
+    },
+    "report": "Ingxelo nyanga nganye: imali echithiweyo nokubhukisha okungenileyo",
+    "plusAds": "Kunye nemali yeentengiso: ukhetha wena isixa, ukusuka ku-{min} ngenyanga",
+    "howHeading": "Indlela esebenza ngayo",
+    "how": {
+      "monthly": "Inyanga nenyanga. Rhoxisa nanini na uthanda.",
+      "separate": "Imali yeentengiso iya kuFacebook nakwi-Instagram. Siyibiza ngokwahlukileyo kwintlawulo yethu, kwaye uyabona ukuba intengiso nganye ixabise malini. Imali engasetyenziswanga ihlala iyeyakho yeentengiso ezizayo.",
+      "approve": "Akukho ntengiso iphumayo ungekawavumi amazwi, ifoto, imihla nemali yayo.",
+      "honest": "Asinakuthembisa inani lemisebenzi. Sikubonisa oko intengiso nganye ikuzisileyo, naxa kukuncinci."
+    },
+    "cta": "Faka ishishini lakho simahla"
+  },
+  "ApiErrors": {
+    "taken": "Elo xesha alisakhululekanga. Nceda ukhethe elinye ixesha.",
+    "waiting": "Sele unezicelo ezilinde impendulo yeli shishini.",
+    "changed": "Oku kubhukisha kutshintshile. Vula iphepha kwakhona uze uzame kwakhona.",
+    "noReview": "Awunakubhala luvo ngoku kubhukisha.",
+    "reviewHidden": "Olu luvo silufihlile, ngoko ke alunakutshintshwa.",
+    "tooMany": "Uzame kaninzi. Nceda ulinde imizuzu embalwa uze uzame kwakhona."
+  }
+}
