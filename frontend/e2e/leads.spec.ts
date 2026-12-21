@@ -96,6 +96,8 @@ test("a barber with two chairs takes two bookings at once", async ({ browser }) 
   await owner.screenshot({ path: "screenshots/profile-chairs-360.png", fullPage: true });
   await owner.getByRole("button", { name: "Save profile" }).click();
   await expect(owner).toHaveURL("/dashboard");
+  const own = await (await owner.request.get("/api/v1/owner/business")).json();
+  expect(own.bookings_at_once).toBe(2);
 
   const { services } = await (await owner.request.get(`/api/v1/businesses/${slug}`)).json();
   const customer = await browser.newContext();
