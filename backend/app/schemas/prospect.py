@@ -89,6 +89,9 @@ class OverviewOut(FromRow):
     # Ads an owner wants changed, and reports for last month that are not published yet.
     ads_to_change: int
     reports_to_write: int
+    invoices_overdue: int
+    # Money that arrived but does not fit, or a card charge without an answer.
+    payments_to_check: int
     stages: list[StageCount]
     towns: list[NameCount]
     core_trades: list[str]

@@ -34,6 +34,10 @@ async def as_admin(client: AsyncClient) -> dict[str, str]:
 
 
 async def draft(client: AsyncClient, shop: dict[str, Any], **changes: Any) -> dict[str, Any]:
+    """With its budget already paid in. test_billing.py covers what happens without."""
+    paid = {"amount_cents": 100000, "note": "Paid in for a test"}
+    funded = await client.post(f"/admin/businesses/{shop['id']}/ad-money", json=paid)
+    assert funded.status_code == 204, funded.text
     response = await client.post(
         "/admin/campaigns", json={"business_id": shop["id"], **body(**changes)}
     )
@@ -82,7 +86,7 @@ async def test_an_ad_waits_for_the_owner(client: AsyncClient, db: AsyncSession) 
     back_to(client, owner)
     [seen] = await own_ads(client)
     assert (seen["state"], seen["budget_cents"]) == ("sent", 50000)
-    assert "spend_cents" not in seen
+    assert seen["spend_cents"] == 0
     assert await answer(client, seen, "changes") == 422  # say what to change
     assert await answer(client, seen, "changes", "Wrong price") == 200
     assert await answer(client, seen, "approved") == 409  # already answered
@@ -266,10 +270,10 @@ async def test_monthly_report(client: AsyncClient, db: AsyncSession) -> None:
     await figures(client, ad, before, spend_cents=15001, reach=1200, link_clicks=40)
     await figures(client, ad, local_today(), spend_cents=99999)
     path = f"/admin/reports/{shop['id']}/{before}"
-    report = (await client.get(path)).json()
+    report = (await client.get(path)).json()["report"]
     assert (report["spend_cents"], report["ad_bookings"]) == (15001, 1)
     assert report["cost_per_booking_cents"] == 15001
-    [row] = report["report"]["ads"]
+    [row] = report["ads"]
     assert (row["views"], row["bookings"], row["reach"], row["link_clicks"]) == (0, 1, 1200, 40)
 
     async def state() -> str:
@@ -300,9 +304,9 @@ async def test_monthly_report(client: AsyncClient, db: AsyncSession) -> None:
     assert (await client.get("/owner/reports")).json() == [str(before)]
     seen = await client.get(f"/owner/reports/{before}")
     assert seen.json()["worked"] == "The tap photo"
-    assert seen.json()["ads"][0]["reach"] == 1200
-    for secret in ("spend", "cost", "15001"):  # until pricing is decided
-        assert secret not in seen.text
+    # They pay for their ads, so they see what each one cost.
+    assert seen.json()["ads"][0]["spend_cents"] == 15001
+    assert seen.json()["cost_per_booking_cents"] == 15001
 
 
 async def test_a_month_is_reported_when_it_is_over(client: AsyncClient) -> None:

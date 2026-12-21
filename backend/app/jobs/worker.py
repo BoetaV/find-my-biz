@@ -1,4 +1,4 @@
-"""Sends booking emails. Run with: python -m app.jobs.worker"""
+"""Sends emails, invoices and card charges. Run with: python -m app.jobs.worker"""
 
 import asyncio
 import logging
@@ -13,9 +13,16 @@ from sqlalchemy.orm import joinedload
 from app.core.clock import utc_now
 from app.core.db import get_sessionmaker
 from app.integrations.email import EmailSender, get_sender
-from app.models import Booking, Business, Campaign, Job, Lead, Report, User, UserSession
-from app.services import prospects
-from app.services.notifications import Email, ad_waiting, build, lead_waiting, report_ready
+from app.models import Booking, Business, Campaign, Invoice, Job, Lead, Report, User, UserSession
+from app.services import billing, prospects
+from app.services.notifications import (
+    Email,
+    ad_waiting,
+    build,
+    invoice_news,
+    lead_waiting,
+    report_ready,
+)
 
 log = logging.getLogger("worker")
 
@@ -46,6 +53,9 @@ async def _email_for(db: AsyncSession, job: Job) -> Email | None:
     if job.report_id:
         row = await _with_owner(db, Report, job.report_id)
         return report_ready(*row) if row else None
+    if job.invoice_id:
+        row = await _with_owner(db, Invoice, job.invoice_id)
+        return invoice_news(job.kind, *row) if row else None
     booking = await db.scalar(
         select(Booking)
         .options(joinedload(Booking.business).joinedload(Business.owner))
@@ -69,8 +79,10 @@ async def run_next(db: AsyncSession, sender: EmailSender) -> bool:
         return False
     job.attempts += 1
     try:
-        email = await _email_for(db, job)
-        if email:
+        if job.kind == "charge_card" and job.invoice_id:
+            # This commits half-way, so it guards itself against a second charge.
+            await billing.charge_card(db, job.invoice_id)
+        elif email := await _email_for(db, job):
             await asyncio.to_thread(sender.send, email.to, email.subject, email.body)
         job.status, job.finished_at, job.last_error = "done", utc_now(), None
     except Exception as exc:
@@ -96,12 +108,15 @@ async def main() -> None:
     logging.basicConfig(level=logging.INFO)
     sender = get_sender()
     log.info("worker started")
-    next_clean_up = utc_now()
+    next_clean_up = next_billing = utc_now()
     while True:
         try:
             async with get_sessionmaker()() as db:
                 while await run_next(db, sender):
                     pass
+                if utc_now() >= next_billing:
+                    await billing.run_billing(db)
+                    next_billing = utc_now() + timedelta(hours=1)
                 if utc_now() >= next_clean_up:
                     await clean_up(db)
                     next_clean_up = utc_now() + timedelta(hours=6)

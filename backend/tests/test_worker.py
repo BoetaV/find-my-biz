@@ -6,7 +6,7 @@ from httpx import AsyncClient
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.clock import utc_now
+from app.core.clock import local_today, utc_now
 from app.integrations.email import OutboxSender, _message
 from app.jobs.worker import MAX_ATTEMPTS, run_next
 from app.models import Job
@@ -128,6 +128,34 @@ async def test_owner_hears_about_ads_and_reports(
     assert to == owner
     assert subject.startswith("Your report for ")
     assert f"/dashboard/reports/{last_month():%Y-%m}" in body
+
+
+async def test_owner_hears_about_invoices(client: AsyncClient, empty_queue: AsyncSession) -> None:
+    await live_business(client)
+    owner = (await client.get("/auth/me")).json()["email"]
+    plan = {"plan": "promote", "ad_budget_cents": 90100}
+    await empty_queue.execute(delete(Job))
+    await empty_queue.commit()
+    [invoice] = (await client.post("/owner/subscription", json=plan)).json()["invoices"]
+    [(to, subject, body)] = await deliver(empty_queue)
+    assert (to, subject) == (owner, f"Invoice {invoice['reference']}: R1 250.00")
+    assert f"/dashboard/billing/{invoice['id']}" in body
+
+    async def remind() -> list[str]:
+        await empty_queue.execute(
+            update(Job)
+            .where(Job.kind == "owner_invoice_late")
+            .values(run_at=utc_now(), status="queued")
+        )
+        await empty_queue.commit()
+        return [subject for _, subject, _ in await deliver(empty_queue)]
+
+    assert await remind() == [f"Invoice {invoice['reference']} is overdue"]
+    await log_in(client, "admin@demo.example")
+    paid = {"received_on": str(local_today()), "reference": "SIPHO"}
+    await client.post(f"/admin/invoices/{invoice['id']}/transfer", json=paid)
+    # Paid in the meantime, so only the thank-you goes out.
+    assert await remind() == [f"Thank you: invoice {invoice['reference']} is paid"]
 
 
 async def test_failures_are_retried_then_given_up(

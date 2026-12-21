@@ -1,7 +1,8 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Self
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,10 +28,32 @@ class Settings(BaseSettings):
     smtp_password: SecretStr = SecretStr("")
     email_from: str = "Khangela <bookings@khangela.example>"
     email_outbox_dir: Path = Path("outbox")
+    # Without a merchant ID, owners can pay by bank transfer only.
+    payfast_merchant_id: str = ""
+    payfast_merchant_key: SecretStr = SecretStr("")
+    payfast_passphrase: SecretStr = SecretStr("")
+    # The sandbox is PayFast's test system: no real money moves.
+    payfast_sandbox: bool = True
+    # Who the invoice is from, and where a bank transfer goes.
+    seller_name: str = "Khangela"
+    seller_details: str = ""
+    bank_details: str = ""
     login_attempts_per_account: int = 5
     login_attempts_per_ip: int = 30
     register_attempts_per_ip: int = 10
     rate_window_minutes: int = 15
+
+    @model_validator(mode="after")
+    def payments_are_safe(self) -> Self:
+        if not self.payfast_merchant_id:
+            return self
+        if self.is_production and self.payfast_sandbox:
+            raise ValueError("Set PAYFAST_SANDBOX=false: test payments would settle real invoices")
+        if not self.payfast_merchant_key.get_secret_value():
+            raise ValueError("Set PAYFAST_MERCHANT_KEY")
+        if not self.payfast_passphrase.get_secret_value():
+            raise ValueError("Set PAYFAST_PASSPHRASE, in PayFast's settings too")
+        return self
 
     @property
     def is_production(self) -> bool:

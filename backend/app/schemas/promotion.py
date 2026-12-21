@@ -65,7 +65,7 @@ class FiguresOut(FromRow):
 
 
 class OwnerCampaignOut(FromRow):
-    """What the owner approves. Holds the budget, but never what was spent."""
+    """What the owner approves. They pay for the ads, so they see what each one cost."""
 
     id: uuid.UUID
     name: str
@@ -77,6 +77,7 @@ class OwnerCampaignOut(FromRow):
     starts_on: date
     ends_on: date
     budget_cents: int
+    spend_cents: int
     state: CampaignState
     sent_at: datetime | None
     approved_at: datetime | None
@@ -93,7 +94,6 @@ class CampaignOut(OwnerCampaignOut, CampaignCounts):
     figures: list[FiguresOut]
     # Months that figures can be entered for.
     months: list[date]
-    spend_cents: int
     # Empty while there is no confirmed booking.
     cost_per_booking_cents: int | None
 
@@ -130,6 +130,7 @@ class CalendarItem(FromRow):
 
 
 class ReportAd(CampaignResult):
+    spend_cents: int
     reach: int | None
     link_clicks: int | None
 
@@ -138,25 +139,18 @@ class ReportOut(CampaignCounts):
     business_name: str
     month: date
     ads: list[ReportAd]
+    spend_cents: int
+    # Bookings that came from paid ads only.
+    ad_bookings: int
+    # Empty while there is no confirmed booking.
+    cost_per_booking_cents: int | None
     worked: str
     next_change: str
     published_at: datetime | None
 
 
-class AdSpend(FromRow):
-    campaign_id: uuid.UUID
-    spend_cents: int
-
-
 class AdminReportOut(FromRow):
-    """Spend stands apart, so it cannot slip into what the owner sees."""
-
     report: ReportOut
-    spend: list[AdSpend]
-    spend_cents: int
-    # Bookings that came from paid ads only.
-    ad_bookings: int
-    cost_per_booking_cents: int | None
     can_publish: bool
 
 

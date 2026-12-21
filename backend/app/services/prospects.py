@@ -37,7 +37,7 @@ from app.schemas.prospect import (
     ProspectPage,
     StageCount,
 )
-from app.services import reports
+from app.services import billing_admin, reports
 from app.services.businesses import NotFoundError, RuleError
 
 PILOT_AREA = "nelson-mandela-bay"
@@ -249,6 +249,7 @@ async def overview(db: AsyncSession) -> OverviewOut:
         .order_by(searches.desc(), Trade.name, Place.name)
         .limit(20)
     )
+    overdue, to_check = await billing_admin.counts(db)
     return OverviewOut(
         due_today=due or 0,
         ads_to_change=to_change or 0,
@@ -256,6 +257,8 @@ async def overview(db: AsyncSession) -> OverviewOut:
             row.state != "published" and not row.is_demo
             for row in await reports.list_for_month(db, None)
         ),
+        invoices_overdue=overdue,
+        payments_to_check=to_check,
         stages=[StageCount(stage=stage, count=stages.get(stage, 0)) for stage in S],
         towns=[NameCount(name=name, count=number) for name, number in by_town],
         core_trades=[trade.name for trade in core],

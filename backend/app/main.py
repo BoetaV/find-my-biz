@@ -5,7 +5,17 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.v1 import admin, auth, bookings, catalog, directory, owner, promotion, tracking
+from app.api.v1 import (
+    admin,
+    auth,
+    billing,
+    bookings,
+    catalog,
+    directory,
+    owner,
+    promotion,
+    tracking,
+)
 from app.core.config import get_settings
 from app.core.db import Db
 from app.services.businesses import NotFoundError, RuleError
@@ -75,6 +85,9 @@ for router in (
     tracking.admin_router,
     promotion.owner_router,
     promotion.admin_router,
+    billing.router,
+    billing.owner_router,
+    billing.admin_router,
 ):
     app.include_router(router, prefix="/api/v1")
 

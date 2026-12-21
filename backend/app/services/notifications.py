@@ -1,14 +1,18 @@
-"""Booking emails. These are service messages: never add promotion to them."""
+"""Emails about bookings, ads and invoices. Service messages: never add promotion to them."""
 
 from dataclasses import dataclass
 
 from app.core.clock import local_text, utc_now
 from app.core.config import get_settings
+from app.core.text import rand
 from app.models import (
     Booking,
     BookingStatus,
     Campaign,
     CampaignStatus,
+    CardCharge,
+    Invoice,
+    InvoiceStatus,
     Lead,
     LeadStatus,
     Report,
@@ -64,6 +68,49 @@ def report_ready(report: Report, owner_email: str) -> Email:
         "See what your page and ads brought in, what worked and what we will change next.\n\n"
         f"Open the report: {_site()}/dashboard/reports/{report.month:%Y-%m}\n",
     )
+
+
+def invoice_news(kind: str, invoice: Invoice, owner_email: str) -> Email | None:
+    number, total = invoice.reference, rand(invoice.total_cents)
+    due = f"{invoice.due_on.day} {invoice.due_on:%B %Y}"
+    needed, subject, opening = {
+        "owner_invoice_new": (
+            InvoiceStatus.open,
+            f"Invoice {number}: {total}",
+            f"Your invoice for this month is ready. Please pay {total} by {due}. "
+            "If you saved a card, we charge it two days from now and you do not need to do "
+            "anything.",
+        ),
+        "owner_invoice_late": (
+            InvoiceStatus.open,
+            f"Invoice {number} is overdue",
+            f"We have not received {total}, which was due on {due}. New ads are paused until it "
+            "is paid. Your page and your bookings keep working.",
+        ),
+        "owner_card_failed": (
+            InvoiceStatus.open,
+            f"Your card payment for invoice {number} did not go through",
+            f"The bank did not accept the payment of {total}. We do not try again by ourselves. "
+            f"Please pay online or by bank transfer by {due}.",
+        ),
+        "owner_invoice_paid": (
+            InvoiceStatus.paid,
+            f"Thank you: invoice {number} is paid",
+            f"We received your payment of {total}.",
+        ),
+        "owner_plan_ended": (
+            InvoiceStatus.void,
+            "Your plan has ended",
+            f"Invoice {number} was not paid, so your plan has ended and you do not owe anything "
+            "for it. Your page and your bookings keep working on the free plan.",
+        ),
+    }[kind]
+    if invoice.status != needed:
+        return None  # Paid or cancelled before this email was sent.
+    if kind == "owner_invoice_late" and invoice.card_charge == CardCharge.started:
+        return None  # We may already have their money, and an admin is looking it up.
+    link = f"{_site()}/dashboard/billing/{invoice.id}"
+    return Email(owner_email, subject, f"{opening}\n\nSee the invoice: {link}\n")
 
 
 def _site() -> str:
