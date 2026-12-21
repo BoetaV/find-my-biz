@@ -1,0 +1,93 @@
+"""Reference data. Place names follow the Government Gazette as checked in December 2026.
+
+KuGompo City, Robert Sobukwe Town, Bishop Limba, Xamdeboo and Ekhephini were gazetted on
+6 February 2026. The Robert Sobukwe Town change is under court review, so check it again
+before launch. Former names stay in the aliases and keep working in search.
+"""
+
+TRADES: dict[str, list[str]] = {
+    "Building & repairs": [
+        "Plumbers", "Electricians", "Builders", "Painters", "Carpenters", "Roofers",
+        "Waterproofing", "Tilers", "Plasterers", "Pavers", "Ceilings & drywall", "Glaziers",
+        "Welders", "Handymen",
+    ],
+    "Power, water & security": [
+        "Solar & inverters", "Geysers", "Boreholes & tanks", "Gas installers",
+        "Gates & garage doors", "CCTV & alarms", "Locksmiths",
+    ],
+    "Home & garden": [
+        "Cleaners", "Garden services", "Tree felling", "Pest control", "Pools",
+        "Carpet & upholstery cleaning", "Rubble removal", "Movers",
+    ],
+    "Appliances & tech": [
+        "Appliance repair", "Aircon & refrigeration", "Cellphone & computer repair",
+        "DStv & satellite", "Internet installers",
+    ],
+    "Vehicles": [
+        "Mobile mechanics", "Auto electricians", "Panel beaters", "Car wash", "Tyres", "Towing",
+    ],
+    "Personal & events": [
+        "Hairdressers", "Barbers", "Nails & beauty", "Caterers", "Bakers", "Photographers",
+        "DJs", "Tents & décor", "Dressmakers", "Tutors", "Driving schools",
+    ],
+}  # fmt: skip
+
+PROVINCE = "Eastern Cape"
+
+# (district or metro, kind, [(town, former or other names, suburbs)])
+DISTRICTS: list[tuple[str, str, list[tuple[str, list[str], list[str]]]]] = [
+    ("Nelson Mandela Bay", "metro", [
+        ("Gqeberha", ["Port Elizabeth", "PE", "iBhayi"], [
+            "Summerstrand", "Humewood", "Walmer", "Newton Park", "Mill Park", "Lorraine",
+            "Westering", "Bethelsdorp", "Gelvandale", "Korsten", "New Brighton", "Zwide",
+            "Kwazakhele", "Motherwell", "Bluewater Bay",
+        ]),
+        ("Kariega", ["Uitenhage"], ["KwaNobuhle"]),
+        ("Despatch", [], []),
+    ]),
+    ("Buffalo City", "metro", [
+        ("KuGompo City", ["East London", "eMonti"], [
+            "Beacon Bay", "Gonubie", "Vincent", "Nahoon", "Quigney", "Amalinda",
+        ]),
+        ("Mdantsane", [], []),
+        ("Qonce", ["King William's Town", "King Williams Town", "KWT"], []),
+        ("Bhisho", ["Bisho"], []),
+    ]),
+    ("Sarah Baartman", "district", [
+        ("Jeffreys Bay", ["J-Bay", "Jbay"], []),
+        ("Humansdorp", [], []),
+        ("Makhanda", ["Grahamstown"], []),
+        ("Robert Sobukwe Town", ["Graaff-Reinet", "Graaff Reinet"], []),
+        ("KwaNojoli", ["Somerset East"], []),
+        ("Xamdeboo", ["Aberdeen"], []),
+        ("Bishop Limba", ["Adendorp"], []),
+    ]),
+    ("Amathole", "district", [
+        ("Butterworth", ["Gcuwa"], []),
+        ("KwaMaqoma", ["Fort Beaufort"], []),
+    ]),
+    ("OR Tambo", "district", [
+        ("Mthatha", ["Umtata"], []),
+        ("Port St Johns", [], []),
+    ]),
+    ("Chris Hani", "district", [
+        ("Komani", ["Queenstown"], []),
+        ("Nxuba", ["Cradock"], []),
+        ("Khowa", ["Elliot"], []),
+    ]),
+    ("Joe Gqabi", "district", [
+        ("Aliwal North", [], []),
+        ("Ekhephini", ["Barkly East"], []),
+    ]),
+    ("Alfred Nzo", "district", [
+        ("Matatiele", [], []),
+        ("Mbizana", ["Bizana"], []),
+    ]),
+]  # fmt: skip
+
+# Invented for development. (name, trade slugs, place slugs, status)
+DEMO_BUSINESSES: list[tuple[str, list[str], list[str], str]] = [
+    ("Demo Algoa Plumbing", ["plumbers", "geysers"], ["gqeberha", "despatch"], "active"),
+    ("Demo Kariega Electrical", ["electricians"], ["kariega", "despatch"], "active"),
+    ("Demo Bay Painters", ["painters", "waterproofing"], ["gqeberha"], "pending"),
+]
