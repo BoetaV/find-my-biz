@@ -26,8 +26,9 @@ services:
       SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
       # The API is reachable only from this machine and the web container.
       FORWARDED_ALLOW_IPS: "*"
+      MEDIA_DIR: /media-files
     ports: ["127.0.0.1:8100:8000"]
-    volumes: ["./backend:/srv"]
+    volumes: ["./backend:/srv", "media:/media-files"]
     mem_limit: 768m
     depends_on:
       db: { condition: service_healthy }
@@ -43,6 +44,7 @@ services:
       args: { API_URL: "http://api:8000", SITE_URL: "${SITE_URL:-http://localhost:3100}" }
     environment:
       API_URL: http://api:8000
+      SITE_URL: ${SITE_URL:-http://localhost:3100}
     ports: ["127.0.0.1:3100:3000"]
     mem_limit: 512m
     depends_on:
@@ -50,3 +52,4 @@ services:
 
 volumes:
   db-data:
+  media:

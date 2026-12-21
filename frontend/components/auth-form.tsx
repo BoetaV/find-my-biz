@@ -27,7 +27,6 @@ function useAuthSubmit() {
       const { data, response } = await send();
       if (data) {
         router.push(data.role === "admin" ? "/admin" : "/dashboard");
-        router.refresh();
       } else {
         const messages: Record<number, ErrorKey> = {
           422: "invalid",

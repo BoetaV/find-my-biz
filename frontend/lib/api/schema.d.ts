@@ -106,6 +106,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/places/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Places
+         * @description Every town, then every suburb.
+         */
+        get: operations["listPlaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Business */
+        get: operations["getBusiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sitemap */
+        get: operations["getSitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/photos/{photo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Photo */
+        get: operations["getPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/business": {
         parameters: {
             query?: never;
@@ -115,9 +203,64 @@ export interface paths {
         };
         /** Get Own Business */
         get: operations["getOwnBusiness"];
-        put?: never;
+        /** Save Own Business */
+        put: operations["saveOwnBusiness"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/business/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Own Business */
+        post: operations["submitOwnBusiness"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Photo
+         * @description The request body is the image file itself.
+         */
+        post: operations["addPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/photos/{photo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Photo */
+        delete: operations["removePhoto"];
         options?: never;
         head?: never;
         patch?: never;
@@ -134,6 +277,57 @@ export interface paths {
         get: operations["listBusinesses"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/businesses/{business_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Business */
+        get: operations["getBusinessForReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/businesses/{business_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Status */
+        post: operations["changeBusinessStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/registrations/{registration_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Registration */
+        post: operations["checkRegistration"];
         delete?: never;
         options?: never;
         head?: never;
@@ -161,8 +355,69 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** BusinessOut */
-        BusinessOut: {
+        /** AdminBusinessOut */
+        AdminBusinessOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            status: components["schemas"]["BusinessStatus"];
+            /** Is Demo */
+            is_demo: boolean;
+            /** Trades */
+            trades: components["schemas"]["TradeOut"][];
+            /** Areas */
+            areas: components["schemas"]["PlaceRef"][];
+            /** Description */
+            description: string;
+            /** Whatsapp Phone */
+            whatsapp_phone: string | null;
+            /** Review Note */
+            review_note: string | null;
+            /** Name Locked */
+            name_locked: boolean;
+            /** Services */
+            services: components["schemas"]["ServiceOut"][];
+            /** Hours */
+            hours: components["schemas"]["HoursOut"][];
+            /** Photos */
+            photos: components["schemas"]["PhotoOut"][];
+            /** Registrations */
+            registrations: components["schemas"]["RegistrationOut"][];
+            /** Missing */
+            missing: ("whatsapp" | "services" | "hours")[];
+            /** Owner Name */
+            owner_name: string;
+            /** Owner Email */
+            owner_email: string;
+            /** Owner Phone */
+            owner_phone: string;
+        };
+        /** BusinessCard */
+        BusinessCard: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Areas */
+            areas: string[];
+            photo: components["schemas"]["PhotoOut"] | null;
+            /** Whatsapp Phone */
+            whatsapp_phone: string | null;
+            /** From Price Cents */
+            from_price_cents: number | null;
+            /** Verified */
+            verified: components["schemas"]["VerifiedOut"][];
+        };
+        /** BusinessListItem */
+        BusinessListItem: {
             /**
              * Id
              * Format: uuid
@@ -180,6 +435,13 @@ export interface components {
             /** Areas */
             areas: components["schemas"]["PlaceRef"][];
         };
+        /** BusinessPage */
+        BusinessPage: {
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["BusinessListItem"][];
+        };
         /**
          * BusinessStatus
          * @enum {string}
@@ -190,6 +452,36 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HoursIn */
+        HoursIn: {
+            /** Weekday */
+            weekday: number;
+            /**
+             * Opens
+             * Format: time
+             */
+            opens: string;
+            /**
+             * Closes
+             * Format: time
+             */
+            closes: string;
+        };
+        /** HoursOut */
+        HoursOut: {
+            /** Weekday */
+            weekday: number;
+            /**
+             * Opens
+             * Format: time
+             */
+            opens: string;
+            /**
+             * Closes
+             * Format: time
+             */
+            closes: string;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -199,6 +491,55 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** OwnBusinessOut */
+        OwnBusinessOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            status: components["schemas"]["BusinessStatus"];
+            /** Is Demo */
+            is_demo: boolean;
+            /** Trades */
+            trades: components["schemas"]["TradeOut"][];
+            /** Areas */
+            areas: components["schemas"]["PlaceRef"][];
+            /** Description */
+            description: string;
+            /** Whatsapp Phone */
+            whatsapp_phone: string | null;
+            /** Review Note */
+            review_note: string | null;
+            /** Name Locked */
+            name_locked: boolean;
+            /** Services */
+            services: components["schemas"]["ServiceOut"][];
+            /** Hours */
+            hours: components["schemas"]["HoursOut"][];
+            /** Photos */
+            photos: components["schemas"]["PhotoOut"][];
+            /** Registrations */
+            registrations: components["schemas"]["RegistrationOut"][];
+            /** Missing */
+            missing: ("whatsapp" | "services" | "hours")[];
+        };
+        /** PhotoOut */
+        PhotoOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
         };
         /** PlaceOut */
         PlaceOut: {
@@ -221,6 +562,67 @@ export interface components {
             name: string;
         };
         /**
+         * PriceType
+         * @enum {string}
+         */
+        PriceType: "fixed" | "from" | "quote";
+        /** ProfileIn */
+        ProfileIn: {
+            /** Name */
+            name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Whatsapp Phone */
+            whatsapp_phone: string;
+            /** Trades */
+            trades: string[];
+            /** Areas */
+            areas: string[];
+            /**
+             * Services
+             * @default []
+             */
+            services: components["schemas"]["ServiceIn"][];
+            /**
+             * Hours
+             * @default []
+             */
+            hours: components["schemas"]["HoursIn"][];
+            /**
+             * Registrations
+             * @default []
+             */
+            registrations: components["schemas"]["RegistrationIn"][];
+        };
+        /** PublicBusinessOut */
+        PublicBusinessOut: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Whatsapp Phone */
+            whatsapp_phone: string | null;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Trades */
+            trades: components["schemas"]["TradeOut"][];
+            /** Areas */
+            areas: components["schemas"]["PlaceRef"][];
+            /** Services */
+            services: components["schemas"]["ServiceOut"][];
+            /** Hours */
+            hours: components["schemas"]["HoursOut"][];
+            /** Photos */
+            photos: components["schemas"]["PhotoOut"][];
+            /** Verified */
+            verified: components["schemas"]["VerifiedOut"][];
+        };
+        /**
          * RegisterIn
          * @description Public sign-up always creates a business owner. A role sent here is rejected.
          */
@@ -237,11 +639,116 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** RegistrationCheckIn */
+        RegistrationCheckIn: {
+            /** Verified */
+            verified: boolean;
+            /** Expires On */
+            expires_on?: string | null;
+        };
+        /** RegistrationIn */
+        RegistrationIn: {
+            type: components["schemas"]["RegistrationType"];
+            /** Registration Number */
+            registration_number: string;
+        };
+        /** RegistrationOut */
+        RegistrationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            type: components["schemas"]["RegistrationType"];
+            /** Registration Number */
+            registration_number: string;
+            status: components["schemas"]["VerificationStatus"];
+            /** Expires On */
+            expires_on: string | null;
+        };
+        /**
+         * RegistrationType
+         * @enum {string}
+         */
+        RegistrationType: "electrical" | "plumbing" | "gas" | "home_builder";
         /**
          * Role
          * @enum {string}
          */
         Role: "customer" | "owner" | "admin";
+        /** SearchOut */
+        SearchOut: {
+            trade: components["schemas"]["TradeOut"];
+            place: components["schemas"]["PlaceOut"];
+            /** Total */
+            total: number;
+            /** Businesses */
+            businesses: components["schemas"]["BusinessCard"][];
+            /** Nearby */
+            nearby: components["schemas"]["PlaceRef"][];
+            /** Indexable */
+            indexable: boolean;
+        };
+        /** ServiceIn */
+        ServiceIn: {
+            /** Id */
+            id?: string | null;
+            /** Name */
+            name: string;
+            price_type: components["schemas"]["PriceType"];
+            /** Price Cents */
+            price_cents?: number | null;
+            /** Callout Fee Cents */
+            callout_fee_cents?: number | null;
+        };
+        /** ServiceOut */
+        ServiceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            price_type: components["schemas"]["PriceType"];
+            /** Price Cents */
+            price_cents: number | null;
+            /** Callout Fee Cents */
+            callout_fee_cents: number | null;
+        };
+        /** SitemapBusiness */
+        SitemapBusiness: {
+            /** Slug */
+            slug: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** SitemapOut */
+        SitemapOut: {
+            /** Businesses */
+            businesses: components["schemas"]["SitemapBusiness"][];
+            /** Pages */
+            pages: components["schemas"]["SitemapPage"][];
+        };
+        /** SitemapPage */
+        SitemapPage: {
+            /** Trade */
+            trade: string;
+            /** Place */
+            place: string;
+        };
+        /** StatusIn */
+        StatusIn: {
+            status: components["schemas"]["BusinessStatus"];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
         /** TradeCategoryOut */
         TradeCategoryOut: {
             /** Slug */
@@ -285,6 +792,23 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * VerificationStatus
+         * @enum {string}
+         */
+        VerificationStatus: "pending" | "verified" | "rejected";
+        /**
+         * VerifiedOut
+         * @description What an admin checked, and when. Safe to show in public.
+         */
+        VerifiedOut: {
+            type: components["schemas"]["RegistrationType"];
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
         };
     };
     responses: never;
@@ -451,7 +975,7 @@ export interface operations {
             };
         };
     };
-    getOwnBusiness: {
+    listPlaces: {
         parameters: {
             query?: never;
             header?: never;
@@ -466,14 +990,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BusinessOut"];
+                    "application/json": components["schemas"]["PlaceOut"][];
                 };
             };
         };
     };
-    listBusinesses: {
+    search: {
         parameters: {
-            query?: {
+            query: {
+                trade: string;
+                place: string;
                 limit?: number;
                 offset?: number;
             };
@@ -489,7 +1015,347 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BusinessOut"][];
+                    "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBusinessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getSitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapOut"];
+                };
+            };
+        };
+    };
+    getPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getOwnBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnBusinessOut"];
+                };
+            };
+        };
+    };
+    saveOwnBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnBusinessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submitOwnBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnBusinessOut"];
+                };
+            };
+        };
+    };
+    addPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/*": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoOut"];
+                };
+            };
+        };
+    };
+    removePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listBusinesses: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["BusinessStatus"] | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getBusinessForReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBusinessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    changeBusinessStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBusinessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrationCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBusinessOut"];
                 };
             };
             /** @description Validation Error */

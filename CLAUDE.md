@@ -116,6 +116,8 @@ make api-client  # regenerate frontend client from OpenAPI
 - No secrets in code. Never log full phone numbers or tokens.
 
 **Trust**
+- A business is public only while `active`. Admins approve, send back, suspend and restore through the business service, which logs each change. The name is locked after approval.
+- A verified badge needs an expiry date, disappears when it passes, and is lost if the owner changes the number.
 - Show a "Verified" badge only for something an admin checked, and say what was checked.
 - Electricians, gas installers, plumbers and home builders have registration schemes. Capture the number, check it against the official register, and track expiry.
 - Reviews come only from completed bookings. Never invent reviews, ratings, customer counts or results, including in ads. Demo data must be visibly marked as demo.
@@ -184,7 +186,7 @@ Finish and demo one phase before starting the next.
 
 - [x] App name: Khangela (taken from `brand/`)
 - [ ] Domain
-- [ ] Pilot area (default: Nelson Mandela Bay – Gqeberha, Kariega, Despatch)
+- [ ] Pilot area (default in use: Nelson Mandela Bay – Gqeberha, Kariega, Despatch)
 - [ ] Plans and prices, and whether ad spend is included or billed separately
 - [ ] Payment gateway
 - [ ] Hosting

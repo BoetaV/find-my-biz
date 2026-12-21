@@ -1,0 +1,213 @@
+import uuid
+from datetime import date, datetime, time
+from typing import Annotated, Literal, Self
+
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
+
+from app.models.business import BusinessStatus, PriceType, RegistrationType, VerificationStatus
+from app.schemas.auth import Name, Phone
+from app.schemas.catalog import PlaceOut, PlaceRef, TradeOut
+
+Cents = Annotated[int, Field(ge=1, le=100_000_000)]
+
+
+def _unique(values: list[str]) -> list[str]:
+    return list(dict.fromkeys(values))
+
+
+Slugs = Annotated[list[Annotated[str, Field(max_length=120)]], AfterValidator(_unique)]
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class FromRow(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ServiceIn(Strict):
+    id: uuid.UUID | None = None
+    name: Annotated[str, StringConstraints(min_length=2, max_length=80)]
+    price_type: PriceType
+    price_cents: Cents | None = None
+    callout_fee_cents: Annotated[int, Field(ge=0, le=100_000_000)] | None = None
+
+    @model_validator(mode="after")
+    def price_matches_type(self) -> Self:
+        if (self.price_type is PriceType.quote) != (self.price_cents is None):
+            raise ValueError("Give a price, or choose quote and leave the price out")
+        return self
+
+
+class HoursIn(Strict):
+    weekday: Annotated[int, Field(ge=0, le=6)]
+    opens: time
+    closes: time
+
+    @model_validator(mode="after")
+    def in_order(self) -> Self:
+        if self.opens.tzinfo or self.closes.tzinfo or self.opens >= self.closes:
+            raise ValueError("Closing time must be after opening time")
+        return self
+
+
+class RegistrationIn(Strict):
+    type: RegistrationType
+    registration_number: Annotated[str, StringConstraints(min_length=2, max_length=40)]
+
+
+class ProfileIn(Strict):
+    name: Name
+    description: Annotated[str, StringConstraints(max_length=600)] = ""
+    whatsapp_phone: Phone
+    trades: Annotated[Slugs, Field(min_length=1, max_length=5)]
+    areas: Annotated[Slugs, Field(min_length=1, max_length=30)]
+    services: Annotated[list[ServiceIn], Field(max_length=20)] = []
+    hours: Annotated[list[HoursIn], Field(max_length=7)] = []
+    registrations: Annotated[list[RegistrationIn], Field(max_length=4)] = []
+
+    @model_validator(mode="after")
+    def no_repeats(self) -> Self:
+        if len({h.weekday for h in self.hours}) != len(self.hours):
+            raise ValueError("Give each day once")
+        if len({r.type for r in self.registrations}) != len(self.registrations):
+            raise ValueError("Give each registration once")
+        return self
+
+
+class ServiceOut(FromRow):
+    id: uuid.UUID
+    name: str
+    price_type: PriceType
+    price_cents: int | None
+    callout_fee_cents: int | None
+
+
+class HoursOut(FromRow):
+    weekday: int
+    opens: time
+    closes: time
+
+
+class PhotoOut(FromRow):
+    id: uuid.UUID
+    width: int
+    height: int
+
+
+class RegistrationOut(FromRow):
+    id: uuid.UUID
+    type: RegistrationType
+    registration_number: str
+    status: VerificationStatus
+    expires_on: date | None
+
+
+class VerifiedOut(BaseModel):
+    """What an admin checked, and when. Safe to show in public."""
+
+    type: RegistrationType
+    checked_on: date
+
+
+class BusinessListItem(FromRow):
+    id: uuid.UUID
+    slug: str
+    name: str
+    status: BusinessStatus
+    is_demo: bool
+    trades: list[TradeOut]
+    areas: list[PlaceRef]
+
+
+class OwnBusinessOut(BusinessListItem):
+    description: str
+    whatsapp_phone: str | None
+    review_note: str | None
+    name_locked: bool
+    services: list[ServiceOut]
+    hours: list[HoursOut]
+    photos: list[PhotoOut]
+    registrations: list[RegistrationOut]
+    # Parts still needed before the listing can be sent for approval.
+    missing: list[Literal["whatsapp", "services", "hours"]]
+
+
+class AdminBusinessOut(OwnBusinessOut):
+    owner_name: str
+    owner_email: str
+    owner_phone: str
+
+
+class BusinessPage(BaseModel):
+    total: int
+    items: list[BusinessListItem]
+
+
+class StatusIn(Strict):
+    status: BusinessStatus
+    note: Annotated[str, StringConstraints(max_length=500)] = ""
+
+
+class RegistrationCheckIn(Strict):
+    verified: bool
+    expires_on: date | None = None
+
+
+class PublicBusinessOut(FromRow):
+    slug: str
+    name: str
+    description: str
+    whatsapp_phone: str | None
+    is_demo: bool
+    trades: list[TradeOut]
+    areas: list[PlaceRef]
+    services: list[ServiceOut]
+    hours: list[HoursOut]
+    photos: list[PhotoOut]
+    verified: list[VerifiedOut]
+
+
+class BusinessCard(BaseModel):
+    slug: str
+    name: str
+    is_demo: bool
+    areas: list[str]
+    photo: PhotoOut | None
+    whatsapp_phone: str | None
+    from_price_cents: int | None
+    verified: list[VerifiedOut]
+
+
+class SearchOut(BaseModel):
+    trade: TradeOut
+    place: PlaceOut
+    total: int
+    businesses: list[BusinessCard]
+    # Towns that do have this trade, filled in only when nothing was found.
+    nearby: list[PlaceRef]
+    # False when a search engine should skip the page: nothing real to show.
+    indexable: bool
+
+
+class SitemapBusiness(FromRow):
+    slug: str
+    updated_at: datetime
+
+
+class SitemapPage(BaseModel):
+    trade: str
+    place: str
+
+
+class SitemapOut(BaseModel):
+    businesses: list[SitemapBusiness]
+    pages: list[SitemapPage]

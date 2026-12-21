@@ -1,19 +1,17 @@
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { DemoBadge } from "@/components/demo-badge";
 import type { components } from "@/lib/api/schema";
 
-type Business = components["schemas"]["BusinessOut"];
+type Business = components["schemas"]["BusinessListItem"];
 
-export function BusinessSummary({ business }: { business: Business }) {
+export function BusinessSummary({ business, action }: { business: Business; action?: ReactNode }) {
   const t = useTranslations();
   return (
     <article className="grid content-start gap-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="min-w-0 text-lg break-words">{business.name}</h2>
-        {business.is_demo && (
-          <span className="rounded-sm bg-foreground px-2 py-0.5 text-sm text-background">
-            {t("Status.demo")}
-          </span>
-        )}
+        {business.is_demo && <DemoBadge />}
         <span className="rounded-sm bg-secondary px-2 py-0.5 text-sm">
           {t(`Status.${business.status}`)}
         </span>
@@ -28,6 +26,7 @@ export function BusinessSummary({ business }: { business: Business }) {
           <dd className="text-foreground">{business.areas.map((x) => x.name).join(", ") || "–"}</dd>
         </div>
       </dl>
+      {action}
     </article>
   );
 }

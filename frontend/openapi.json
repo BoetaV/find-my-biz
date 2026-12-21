@@ -207,6 +207,207 @@
         }
       }
     },
+    "/api/v1/places/all": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "List Places",
+        "description": "Every town, then every suburb.",
+        "operationId": "listPlaces",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlaceOut"
+                  },
+                  "type": "array",
+                  "title": "Response Listplaces"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "tags": [
+          "directory"
+        ],
+        "summary": "Search",
+        "operationId": "search",
+        "parameters": [
+          {
+            "name": "trade",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "title": "Trade"
+            }
+          },
+          {
+            "name": "place",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "title": "Place"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/businesses/{slug}": {
+      "get": {
+        "tags": [
+          "directory"
+        ],
+        "summary": "Get Business",
+        "operationId": "getBusiness",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBusinessOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sitemap": {
+      "get": {
+        "tags": [
+          "directory"
+        ],
+        "summary": "Get Sitemap",
+        "operationId": "getSitemap",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/photos/{photo_id}": {
+      "get": {
+        "tags": [
+          "directory"
+        ],
+        "summary": "Get Photo",
+        "operationId": "getPhoto",
+        "parameters": [
+          {
+            "name": "photo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Photo Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/owner/business": {
       "get": {
         "tags": [
@@ -220,7 +421,136 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BusinessOut"
+                  "$ref": "#/components/schemas/OwnBusinessOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Save Own Business",
+        "operationId": "saveOwnBusiness",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnBusinessOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/business/submit": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Submit Own Business",
+        "operationId": "submitOwnBusiness",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnBusinessOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/photos": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Add Photo",
+        "description": "The request body is the image file itself.",
+        "operationId": "addPhoto",
+        "requestBody": {
+          "content": {
+            "image/*": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/photos/{photo_id}": {
+      "delete": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Remove Photo",
+        "operationId": "removePhoto",
+        "parameters": [
+          {
+            "name": "photo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Photo Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -236,6 +566,22 @@
         "summary": "List Businesses",
         "operationId": "listBusinesses",
         "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/BusinessStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
           {
             "name": "limit",
             "in": "query",
@@ -266,11 +612,156 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/BusinessOut"
-                  },
-                  "title": "Response Listbusinesses"
+                  "$ref": "#/components/schemas/BusinessPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/businesses/{business_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get Business",
+        "operationId": "getBusinessForReview",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBusinessOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/businesses/{business_id}/status": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Change Status",
+        "operationId": "changeBusinessStatus",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBusinessOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/registrations/{registration_id}/check": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Check Registration",
+        "operationId": "checkRegistration",
+        "parameters": [
+          {
+            "name": "registration_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Registration Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrationCheckIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBusinessOut"
                 }
               }
             }
@@ -316,7 +807,224 @@
   },
   "components": {
     "schemas": {
-      "BusinessOut": {
+      "AdminBusinessOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BusinessStatus"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
+          "trades": {
+            "items": {
+              "$ref": "#/components/schemas/TradeOut"
+            },
+            "type": "array",
+            "title": "Trades"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceRef"
+            },
+            "type": "array",
+            "title": "Areas"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "whatsapp_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Phone"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "name_locked": {
+            "type": "boolean",
+            "title": "Name Locked"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceOut"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/HoursOut"
+            },
+            "type": "array",
+            "title": "Hours"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoOut"
+            },
+            "type": "array",
+            "title": "Photos"
+          },
+          "registrations": {
+            "items": {
+              "$ref": "#/components/schemas/RegistrationOut"
+            },
+            "type": "array",
+            "title": "Registrations"
+          },
+          "missing": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "whatsapp",
+                "services",
+                "hours"
+              ]
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "owner_name": {
+            "type": "string",
+            "title": "Owner Name"
+          },
+          "owner_email": {
+            "type": "string",
+            "title": "Owner Email"
+          },
+          "owner_phone": {
+            "type": "string",
+            "title": "Owner Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "status",
+          "is_demo",
+          "trades",
+          "areas",
+          "description",
+          "whatsapp_phone",
+          "review_note",
+          "name_locked",
+          "services",
+          "hours",
+          "photos",
+          "registrations",
+          "missing",
+          "owner_name",
+          "owner_email",
+          "owner_phone"
+        ],
+        "title": "AdminBusinessOut"
+      },
+      "BusinessCard": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
+          "areas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Areas"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "whatsapp_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Phone"
+          },
+          "from_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Price Cents"
+          },
+          "verified": {
+            "items": {
+              "$ref": "#/components/schemas/VerifiedOut"
+            },
+            "type": "array",
+            "title": "Verified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "is_demo",
+          "areas",
+          "photo",
+          "whatsapp_phone",
+          "from_price_cents",
+          "verified"
+        ],
+        "title": "BusinessCard"
+      },
+      "BusinessListItem": {
         "properties": {
           "id": {
             "type": "string",
@@ -363,7 +1071,28 @@
           "trades",
           "areas"
         ],
-        "title": "BusinessOut"
+        "title": "BusinessListItem"
+      },
+      "BusinessPage": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BusinessListItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "BusinessPage"
       },
       "BusinessStatus": {
         "type": "string",
@@ -388,6 +1117,59 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "HoursIn": {
+        "properties": {
+          "weekday": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Weekday"
+          },
+          "opens": {
+            "type": "string",
+            "format": "time",
+            "title": "Opens"
+          },
+          "closes": {
+            "type": "string",
+            "format": "time",
+            "title": "Closes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "weekday",
+          "opens",
+          "closes"
+        ],
+        "title": "HoursIn"
+      },
+      "HoursOut": {
+        "properties": {
+          "weekday": {
+            "type": "integer",
+            "title": "Weekday"
+          },
+          "opens": {
+            "type": "string",
+            "format": "time",
+            "title": "Opens"
+          },
+          "closes": {
+            "type": "string",
+            "format": "time",
+            "title": "Closes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weekday",
+          "opens",
+          "closes"
+        ],
+        "title": "HoursOut"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -409,6 +1191,158 @@
           "password"
         ],
         "title": "LoginIn"
+      },
+      "OwnBusinessOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BusinessStatus"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
+          "trades": {
+            "items": {
+              "$ref": "#/components/schemas/TradeOut"
+            },
+            "type": "array",
+            "title": "Trades"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceRef"
+            },
+            "type": "array",
+            "title": "Areas"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "whatsapp_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Phone"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "name_locked": {
+            "type": "boolean",
+            "title": "Name Locked"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceOut"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/HoursOut"
+            },
+            "type": "array",
+            "title": "Hours"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoOut"
+            },
+            "type": "array",
+            "title": "Photos"
+          },
+          "registrations": {
+            "items": {
+              "$ref": "#/components/schemas/RegistrationOut"
+            },
+            "type": "array",
+            "title": "Registrations"
+          },
+          "missing": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "whatsapp",
+                "services",
+                "hours"
+              ]
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "status",
+          "is_demo",
+          "trades",
+          "areas",
+          "description",
+          "whatsapp_phone",
+          "review_note",
+          "name_locked",
+          "services",
+          "hours",
+          "photos",
+          "registrations",
+          "missing"
+        ],
+        "title": "OwnBusinessOut"
+      },
+      "PhotoOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "width",
+          "height"
+        ],
+        "title": "PhotoOut"
       },
       "PlaceOut": {
         "properties": {
@@ -471,6 +1405,180 @@
         ],
         "title": "PlaceRef"
       },
+      "PriceType": {
+        "type": "string",
+        "enum": [
+          "fixed",
+          "from",
+          "quote"
+        ],
+        "title": "PriceType"
+      },
+      "ProfileIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Description",
+            "default": ""
+          },
+          "whatsapp_phone": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Whatsapp Phone"
+          },
+          "trades": {
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Trades"
+          },
+          "areas": {
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Areas"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceIn"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Services",
+            "default": []
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/HoursIn"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Hours",
+            "default": []
+          },
+          "registrations": {
+            "items": {
+              "$ref": "#/components/schemas/RegistrationIn"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Registrations",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "whatsapp_phone",
+          "trades",
+          "areas"
+        ],
+        "title": "ProfileIn"
+      },
+      "PublicBusinessOut": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "whatsapp_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Phone"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
+          "trades": {
+            "items": {
+              "$ref": "#/components/schemas/TradeOut"
+            },
+            "type": "array",
+            "title": "Trades"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceRef"
+            },
+            "type": "array",
+            "title": "Areas"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceOut"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/HoursOut"
+            },
+            "type": "array",
+            "title": "Hours"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoOut"
+            },
+            "type": "array",
+            "title": "Photos"
+          },
+          "verified": {
+            "items": {
+              "$ref": "#/components/schemas/VerifiedOut"
+            },
+            "type": "array",
+            "title": "Verified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "description",
+          "whatsapp_phone",
+          "is_demo",
+          "trades",
+          "areas",
+          "services",
+          "hours",
+          "photos",
+          "verified"
+        ],
+        "title": "PublicBusinessOut"
+      },
       "RegisterIn": {
         "properties": {
           "name": {
@@ -507,6 +1615,102 @@
         "title": "RegisterIn",
         "description": "Public sign-up always creates a business owner. A role sent here is rejected."
       },
+      "RegistrationCheckIn": {
+        "properties": {
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "verified"
+        ],
+        "title": "RegistrationCheckIn"
+      },
+      "RegistrationIn": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/RegistrationType"
+          },
+          "registration_number": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 2,
+            "title": "Registration Number"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "registration_number"
+        ],
+        "title": "RegistrationIn"
+      },
+      "RegistrationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/RegistrationType"
+          },
+          "registration_number": {
+            "type": "string",
+            "title": "Registration Number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VerificationStatus"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "registration_number",
+          "status",
+          "expires_on"
+        ],
+        "title": "RegistrationOut"
+      },
+      "RegistrationType": {
+        "type": "string",
+        "enum": [
+          "electrical",
+          "plumbing",
+          "gas",
+          "home_builder"
+        ],
+        "title": "RegistrationType"
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -515,6 +1719,233 @@
           "admin"
         ],
         "title": "Role"
+      },
+      "SearchOut": {
+        "properties": {
+          "trade": {
+            "$ref": "#/components/schemas/TradeOut"
+          },
+          "place": {
+            "$ref": "#/components/schemas/PlaceOut"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "businesses": {
+            "items": {
+              "$ref": "#/components/schemas/BusinessCard"
+            },
+            "type": "array",
+            "title": "Businesses"
+          },
+          "nearby": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceRef"
+            },
+            "type": "array",
+            "title": "Nearby"
+          },
+          "indexable": {
+            "type": "boolean",
+            "title": "Indexable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trade",
+          "place",
+          "total",
+          "businesses",
+          "nearby",
+          "indexable"
+        ],
+        "title": "SearchOut"
+      },
+      "ServiceIn": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "price_type": {
+            "$ref": "#/components/schemas/PriceType"
+          },
+          "price_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Cents"
+          },
+          "callout_fee_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callout Fee Cents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "price_type"
+        ],
+        "title": "ServiceIn"
+      },
+      "ServiceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price_type": {
+            "$ref": "#/components/schemas/PriceType"
+          },
+          "price_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Cents"
+          },
+          "callout_fee_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callout Fee Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "price_type",
+          "price_cents",
+          "callout_fee_cents"
+        ],
+        "title": "ServiceOut"
+      },
+      "SitemapBusiness": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "updated_at"
+        ],
+        "title": "SitemapBusiness"
+      },
+      "SitemapOut": {
+        "properties": {
+          "businesses": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapBusiness"
+            },
+            "type": "array",
+            "title": "Businesses"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapPage"
+            },
+            "type": "array",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "businesses",
+          "pages"
+        ],
+        "title": "SitemapOut"
+      },
+      "SitemapPage": {
+        "properties": {
+          "trade": {
+            "type": "string",
+            "title": "Trade"
+          },
+          "place": {
+            "type": "string",
+            "title": "Place"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trade",
+          "place"
+        ],
+        "title": "SitemapPage"
+      },
+      "StatusIn": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/BusinessStatus"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "StatusIn"
       },
       "TradeCategoryOut": {
         "properties": {
@@ -632,6 +2063,34 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VerificationStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "verified",
+          "rejected"
+        ],
+        "title": "VerificationStatus"
+      },
+      "VerifiedOut": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/RegistrationType"
+          },
+          "checked_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Checked On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "checked_on"
+        ],
+        "title": "VerifiedOut",
+        "description": "What an admin checked, and when. Safe to show in public."
       }
     }
   }

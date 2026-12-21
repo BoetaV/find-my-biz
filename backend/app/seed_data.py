@@ -85,9 +85,17 @@ DISTRICTS: list[tuple[str, str, list[tuple[str, list[str], list[str]]]]] = [
     ]),
 ]  # fmt: skip
 
-# Invented for development. (name, trade slugs, place slugs, status)
-DEMO_BUSINESSES: list[tuple[str, list[str], list[str], str]] = [
-    ("Demo Algoa Plumbing", ["plumbers", "geysers"], ["gqeberha", "despatch"], "active"),
-    ("Demo Kariega Electrical", ["electricians"], ["kariega", "despatch"], "active"),
-    ("Demo Bay Painters", ["painters", "waterproofing"], ["gqeberha"], "pending"),
-]
+# Invented for development. (name, trade slugs, place slugs, status, [(service, type, cents)])
+# They have no WhatsApp number, because an invented one could belong to a real person.
+DEMO_BUSINESSES: list[tuple[str, list[str], list[str], str, list[tuple[str, str, int | None]]]] = [
+    ("Demo Algoa Plumbing", ["plumbers", "geysers"], ["gqeberha", "despatch"], "active", [
+        ("Demo: unblock a drain", "from", 45000),
+        ("Demo: replace a geyser", "quote", None),
+    ]),
+    ("Demo Kariega Electrical", ["electricians"], ["kariega", "despatch"], "active", [
+        ("Demo: fault finding, first hour", "fixed", 55000),
+    ]),
+    ("Demo Bay Painters", ["painters", "waterproofing"], ["gqeberha"], "pending", [
+        ("Demo: paint one room", "from", 125000),
+    ]),
+]  # fmt: skip

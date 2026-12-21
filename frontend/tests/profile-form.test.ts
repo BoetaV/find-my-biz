@@ -1,0 +1,41 @@
+import { expect, it } from "vitest";
+import { profileSchema, toFormValues, toRequestBody } from "@/lib/profile-form";
+
+const filled = {
+  ...toFormValues(null),
+  name: "Test Plumbing",
+  whatsapp_phone: "082 123 4567",
+  trades: ["plumbers"],
+  areas: ["gqeberha"],
+  services: [
+    { name: "Fix a leak", price_type: "from" as const, price: "R1 250,50", callout: "" },
+    { name: "New geyser", price_type: "quote" as const, price: "99", callout: "300" },
+  ],
+};
+
+it("sends whole cents, and no price for a quote", () => {
+  const body = toRequestBody(profileSchema.parse(filled));
+  expect(body.services).toEqual([
+    { id: null, name: "Fix a leak", price_type: "from", price_cents: 125050, callout_fee_cents: null },
+    { id: null, name: "New geyser", price_type: "quote", price_cents: null, callout_fee_cents: 30000 },
+  ]);
+});
+
+it("sends only open days and registration numbers that were filled in", () => {
+  const hours = filled.hours.map((day, i) => ({ ...day, open: i === 5 }));
+  const registrations = { ...filled.registrations, gas: " 123 " };
+  const body = toRequestBody(profileSchema.parse({ ...filled, hours, registrations }));
+  expect(body.hours).toEqual([{ weekday: 5, opens: "08:00", closes: "17:00" }]);
+  expect(body.registrations).toEqual([{ type: "gas", registration_number: "123" }]);
+});
+
+it.each([
+  [{ trades: [] }, "trades"],
+  [{ areas: [] }, "areas"],
+  [{ services: [{ ...filled.services[0], price: "abc" }] }, "price"],
+  [{ services: [{ ...filled.services[0], price: "0" }] }, "price"],
+  [{ hours: [{ open: true, opens: "17:00", closes: "08:00" }] }, "hours"],
+])("explains what is wrong: %j", (change, message) => {
+  const result = profileSchema.safeParse({ ...filled, ...change });
+  expect(result.error?.issues.map((issue) => issue.message)).toEqual([message]);
+});

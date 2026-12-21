@@ -1,11 +1,10 @@
-import uuid
 from collections.abc import Sequence
 
 from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
-from app.models import Business, Place, Trade, TradeCategory
+from app.models import Place, Trade, TradeCategory
 from app.schemas.catalog import PlaceOut
 
 
@@ -36,28 +35,25 @@ async def search_places(db: AsyncSession, query: str, limit: int) -> list[PlaceO
         )
         .limit(limit)
     )
-    return [
-        PlaceOut(
-            slug=p.slug,
-            name=p.name,
-            kind=p.kind,
-            aliases=p.aliases,
-            parent_name=p.parent.name if p.parent else None,
-        )
-        for p in places
-    ]
+    return [place_out(p) for p in places]
 
 
-async def business_for_owner(db: AsyncSession, owner_id: uuid.UUID) -> Business | None:
-    business: Business | None = await db.scalar(
-        select(Business).where(Business.owner_id == owner_id)
+def place_out(place: Place) -> PlaceOut:
+    """Needs `place.parent` to be loaded."""
+    return PlaceOut(
+        slug=place.slug,
+        name=place.name,
+        kind=place.kind,
+        aliases=place.aliases,
+        parent_name=place.parent.name if place.parent else None,
     )
-    return business
 
 
-async def list_businesses(db: AsyncSession, limit: int, offset: int) -> Sequence[Business]:
-    return (
-        await db.scalars(
-            select(Business).order_by(Business.name, Business.id).limit(limit).offset(offset)
-        )
-    ).all()
+async def list_places(db: AsyncSession) -> list[PlaceOut]:
+    places = await db.scalars(
+        select(Place)
+        .options(joinedload(Place.parent))
+        .where(Place.kind.in_(("town", "suburb")))
+        .order_by(Place.kind.desc(), Place.name)
+    )
+    return [place_out(p) for p in places]

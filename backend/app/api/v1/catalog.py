@@ -21,3 +21,9 @@ async def search_places(
     limit: Annotated[int, Query(ge=1, le=20)] = 8,
 ) -> list[PlaceOut]:
     return await catalog.search_places(db, q, limit)
+
+
+@router.get("/places/all", operation_id="listPlaces")
+async def list_places(db: Db) -> list[PlaceOut]:
+    """Every town, then every suburb."""
+    return await catalog.list_places(db)

@@ -20,9 +20,13 @@ make up migrate seed
 For frontend work with instant reload, run `docker compose stop web`, then `npm ci` and
 `npm run dev` in `frontend/`.
 
+To run backend tests faster, give each part its own database, for example
+`TEST_DATABASE_NAME=khangela_test_a pytest tests/test_auth.py`.
+
 ## Production notes
 
 - Set `ENVIRONMENT=production`, `ALLOWED_ORIGINS`, `SITE_URL` and a strong `POSTGRES_PASSWORD`.
 - Build the API image with the `prod` target.
+- Back up two things: the Postgres database and the `media` volume, which holds owner photos.
 - Keep the API private, behind the web server. Rate limits trust the forwarded client address.
 - Create the first admin with `make admin`.

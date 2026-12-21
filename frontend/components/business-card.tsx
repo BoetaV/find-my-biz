@@ -1,0 +1,67 @@
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { DemoBadge } from "@/components/demo-badge";
+import { Photo } from "@/components/photo";
+import { buttonVariants } from "@/components/ui/button";
+import { VerifiedBadge } from "@/components/verified-badge";
+import { WhatsappButton } from "@/components/whatsapp-button";
+import type { components } from "@/lib/api/schema";
+import { formatRand } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+const SHOWN_AREAS = 3;
+
+export function BusinessCard({ business }: { business: components["schemas"]["BusinessCard"] }) {
+  const t = useTranslations("Results");
+  const shown = business.areas.slice(0, SHOWN_AREAS).join(", ");
+  const more = business.areas.length - SHOWN_AREAS;
+  return (
+    <li className="grid grid-rows-[auto_1fr] overflow-hidden rounded-xl border">
+      {business.photo ? (
+        <Photo
+          photo={business.photo}
+          alt=""
+          sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
+          className="aspect-video w-full object-cover"
+        />
+      ) : (
+        <div className="grid aspect-video place-items-center bg-muted text-sm text-muted-foreground">
+          {t("noPhoto")}
+        </div>
+      )}
+      <div className="flex min-w-0 flex-col items-start gap-3 p-4">
+        <h2 className="max-w-full text-xl break-words">{business.name}</h2>
+        {business.is_demo && <DemoBadge />}
+        <p className="text-muted-foreground">
+          {t("areas", {
+            areas: more > 0 ? t("moreAreas", { areas: shown, count: more }) : shown,
+          })}
+        </p>
+        {business.verified.map((item) => (
+          <VerifiedBadge key={item.type} type={item.type} />
+        ))}
+        <p className="font-semibold">
+          {business.from_price_cents === null
+            ? t("quote")
+            : t("from", { price: formatRand(business.from_price_cents) })}
+        </p>
+        <div className="mt-auto flex w-full flex-wrap gap-2 pt-1">
+          <Link
+            href={`/b/${business.slug}`}
+            className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
+          >
+            {t("view")}
+            <span className="sr-only">: {business.name}</span>
+          </Link>
+          {business.whatsapp_phone && (
+            <WhatsappButton
+              name={business.name}
+              phone={business.whatsapp_phone}
+              className="flex-1"
+            />
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
