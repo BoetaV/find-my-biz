@@ -1,0 +1,82 @@
+{
+  "Meta": {
+    "title": "Khangela: local services in the Eastern Cape",
+    "description": "Find and book plumbers, electricians, cleaners and other local services in the Eastern Cape."
+  },
+  "Nav": {
+    "home": "Khangela home",
+    "skip": "Skip to content",
+    "login": "Log in",
+    "logout": "Log out"
+  },
+  "Home": {
+    "heading": "Local help, from people near you",
+    "intro": "Khangela is a new place to find and book small service businesses in the Eastern Cape. We are signing up the first businesses now.",
+    "cta": "List your business",
+    "tradesHeading": "Trades we are signing up",
+    "loading": "Loading trades…",
+    "error": "We could not load the trades. Please refresh the page."
+  },
+  "Form": {
+    "name": "Your name",
+    "email": "Email",
+    "phone": "Cellphone number",
+    "phoneHint": "For example 082 123 4567",
+    "password": "Password",
+    "passwordHint": "At least 10 characters",
+    "purpose": "We use these details to run your account and contact you about your listing. We will not send you marketing.",
+    "errors": {
+      "name": "Enter your name",
+      "email": "Enter a valid email, for example name@example.com",
+      "phone": "Enter a valid phone number, for example 082 123 4567",
+      "password": "Use at least 10 characters",
+      "passwordRequired": "Enter your password",
+      "invalid": "Please check your details and try again.",
+      "badLogin": "Email or password is incorrect",
+      "emailTaken": "That email already has an account. Log in instead.",
+      "tooMany": "Too many attempts. Please wait a few minutes and try again.",
+      "network": "We could not reach Khangela. Check your connection and try again."
+    }
+  },
+  "Login": {
+    "heading": "Log in",
+    "submit": "Log in",
+    "submitting": "Logging in…",
+    "switch": "New to Khangela?",
+    "switchLink": "Create an account"
+  },
+  "Register": {
+    "heading": "Create your business account",
+    "submit": "Create account",
+    "submitting": "Creating account…",
+    "switch": "Already have an account?",
+    "switchLink": "Log in"
+  },
+  "Dashboard": {
+    "title": "Your business",
+    "greeting": "Hello, {name}",
+    "loading": "Loading your business…",
+    "empty": "Your account is ready. You cannot add your business details here yet. That is coming next.",
+    "trades": "Trades",
+    "areas": "Areas served"
+  },
+  "Admin": {
+    "title": "Businesses",
+    "count": "{count, plural, =0 {No businesses yet} one {# business} other {# businesses}}",
+    "loading": "Loading businesses…"
+  },
+  "Status": {
+    "draft": "Draft",
+    "pending": "Waiting for approval",
+    "active": "Live",
+    "suspended": "Suspended",
+    "demo": "Demo"
+  },
+  "Error": {
+    "heading": "Something went wrong",
+    "body": "This page did not load. Please try again.",
+    "retry": "Try again",
+    "notFound": "We could not find that page",
+    "home": "Go to the home page"
+  }
+}

@@ -1,0 +1,81 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+const password = process.env.SEED_DEMO_PASSWORD ?? "demo-password-1";
+
+async function logIn(page: Page, email: string, secret = password) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(secret);
+  await page.getByRole("main").getByRole("button", { name: "Log in" }).click();
+}
+
+async function expectAccessible(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(violations).toEqual([]);
+}
+
+for (const width of [360, 768, 1280]) {
+  test(`public pages fit and are accessible at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ["/", "/login", "/register"]) {
+      await page.goto(path);
+      if (path === "/") await expect(page.getByText("Plumbers, Electricians")).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, path).toBe(0);
+      await expectAccessible(page);
+      await page.screenshot({
+        path: `screenshots/${path.slice(1) || "home"}-${width}.png`,
+        fullPage: true,
+      });
+    }
+  });
+}
+
+test("a new owner signs up, sees their dashboard and logs out", async ({ page }) => {
+  await page.goto("/register");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Enter your name")).toBeVisible();
+  await expect(page.getByLabel("Your name")).toBeFocused();
+
+  await page.getByLabel("Your name").fill("Demo Signup");
+  await page.getByLabel("Cellphone number").fill("082 123 4567");
+  await page.getByLabel("Email").fill(`e2e-${Date.now()}@demo.example`);
+  await page.getByLabel("Password").fill("a-long-password");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Hello, Demo Signup")).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL("/login");
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL("/login");
+});
+
+test("an owner sees their own business and not the admin area", async ({ page }) => {
+  await logIn(page, "owner1@demo.example");
+  await expect(page.getByRole("heading", { name: "Demo Algoa Plumbing" })).toBeVisible();
+  await expect(page.getByText("Demo Kariega Electrical")).toHaveCount(0);
+  await page.goto("/admin");
+  await expect(page).toHaveURL("/dashboard");
+});
+
+test("an admin sees every business, marked as demo", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await logIn(page, "admin@demo.example");
+  await expect(page.getByRole("article")).toHaveCount(3);
+  await expect(page.getByText("Demo", { exact: true })).toHaveCount(3);
+  await expectAccessible(page);
+  await page.screenshot({ path: "screenshots/admin-360.png", fullPage: true });
+});
+
+test("a failed login keeps the email and explains the problem", async ({ page }) => {
+  const email = `nobody-${Date.now()}@demo.example`;
+  await logIn(page, email, "wrong-password");
+  await expect(page.getByText("Email or password is incorrect")).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveValue(email);
+});

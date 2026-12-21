@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Khangela design tokens. Components use these names, never raw colour values. */
+:root {
+  --background: #ffffff;
+  --foreground: #0e1a3c; /* logo navy */
+  --primary: #1438a6; /* logo blue: the main action, such as Book */
+  --primary-foreground: #ffffff;
+  --highlight: #ff7a1f; /* logo orange: accents only, too light for text on white */
+  --whatsapp: #0b7a43; /* reserved for WhatsApp buttons */
+  --whatsapp-foreground: #ffffff;
+  --secondary: #e9eefb;
+  --secondary-foreground: #0e1a3c;
+  --muted: #f3f5fa;
+  --muted-foreground: #4b5675;
+  --accent: #e9eefb;
+  --accent-foreground: #0e1a3c;
+  --destructive: #b3261e;
+  --border: #d5dbe9;
+  --input: #7a86a6;
+  --ring: #1438a6;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-highlight: var(--highlight);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-heading: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+  h1,
+  h2 {
+    @apply font-heading font-bold text-balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
