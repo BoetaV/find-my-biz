@@ -75,11 +75,12 @@ async def test_unfinished_profile_cannot_be_submitted(client: AsyncClient) -> No
 
 async def test_only_live_businesses_are_public(client: AsyncClient) -> None:
     await register_owner(client)
-    saved = (await client.put("/owner/business", json=profile())).json()
+    # No other test uses this trade in this town, so the business is always on the first page of the search.
+    saved = (await client.put("/owner/business", json=profile(trades=["locksmiths"]))).json()
     public, status = f"/businesses/{saved['slug']}", f"/admin/businesses/{saved['id']}/status"
 
     async def visible() -> bool:
-        found = (await client.get("/search?trade=plumbers&place=jeffreys-bay&limit=50")).json()
+        found = (await client.get("/search?trade=locksmiths&place=jeffreys-bay&limit=50")).json()
         in_search = saved["slug"] in [b["slug"] for b in found["businesses"]]
         in_sitemap = saved["slug"] in [
             b["slug"] for b in (await client.get("/sitemap")).json()["businesses"]
