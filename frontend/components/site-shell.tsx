@@ -13,10 +13,17 @@ export function SiteShell({ action, children }: { action: ReactNode; children: R
       >
         {t("skip")}
       </a>
-      <header className="border-b">
+      <header className="border-b print:hidden">
         <div className="mx-auto flex min-h-16 max-w-5xl items-center justify-between gap-4 px-4">
           <Link href="/" aria-label={t("home")} className="flex min-h-11 items-center">
-            <Image src="/khangela-logo.svg" alt="" width={145} height={32} loading="eager" unoptimized />
+            <Image
+              src="/khangela-logo.svg"
+              alt=""
+              width={145}
+              height={32}
+              loading="eager"
+              unoptimized
+            />
           </Link>
           {action}
         </div>

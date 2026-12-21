@@ -35,6 +35,15 @@ export async function getSearchOptions() {
   return { categories: trades.data, places: places.data };
 }
 
+/** Prices for everyone. They live in the API, so they are written down once. */
+export async function getPlans() {
+  "use cache";
+  cacheLife("minutes");
+  const { data } = await publicApi().GET("/api/v1/plans");
+  if (!data) throw new Error("Plans request failed");
+  return data;
+}
+
 export const PAGE_SIZE = 20;
 
 /** Null when the trade or place does not exist. Shared by a page and its metadata. */

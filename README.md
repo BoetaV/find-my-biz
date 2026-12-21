@@ -33,6 +33,11 @@ To run backend tests faster, give each part its own database, for example
 
 - Set `ENVIRONMENT=production`, `ALLOWED_ORIGINS`, `SITE_URL` and a strong `POSTGRES_PASSWORD`.
 - Build the API image with the `prod` target.
+- Online payment needs a PayFast account with a passphrase. Set `PAYFAST_MERCHANT_ID`,
+  `PAYFAST_MERCHANT_KEY`, `PAYFAST_PASSPHRASE` and `PAYFAST_SANDBOX=false`, and ask PayFast to
+  allow tokenization (saved cards). PayFast must be able to reach
+  `SITE_URL/api/v1/payments/payfast`. The API refuses to start in production with test payments on.
+- Set `SELLER_NAME`, `SELLER_DETAILS` and `BANK_DETAILS`: they stand on every invoice.
 - Set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` and `EMAIL_FROM`. The worker refuses to start
   in production without a mail server.
 - Back up two things: the Postgres database and the `media` volume, which holds owner photos.

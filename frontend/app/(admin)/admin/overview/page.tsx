@@ -61,6 +61,16 @@ async function Overview() {
             {t("reportsToWrite", { count: data.reports_to_write })}
           </Link>
         )}
+        {data.invoices_overdue > 0 && (
+          <Link href="/admin/billing?show=overdue" className={cn(buttonVariants())}>
+            {t("overdue", { count: data.invoices_overdue })}
+          </Link>
+        )}
+        {data.payments_to_check > 0 && (
+          <Link href="/admin/billing" className={cn(buttonVariants())}>
+            {t("paymentsToCheck", { count: data.payments_to_check })}
+          </Link>
+        )}
       </div>
       <Block title={t("coverage")} hint={t("coverageHint", { target: data.coverage_target })}>
         {/* Focusable, so people without a mouse can scroll it too. */}

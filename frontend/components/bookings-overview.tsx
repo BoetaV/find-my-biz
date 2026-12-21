@@ -78,6 +78,12 @@ export function BookingsOverview({ summary, results, adsWaiting }: Props) {
           {t("reports")}
         </Link>
         <Link
+          href="/dashboard/billing"
+          className="inline-flex min-h-11 items-center text-primary underline"
+        >
+          {t("billing")}
+        </Link>
+        <Link
           href="/dashboard/time-off"
           className="inline-flex min-h-11 items-center text-primary underline"
         >

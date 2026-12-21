@@ -32,6 +32,7 @@ function Ad({ ad }: { ad: components["schemas"]["OwnerCampaignOut"] }) {
         <li>
           {ad.kind === "post" ? t("free") : t("budget", { budget: formatRand(ad.budget_cents) })}
         </li>
+        {ad.spend_cents > 0 && <li>{t("spent", { spend: formatRand(ad.spend_cents) })}</li>}
       </ul>
       {ad.owner_note && (
         <p className="border-l-4 border-highlight pl-3 break-words">

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectAccessible, expectNoOverflow, liveBusiness } from "./helpers";
+import { expectAccessible, expectNoOverflow, liveBusiness, payIn } from "./helpers";
 
 const inDays = (days: number) =>
   new Date(Date.now() + (days * 24 + 2) * 3_600_000).toISOString().slice(0, 10);
@@ -12,7 +12,7 @@ function lastMonth() {
 
 test("an ad goes from draft to the owner's approval and into a report", async ({ browser }) => {
   test.setTimeout(90_000);
-  const { owner, admin, slug, name, close } = await liveBusiness(browser);
+  const { owner, admin, id, slug, name, close } = await liveBusiness(browser);
   const title = `Leaks ${slug}`;
 
   await admin.goto("/admin/campaigns");
@@ -31,6 +31,9 @@ test("an ad goes from draft to the owner's approval and into a report", async ({
   await expect(admin.getByRole("heading", { name: title })).toBeVisible();
   await expect(admin.getByText("The links appear here once the owner approves")).toBeVisible();
   const adPage = admin.url();
+  await admin.getByRole("button", { name: "Send to the owner" }).click();
+  await expect(admin.getByText("has R0.00 paid in and free for ads")).toBeVisible();
+  await payIn(admin, id);
   await admin.getByRole("button", { name: "Send to the owner" }).click();
   await expect(admin.getByText("Waiting for the owner")).toBeVisible();
 
@@ -100,7 +103,7 @@ test("an ad goes from draft to the owner's approval and into a report", async ({
   await owner.getByRole("list").getByRole("link").click();
   await expect(owner.getByText("We try a photo of a finished job.")).toBeVisible();
   await expect(owner.getByText(/1\s200 people reached/)).toBeVisible();
-  await expect(owner.getByText("199.99")).toHaveCount(0);
+  await expect(owner.getByText("Spent R199.99. No confirmed bookings")).toBeVisible();
   await expectAccessible(owner);
   await expectNoOverflow(owner);
   await owner.screenshot({ path: "screenshots/report-360.png", fullPage: true });

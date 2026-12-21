@@ -35,6 +35,14 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       EMAIL_FROM: ${EMAIL_FROM:-Khangela <bookings@khangela.example>}
+      # Without PAYFAST_MERCHANT_ID, owners can pay by bank transfer only.
+      PAYFAST_MERCHANT_ID: ${PAYFAST_MERCHANT_ID:-}
+      PAYFAST_MERCHANT_KEY: ${PAYFAST_MERCHANT_KEY:-}
+      PAYFAST_PASSPHRASE: ${PAYFAST_PASSPHRASE:-}
+      PAYFAST_SANDBOX: ${PAYFAST_SANDBOX:-true}
+      SELLER_NAME: ${SELLER_NAME:-Khangela}
+      SELLER_DETAILS: ${SELLER_DETAILS:-}
+      BANK_DETAILS: ${BANK_DETAILS:-}
     ports: ["127.0.0.1:8100:8000"]
     volumes: ["./backend:/srv", "media:/media-files"]
     mem_limit: 768m

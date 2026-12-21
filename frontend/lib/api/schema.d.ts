@@ -851,6 +851,244 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plans */
+        get: operations["listPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Billing */
+        get: operations["getBilling"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Choose Plan */
+        post: operations["choosePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/subscription/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Plan */
+        post: operations["cancelPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Card */
+        delete: operations["removeCard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/invoices/{invoice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Own Invoice */
+        get: operations["getOwnInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/invoices/{invoice_id}/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay Invoice */
+        post: operations["payInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Accounts */
+        get: operations["listAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Invoices */
+        get: operations["listInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/invoices/{invoice_id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Transfer */
+        post: operations["recordTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/invoices/{invoice_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void Invoice */
+        post: operations["voidInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/to-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Payments To Check */
+        get: operations["listPaymentsToCheck"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/{payment_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Payment */
+        post: operations["resolvePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/businesses/{business_id}/ad-money": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct Ad Money */
+        post: operations["correctAdMoney"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -872,15 +1110,43 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** AdSpend */
-        AdSpend: {
+        /** AccountOut */
+        AccountOut: {
             /**
-             * Campaign Id
+             * Business Id
              * Format: uuid
              */
-            campaign_id: string;
-            /** Spend Cents */
-            spend_cents: number;
+            business_id: string;
+            /** Business Name */
+            business_name: string;
+            /** Is Demo */
+            is_demo: boolean;
+            subscription: components["schemas"]["SubscriptionOut"] | null;
+            ad_money: components["schemas"]["AdBalance"];
+        };
+        /**
+         * AdBalance
+         * @description Paid in = spent + kept for ads + free to use. Free is below zero after overspending.
+         */
+        AdBalance: {
+            /** Paid In Cents */
+            paid_in_cents: number;
+            /** Spent Cents */
+            spent_cents: number;
+            /** Held Cents */
+            held_cents: number;
+            /** Available Cents */
+            available_cents: number;
+        };
+        /**
+         * AdMoneyIn
+         * @description More than zero adds money, less than zero takes it out, for example after a refund.
+         */
+        AdMoneyIn: {
+            /** Amount Cents */
+            amount_cents: number;
+            /** Note */
+            note: string;
         };
         /** AdminBusinessOut */
         AdminBusinessOut: {
@@ -927,20 +1193,61 @@ export interface components {
             /** Owner Phone */
             owner_phone: string;
         };
-        /**
-         * AdminReportOut
-         * @description Spend stands apart, so it cannot slip into what the owner sees.
-         */
+        /** AdminInvoiceOut */
+        AdminInvoiceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reference */
+            reference: string;
+            /** Billed To */
+            billed_to: string;
+            plan: components["schemas"]["Plan"];
+            /** Service Cents */
+            service_cents: number;
+            /** Ad Cents */
+            ad_cents: number;
+            /** Total Cents */
+            total_cents: number;
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            status: components["schemas"]["InvoiceStatus"];
+            /** Is Overdue */
+            is_overdue: boolean;
+            /** Paid At */
+            paid_at: string | null;
+            card_charge: components["schemas"]["CardCharge"] | null;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Is Demo */
+            is_demo: boolean;
+        };
+        /** AdminReportOut */
         AdminReportOut: {
             report: components["schemas"]["ReportOut"];
-            /** Spend */
-            spend: components["schemas"]["AdSpend"][];
-            /** Spend Cents */
-            spend_cents: number;
-            /** Ad Bookings */
-            ad_bookings: number;
-            /** Cost Per Booking Cents */
-            cost_per_booking_cents: number | null;
             /** Can Publish */
             can_publish: boolean;
         };
@@ -961,6 +1268,15 @@ export interface components {
              * Format: date-time
              */
             sent_at: string;
+        };
+        /** BillingOut */
+        BillingOut: {
+            subscription: components["schemas"]["SubscriptionOut"] | null;
+            /** Can Start */
+            can_start: boolean;
+            ad_money: components["schemas"]["AdBalance"];
+            /** Invoices */
+            invoices: components["schemas"]["InvoiceOut"][];
         };
         /** BookedOut */
         BookedOut: {
@@ -1209,6 +1525,8 @@ export interface components {
             ends_on: string;
             /** Budget Cents */
             budget_cents: number;
+            /** Spend Cents */
+            spend_cents: number;
             state: components["schemas"]["CampaignState"];
             /** Sent At */
             sent_at: string | null;
@@ -1235,8 +1553,6 @@ export interface components {
             figures: components["schemas"]["FiguresOut"][];
             /** Months */
             months: string[];
-            /** Spend Cents */
-            spend_cents: number;
             /** Cost Per Booking Cents */
             cost_per_booking_cents: number | null;
         };
@@ -1289,11 +1605,39 @@ export interface components {
          */
         CampaignStatus: "draft" | "sent" | "changes" | "approved" | "stopped";
         /**
+         * CardCharge
+         * @description One try per invoice. "started" with no result means: look it up at the provider.
+         * @enum {string}
+         */
+        CardCharge: "started" | "paid" | "failed";
+        /**
          * Channel
          * @description Where a campaign runs. Each value is also a LeadSource.
          * @enum {string}
          */
         Channel: "facebook" | "instagram" | "qr" | "referral";
+        /** CheckoutField */
+        CheckoutField: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+        };
+        /** CheckoutIn */
+        CheckoutIn: {
+            /**
+             * Save Card
+             * @default false
+             */
+            save_card: boolean;
+        };
+        /** CheckoutOut */
+        CheckoutOut: {
+            /** Url */
+            url: string;
+            /** Fields */
+            fields: components["schemas"]["CheckoutField"][];
+        };
         /** ClickIn */
         ClickIn: {
             type: components["schemas"]["ClickType"];
@@ -1437,6 +1781,116 @@ export interface components {
              */
             closes: string;
         };
+        /** InvoiceDetail */
+        InvoiceDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reference */
+            reference: string;
+            /** Billed To */
+            billed_to: string;
+            plan: components["schemas"]["Plan"];
+            /** Service Cents */
+            service_cents: number;
+            /** Ad Cents */
+            ad_cents: number;
+            /** Total Cents */
+            total_cents: number;
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            status: components["schemas"]["InvoiceStatus"];
+            /** Is Overdue */
+            is_overdue: boolean;
+            /** Paid At */
+            paid_at: string | null;
+            card_charge: components["schemas"]["CardCharge"] | null;
+            /** Seller Name */
+            seller_name: string;
+            /** Seller Details */
+            seller_details: string;
+            /** Bank Details */
+            bank_details: string;
+            /** Can Pay Online */
+            can_pay_online: boolean;
+        };
+        /** InvoiceOut */
+        InvoiceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reference */
+            reference: string;
+            /** Billed To */
+            billed_to: string;
+            plan: components["schemas"]["Plan"];
+            /** Service Cents */
+            service_cents: number;
+            /** Ad Cents */
+            ad_cents: number;
+            /** Total Cents */
+            total_cents: number;
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            status: components["schemas"]["InvoiceStatus"];
+            /** Is Overdue */
+            is_overdue: boolean;
+            /** Paid At */
+            paid_at: string | null;
+            card_charge: components["schemas"]["CardCharge"] | null;
+        };
+        /** InvoicePage */
+        InvoicePage: {
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["AdminInvoiceOut"][];
+        };
+        /**
+         * InvoiceStatus
+         * @enum {string}
+         */
+        InvoiceStatus: "open" | "paid" | "void";
         /** LeadIn */
         LeadIn: {
             /** Name */
@@ -1533,6 +1987,11 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** NoteIn */
+        NoteIn: {
+            /** Note */
+            note: string;
+        };
         /** OverviewOut */
         OverviewOut: {
             /** Due Today */
@@ -1541,6 +2000,10 @@ export interface components {
             ads_to_change: number;
             /** Reports To Write */
             reports_to_write: number;
+            /** Invoices Overdue */
+            invoices_overdue: number;
+            /** Payments To Check */
+            payments_to_check: number;
             /** Stages */
             stages: components["schemas"]["StageCount"][];
             /** Towns */
@@ -1642,7 +2105,7 @@ export interface components {
         };
         /**
          * OwnerCampaignOut
-         * @description What the owner approves. Holds the budget, but never what was spent.
+         * @description What the owner approves. They pay for the ads, so they see what each one cost.
          */
         OwnerCampaignOut: {
             /**
@@ -1670,6 +2133,8 @@ export interface components {
             ends_on: string;
             /** Budget Cents */
             budget_cents: number;
+            /** Spend Cents */
+            spend_cents: number;
             state: components["schemas"]["CampaignState"];
             /** Sent At */
             sent_at: string | null;
@@ -1677,6 +2142,42 @@ export interface components {
             approved_at: string | null;
             /** Owner Note */
             owner_note: string;
+        };
+        /**
+         * PaymentMethod
+         * @enum {string}
+         */
+        PaymentMethod: "payfast" | "eft";
+        /**
+         * PaymentProblem
+         * @description Money that arrived but does not settle the invoice. An admin refunds or sorts it out.
+         * @enum {string}
+         */
+        PaymentProblem: "wrong_amount" | "already_paid" | "invoice_void";
+        /** PaymentToCheck */
+        PaymentToCheck: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invoice Reference */
+            invoice_reference: string;
+            /** Business Name */
+            business_name: string;
+            /** Is Demo */
+            is_demo: boolean;
+            method: components["schemas"]["PaymentMethod"];
+            /** Reference */
+            reference: string;
+            /** Amount Cents */
+            amount_cents: number;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            problem: components["schemas"]["PaymentProblem"];
         };
         /** PhotoOut */
         PhotoOut: {
@@ -1709,6 +2210,26 @@ export interface components {
             slug: string;
             /** Name */
             name: string;
+        };
+        /**
+         * Plan
+         * @description Paid plans. A business without one is on the free plan.
+         * @enum {string}
+         */
+        Plan: "promote" | "grow";
+        /** PlanIn */
+        PlanIn: {
+            plan: components["schemas"]["Plan"];
+            /** Ad Budget Cents */
+            ad_budget_cents: number;
+        };
+        /** PlanOut */
+        PlanOut: {
+            plan: components["schemas"]["Plan"];
+            /** Price Cents */
+            price_cents: number;
+            /** Min Ad Cents */
+            min_ad_cents: number;
         };
         /**
          * PriceType
@@ -1965,6 +2486,8 @@ export interface components {
              * Format: date
              */
             ends_on: string;
+            /** Spend Cents */
+            spend_cents: number;
             /** Reach */
             reach: number | null;
             /** Link Clicks */
@@ -2001,6 +2524,12 @@ export interface components {
             month: string;
             /** Ads */
             ads: components["schemas"]["ReportAd"][];
+            /** Spend Cents */
+            spend_cents: number;
+            /** Ad Bookings */
+            ad_bookings: number;
+            /** Cost Per Booking Cents */
+            cost_per_booking_cents: number | null;
             /** Worked */
             worked: string;
             /** Next Change */
@@ -2157,6 +2686,29 @@ export interface components {
              */
             note: string;
         };
+        /** SubscriptionOut */
+        SubscriptionOut: {
+            plan: components["schemas"]["Plan"];
+            /** Price Cents */
+            price_cents: number;
+            /** Ad Budget Cents */
+            ad_budget_cents: number;
+            status: components["schemas"]["SubscriptionStatus"];
+            /**
+             * Next Invoice On
+             * Format: date
+             */
+            next_invoice_on: string;
+            /** Ends On */
+            ends_on: string | null;
+            /** Has Card */
+            has_card: boolean;
+        };
+        /**
+         * SubscriptionStatus
+         * @enum {string}
+         */
+        SubscriptionStatus: "active" | "cancelled" | "ended";
         /**
          * Theme
          * @enum {string}
@@ -2195,6 +2747,13 @@ export interface components {
             /** Clashes */
             clashes: number;
         };
+        /** ToCheckOut */
+        ToCheckOut: {
+            /** Payments */
+            payments: components["schemas"]["PaymentToCheck"][];
+            /** Unknown Charges */
+            unknown_charges: components["schemas"]["AdminInvoiceOut"][];
+        };
         /** TokenIn */
         TokenIn: {
             /** Token */
@@ -2215,6 +2774,19 @@ export interface components {
             slug: string;
             /** Name */
             name: string;
+        };
+        /**
+         * TransferIn
+         * @description A bank transfer of the full amount, as it stands on our bank statement.
+         */
+        TransferIn: {
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Reference */
+            reference: string;
         };
         /** UserOut */
         UserOut: {
@@ -3962,6 +4534,396 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AdminReportOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"][];
+                };
+            };
+        };
+    };
+    getBilling: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingOut"];
+                };
+            };
+        };
+    };
+    choosePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancelPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingOut"];
+                };
+            };
+        };
+    };
+    removeCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingOut"];
+                };
+            };
+        };
+    };
+    getOwnInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    payInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"][];
+                };
+            };
+        };
+    };
+    listInvoices: {
+        parameters: {
+            query?: {
+                show?: ("open" | "overdue" | "paid" | "void") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoicePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recordTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInvoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    voidInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInvoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listPaymentsToCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToCheckOut"];
+                };
+            };
+        };
+    };
+    resolvePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correctAdMoney: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdMoneyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

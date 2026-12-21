@@ -97,7 +97,11 @@ make api-client  # regenerate frontend client from OpenAPI
 - `Report` – one business and month: what worked, what changes next, when published
 - `ClickEvent` – append-only: business, campaign, type (`view|whatsapp|call|book`), timestamp
 - `Consent` – person, channel, purpose, wording shown, granted/withdrawn timestamps
-- `Review`, `Subscription`, `Invoice`, `AuditLog`
+- `Subscription` – plan, price and monthly ad money of one business, next invoice day, saved card
+- `Invoice` – numbered bill for one month: plan and ad money apart, due after 7 days
+- `Payment` – every amount that arrived, once, also when it does not fit an invoice
+- `AdMoney` – append-only: money paid in for ads, and corrections by an admin
+- `Review`, `AuditLog`
 
 ## Rules that must not be broken
 
@@ -148,11 +152,24 @@ make api-client  # regenerate frontend client from OpenAPI
 - Link previews, robots, admins and the owner's own visits are not counted. Over the click limit we stop counting, but the link keeps working.
 - A repeat contact within 30 days updates the same lead, unless that job is done. While a lead has an open booking, the booking decides its status.
 - "Confirmed bookings" in reports come only from bookings on Khangela. A lead the owner marks as booked counts as a lead.
-- Owners see their ads' results but not the spend, until pricing is decided.
+- Owners pay for their ads, so they see what each ad cost and the cost per booking.
 - An ad or post runs only after the owner approves its text, photo, dates and budget in their dashboard. The approval is logged word for word, and any edit cancels it. Once it runs it cannot be edited: make a new one with its own code.
 - Enter spend, reach and link clicks per month (`CampaignFigures`). Never add up the reach of several ads: the same people see them.
 - A monthly report is published once its month is over. Its numbers always come from the records, and "cost per booking" counts only bookings from paid ads.
 - Run ads manually in Meta Ads Manager at first. Build Marketing API integration only when volume justifies it.
+
+## Money
+
+- Plans: Free R0, Promote R349 a month (1 ad a month), Grow R999 a month (1 ad and 2 posts a week). Month to month. Prices live in `PLANS` in `backend/app/models/billing.py`; a subscription keeps the price it started with.
+- Ad money is billed apart from the plan and paid in advance: at least R300 a month on Promote and R800 on Grow. An ad can only be sent out when its whole budget is already paid in and free. Unspent money stays the business's, and comes free once the figures of the ad's last month are in.
+- Invoices are due after 7 days. While one is overdue, no new ads go out, but the page, bookings and leads keep working. 30 days after the due date the plan ends and the invoice is cancelled.
+- A payment that comes in late starts a new month on that day.
+- Cancelling stops an unpaid month at once, and a paid month at its end.
+- Every billing change first locks the business. Only the billing services change invoices, payments and ad money, and each change is logged.
+- PayFast: trust a payment message only after its signature, merchant, amount and PayFast's own server confirm it. The browser coming back to our page proves nothing. The same payment can be announced many times and counts once.
+- A saved card needs the owner's own tick, is charged two days after the invoice, and at most once per invoice. If no answer comes back, an admin looks it up: never charge again by code. Never log the card token or send it to the browser.
+- Money that does not fit (wrong amount, second payment, cancelled invoice) is kept and shown to an admin. Refunds are made by hand in PayFast or at the bank, then noted here.
+- No VAT until registered. Do not call the document a tax invoice before that.
 
 ## Frontend standards
 
@@ -203,7 +220,8 @@ Finish and demo one phase before starting the next.
 - [x] App name: Khangela (taken from `brand/`)
 - [ ] Domain
 - [ ] Pilot area (default in use: Nelson Mandela Bay – Gqeberha, Kariega, Despatch)
-- [ ] Plans and prices, and whether ad spend is included or billed separately
-- [ ] Payment gateway
+- [x] Plans and prices: see Money. Ad spend is billed separately and in advance
+- [x] Payment gateway: PayFast, with bank transfer beside it
+- [ ] Ask an accountant: VAT, and whether ad money counts as our turnover
 - [ ] Hosting
 - [ ] Whether to connect to Biz-Assist for quotes and invoices, or stay standalone
