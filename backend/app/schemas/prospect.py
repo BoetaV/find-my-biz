@@ -84,6 +84,14 @@ class MissedSearch(FromRow):
     count: int
 
 
+class WhatsappUse(FromRow):
+    """Automatic booking messages this month."""
+
+    sent: int
+    limit: int
+    not_delivered: int
+
+
 class OverviewOut(FromRow):
     due_today: int
     # Ads an owner wants changed, and reports for last month that are not published yet.
@@ -93,6 +101,7 @@ class OverviewOut(FromRow):
     # Money that arrived but does not fit, or a card charge without an answer.
     payments_to_check: int
     reviews_reported: int
+    whatsapp: WhatsappUse | None
     stages: list[StageCount]
     towns: list[NameCount]
     core_trades: list[str]

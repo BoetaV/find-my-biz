@@ -19,6 +19,9 @@ export function BookingItem({ booking, businessName }: Props) {
         <span className="text-muted-foreground">{t(`status.${booking.status}`)}</span>
       </div>
       {missed && <p className="font-medium text-destructive">{t("tooLate")}</p>}
+      {booking.whatsapp === "failed" && (
+        <p className="font-medium text-destructive">{t("whatsappFailed")}</p>
+      )}
       <div className="grid min-w-0 gap-1 break-words">
         <p>
           {booking.service_name}, <Price {...booking} />

@@ -8,6 +8,8 @@ export const bookingSchema = z.object({
   suburb: z.string().trim().min(2, "suburb").max(120, "suburb"),
   details: z.string().trim().max(1000, "details"),
   email: z.union([z.literal(""), z.string().trim().pipe(z.email("email"))], "email"),
+  // Never ticked beforehand: a box that is already ticked is not consent.
+  whatsapp: z.boolean(),
 });
 
 export type BookingValues = z.infer<typeof bookingSchema>;

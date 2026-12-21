@@ -121,7 +121,7 @@ async def test_public_page_shows_first_name_average_and_count(
     assert page["rating"] == {"average": 4.3, "count": 3}
     assert {r["name"] for r in page["reviews"]} == {"Sipho"}
     assert "Customer" not in str(page["reviews"])
-    search = {"trade": "plumbers", "place": "bhisho", "limit": 50}
+    search: dict[str, str | int] = {"trade": "plumbers", "place": "bhisho", "limit": 50}
     found = (await client.get("/search", params=search)).json()["businesses"]
     cards = {b["slug"]: b["rating"] for b in found}
     assert cards[business["slug"]] == {"average": 4.3, "count": 3}

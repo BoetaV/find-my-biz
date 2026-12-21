@@ -77,6 +77,15 @@ async function Overview() {
           </Link>
         )}
       </div>
+      {data.whatsapp && (
+        <p>
+          {t("whatsapp", {
+            sent: data.whatsapp.sent,
+            limit: data.whatsapp.limit,
+            lost: data.whatsapp.not_delivered,
+          })}
+        </p>
+      )}
       <Block title={t("coverage")} hint={t("coverageHint", { target: data.coverage_target })}>
         {/* Focusable, so people without a mouse can scroll it too. */}
         <div

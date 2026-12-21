@@ -38,6 +38,15 @@ class Settings(BaseSettings):
     seller_name: str = "Khangela"
     seller_details: str = ""
     bank_details: str = ""
+    # Automatic WhatsApp messages about bookings. Without a number ID there are none.
+    whatsapp_number_id: str = ""
+    whatsapp_token: SecretStr = SecretStr("")
+    whatsapp_app_secret: SecretStr = SecretStr("")
+    whatsapp_verify_token: SecretStr = SecretStr("")
+    whatsapp_language: str = "en"
+    whatsapp_api_url: str = "https://graph.facebook.com/v27.0"
+    # Meta charges for each message, so we stop here until the next month.
+    whatsapp_monthly_limit: int = Field(default=500, ge=0)
     login_attempts_per_account: int = 5
     login_attempts_per_ip: int = 30
     register_attempts_per_ip: int = 10
@@ -53,6 +62,16 @@ class Settings(BaseSettings):
             raise ValueError("Set PAYFAST_MERCHANT_KEY")
         if not self.payfast_passphrase.get_secret_value():
             raise ValueError("Set PAYFAST_PASSPHRASE, in PayFast's settings too")
+        return self
+
+    @model_validator(mode="after")
+    def whatsapp_is_complete(self) -> Self:
+        secrets = (self.whatsapp_token, self.whatsapp_app_secret, self.whatsapp_verify_token)
+        if self.whatsapp_number_id and not all(s.get_secret_value() for s in secrets):
+            # Without them we would not hear that somebody wants us to stop.
+            raise ValueError(
+                "Set WHATSAPP_TOKEN, WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN too"
+            )
         return self
 
     @property

@@ -196,6 +196,8 @@ class PublicBusinessOut(FromRow):
     rating: RatingOut | None
     # The newest ones.
     reviews: list[PublicReviewOut]
+    # Whether customers can choose to get booking messages on WhatsApp.
+    whatsapp_updates: bool
 
 
 class BusinessCard(BaseModel):

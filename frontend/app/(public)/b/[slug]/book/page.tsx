@@ -47,7 +47,12 @@ export default async function BookPage({ params }: Props) {
       </div>
       {bookable ? (
         <Suspense>
-          <BookingForm slug={business.slug} name={business.name} services={business.services} />
+          <BookingForm
+            slug={business.slug}
+            name={business.name}
+            services={business.services}
+            whatsapp={business.whatsapp_updates}
+          />
         </Suspense>
       ) : (
         <p>{t("Book.unavailable")}</p>

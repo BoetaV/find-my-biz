@@ -284,7 +284,8 @@
       "time": "Time",
       "contact": "You",
       "area": "Area",
-      "problem": "The problem"
+      "problem": "The problem",
+      "whatsapp": "WhatsApp"
     },
     "loadingTimes": "Loading free times…",
     "timesFailed": "We could not load the free times.",
@@ -314,7 +315,9 @@
       "suburb": "Enter the suburb or town where the job is",
       "details": "Use up to 1000 characters",
       "email": "Enter a valid email, or leave this empty"
-    }
+    },
+    "whatsappConsent": "Yes, Khangela may send me WhatsApp messages about this booking with {name}: the answer, a reminder and changes. No adverts. I can stop them at any time.",
+    "whatsappOn": "Send me messages about this booking"
   },
   "Booking": {
     "title": "Your booking",
@@ -353,7 +356,9 @@
       "abuse": "We hid this review from the public because of its language.",
       "personal_details": "We hid this review from the public because it contains personal details.",
       "fake": "We hid this review from the public because it does not seem to be about a real job."
-    }
+    },
+    "whatsappOn": "We send you WhatsApp messages about this booking.",
+    "whatsappStop": "Stop WhatsApp messages"
   },
   "Overview": {
     "heading": "Bookings today",
@@ -441,7 +446,9 @@
       "confirmed": "Hi {name}, {business} confirms your booking for {service} on {time}. Ref: {reference}",
       "declined": "Hi {name}, sorry, {business} cannot do {service} on {time}. Ref: {reference}",
       "cancelled": "Hi {name}, sorry, {business} has to cancel {service} on {time}. Ref: {reference}"
-    }
+    },
+    "whatsapped": "We are sending the customer a WhatsApp message.",
+    "whatsappFailed": "Our WhatsApp message may not have reached this customer. Please tell them yourself."
   },
   "TimeOff": {
     "title": "Time off",
@@ -730,7 +737,8 @@
     "reportsToWrite": "{count, plural, one {# report to finish} other {# reports to finish}}",
     "overdue": "{count, plural, one {# overdue invoice} other {# overdue invoices}}",
     "paymentsToCheck": "{count, plural, one {# payment to check} other {# payments to check}}",
-    "reviewsReported": "{count, plural, one {# reported review} other {# reported reviews}}"
+    "reviewsReported": "{count, plural, one {# reported review} other {# reported reviews}}",
+    "whatsapp": "Automatic WhatsApp messages this month: {sent} of at most {limit}. Not delivered or not sent: {lost}."
   },
   "Months": {
     "previous": "Previous month",

@@ -8,6 +8,7 @@ import { DetailsList } from "@/components/details-list";
 import { CalloutFee, Price } from "@/components/price";
 import { OneRating } from "@/components/rating";
 import { ReviewForm } from "@/components/review-form";
+import { StopWhatsapp } from "@/components/stop-whatsapp";
 import { WhatsappButton } from "@/components/whatsapp-button";
 import { lookUpBooking } from "@/lib/api/server";
 import { formatDay, formatTime } from "@/lib/format";
@@ -75,6 +76,12 @@ export default async function BookingPage({ params }: PageProps<"/booking/[token
         <dd>{booking.reference}</dd>
       </DetailsList>
       {open && <p>{t("saveLink")}</p>}
+      {open && booking.whatsapp_updates && (
+        <div className="grid justify-items-start gap-3">
+          <p>{t("whatsappOn")}</p>
+          <StopWhatsapp token={token} />
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         {booking.business_phone && (
           <WhatsappButton

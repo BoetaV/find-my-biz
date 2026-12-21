@@ -97,6 +97,7 @@ make api-client  # regenerate frontend client from OpenAPI
 - `Report` – one business and month: what worked, what changes next, when published
 - `ClickEvent` – append-only: business, campaign, type (`view|whatsapp|call|book`), timestamp
 - `Consent` – person, channel, purpose, wording shown, granted/withdrawn timestamps
+- `WhatsappMessage` – one automatic message about a booking, and whether it arrived
 - `Subscription` – plan, price and monthly ad money of one business, next invoice day, saved card
 - `Invoice` – numbered bill for one month: plan and ad money apart, due after 7 days
 - `Payment` – every amount that arrived, once, also when it does not fit an invoice
@@ -152,7 +153,10 @@ make api-client  # regenerate frontend client from OpenAPI
 - Build the redirect target from the database only, never from a URL parameter.
 - Meta's native click-to-WhatsApp ads skip our link, so put the reference in the pre-filled text: `Hi, I'd like to book. Ref: {code}`.
 - A click is **not** a booking. We cannot see chats in the owner's app, so the owner marks the lead's outcome. Label clicks, leads and bookings separately in reports.
-- **Later:** WhatsApp Business Platform API for automatic reminders. Meta charges for many message types and changes its rates, so check current pricing and cap spend first.
+- **Automatic booking messages** (answer and reminder) go through Meta's WhatsApp Cloud API. They are off until `WHATSAPP_NUMBER_ID` is set. Setup and message texts: `docs/whatsapp-templates.md`.
+- They go only to customers who ticked the box for that booking, and stop when the customer taps stop or replies STOP. Demo businesses send none.
+- Each message is sent at most once. Try again only when Meta was certainly busy or not reached, never after an unclear answer. The owner is told when a message may not have arrived.
+- Meta charges per message and changes its rates. `WHATSAPP_MONTHLY_LIMIT` stops sending until the next month: check the price before raising it.
 - An ad gets credit for a booking or lead for 7 days after its last click (a cookie that holds only the ad's code). A code counts only for its own business.
 - Link previews, robots, admins and the owner's own visits are not counted. Over the click limit we stop counting, but the link keeps working.
 - A repeat contact within 30 days updates the same lead, unless that job is done. While a lead has an open booking, the booking decides its status.

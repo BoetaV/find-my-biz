@@ -40,6 +40,7 @@ from app.models.marketing import (
     Report,
     Theme,
 )
+from app.models.messaging import Consent, MessageStatus, WhatsappMessage
 from app.models.prospect import Prospect, ProspectConsent, ProspectStage, SearchMiss
 from app.models.review import HiddenFor, Review
 from app.models.system import AuditLog, RateLimit
@@ -63,6 +64,7 @@ __all__ = [
     "Channel",
     "ClickEvent",
     "ClickType",
+    "Consent",
     "HiddenFor",
     "Invoice",
     "InvoiceStatus",
@@ -71,6 +73,7 @@ __all__ = [
     "LeadSource",
     "LeadStatus",
     "LostReason",
+    "MessageStatus",
     "Payment",
     "PaymentMethod",
     "PaymentProblem",
@@ -98,4 +101,5 @@ __all__ = [
     "UserSession",
     "Verification",
     "VerificationStatus",
+    "WhatsappMessage",
 ]

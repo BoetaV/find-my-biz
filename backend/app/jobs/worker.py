@@ -1,4 +1,7 @@
-"""Sends emails, invoices and card charges. Run with: python -m app.jobs.worker"""
+"""Sends emails, WhatsApp messages, invoices and card charges.
+
+Run with: python -m app.jobs.worker
+"""
 
 import asyncio
 import logging
@@ -25,7 +28,7 @@ from app.models import (
     User,
     UserSession,
 )
-from app.services import billing, prospects
+from app.services import billing, prospects, whatsapp
 from app.services.notifications import (
     Email,
     ad_waiting,
@@ -100,6 +103,14 @@ async def run_next(db: AsyncSession, sender: EmailSender) -> bool:
         if job.kind == "charge_card" and job.invoice_id:
             # This commits half-way, so it guards itself against a second charge.
             await billing.charge_card(db, job.invoice_id)
+        elif job.kind.startswith("whatsapp_") and job.booking_id:
+            # This commits half-way too, and never sends the same message twice.
+            await whatsapp.send(
+                db,
+                job.booking_id,
+                job.kind.removeprefix("whatsapp_"),
+                last_try=job.attempts >= MAX_ATTEMPTS,
+            )
         elif email := await _email_for(db, job):
             await asyncio.to_thread(sender.send, email.to, email.subject, email.body)
         job.status, job.finished_at, job.last_error = "done", utc_now(), None

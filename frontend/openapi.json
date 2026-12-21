@@ -627,6 +627,47 @@
         }
       }
     },
+    "/api/v1/bookings/whatsapp/stop": {
+      "post": {
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Stop Whatsapp",
+        "operationId": "stopWhatsapp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerBookingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/owner/business": {
       "get": {
         "tags": [
@@ -4206,6 +4247,19 @@
             "maxLength": 1000,
             "title": "Details",
             "default": ""
+          },
+          "whatsapp_consent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 400,
+                "minLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Consent"
           }
         },
         "additionalProperties": false,
@@ -5225,6 +5279,10 @@
                 "type": "null"
               }
             ]
+          },
+          "whatsapp_updates": {
+            "type": "boolean",
+            "title": "Whatsapp Updates"
           }
         },
         "type": "object",
@@ -5246,7 +5304,8 @@
           "can_cancel",
           "can_review",
           "review_name",
-          "review"
+          "review",
+          "whatsapp_updates"
         ],
         "title": "CustomerBookingOut",
         "description": "What the customer sees through their private link."
@@ -6000,6 +6059,16 @@
             "type": "integer",
             "title": "Reviews Reported"
           },
+          "whatsapp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsappUse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "stages": {
             "items": {
               "$ref": "#/components/schemas/StageCount"
@@ -6048,6 +6117,7 @@
           "invoices_overdue",
           "payments_to_check",
           "reviews_reported",
+          "whatsapp",
           "stages",
           "towns",
           "core_trades",
@@ -6328,6 +6398,21 @@
             "format": "date-time",
             "title": "Created At"
           },
+          "whatsapp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp"
+          },
           "actions": {
             "items": {
               "$ref": "#/components/schemas/BookingStatus"
@@ -6354,6 +6439,7 @@
           "customer_phone",
           "customer_email",
           "created_at",
+          "whatsapp",
           "actions"
         ],
         "title": "OwnerBookingOut"
@@ -7233,6 +7319,10 @@
             },
             "type": "array",
             "title": "Reviews"
+          },
+          "whatsapp_updates": {
+            "type": "boolean",
+            "title": "Whatsapp Updates"
           }
         },
         "type": "object",
@@ -7249,7 +7339,8 @@
           "photos",
           "verified",
           "rating",
-          "reviews"
+          "reviews",
+          "whatsapp_updates"
         ],
         "title": "PublicBusinessOut"
       },
@@ -8495,6 +8586,30 @@
         ],
         "title": "VerifiedOut",
         "description": "What an admin checked, and when. Safe to show in public."
+      },
+      "WhatsappUse": {
+        "properties": {
+          "sent": {
+            "type": "integer",
+            "title": "Sent"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "not_delivered": {
+            "type": "integer",
+            "title": "Not Delivered"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sent",
+          "limit",
+          "not_delivered"
+        ],
+        "title": "WhatsappUse",
+        "description": "Automatic booking messages this month."
       }
     }
   }

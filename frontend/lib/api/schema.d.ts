@@ -262,6 +262,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/whatsapp/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop Whatsapp */
+        post: operations["stopWhatsapp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/business": {
         parameters: {
             query?: never;
@@ -1493,6 +1510,8 @@ export interface components {
              * @default
              */
             details: string;
+            /** Whatsapp Consent */
+            whatsapp_consent?: string | null;
         };
         /** BookingPage */
         BookingPage: {
@@ -1898,6 +1917,8 @@ export interface components {
             /** Review Name */
             review_name: string;
             review: components["schemas"]["OwnReviewOut"] | null;
+            /** Whatsapp Updates */
+            whatsapp_updates: boolean;
         };
         /** DaySlots */
         DaySlots: {
@@ -2203,6 +2224,7 @@ export interface components {
             payments_to_check: number;
             /** Reviews Reported */
             reviews_reported: number;
+            whatsapp: components["schemas"]["WhatsappUse"] | null;
             /** Stages */
             stages: components["schemas"]["StageCount"][];
             /** Towns */
@@ -2312,6 +2334,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Whatsapp */
+            whatsapp: ("on" | "failed") | null;
             /** Actions */
             actions: components["schemas"]["BookingStatus"][];
         };
@@ -2658,6 +2682,8 @@ export interface components {
             rating: components["schemas"]["RatingOut"] | null;
             /** Reviews */
             reviews: components["schemas"]["PublicReviewOut"][];
+            /** Whatsapp Updates */
+            whatsapp_updates: boolean;
         };
         /** PublicReviewOut */
         PublicReviewOut: {
@@ -3151,6 +3177,18 @@ export interface components {
              */
             checked_on: string;
         };
+        /**
+         * WhatsappUse
+         * @description Automatic booking messages this month.
+         */
+        WhatsappUse: {
+            /** Sent */
+            sent: number;
+            /** Limit */
+            limit: number;
+            /** Not Delivered */
+            not_delivered: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -3554,6 +3592,39 @@ export interface operations {
         };
     };
     cancelBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerBookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stopWhatsapp: {
         parameters: {
             query?: never;
             header?: never;

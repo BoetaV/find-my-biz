@@ -16,6 +16,7 @@ from app.api.v1 import (
     promotion,
     reviews,
     tracking,
+    whatsapp,
 )
 from app.core.config import get_settings
 from app.core.db import Db
@@ -92,6 +93,7 @@ for router in (
     reviews.router,
     reviews.owner_router,
     reviews.admin_router,
+    whatsapp.router,
 ):
     app.include_router(router, prefix="/api/v1")
 

@@ -19,7 +19,7 @@ from app.schemas.business import (
     VerifiedOut,
 )
 from app.schemas.catalog import PlaceRef, TradeOut
-from app.services import reviews
+from app.services import reviews, whatsapp
 from app.services.businesses import NotFoundError
 from app.services.catalog import place_out
 
@@ -58,13 +58,19 @@ async def get_public(db: AsyncSession, slug: str) -> PublicBusinessOut:
     business = await db.scalar(select(Business).where(Business.slug == slug, _active))
     if business is None:
         raise NotFoundError
-    fields = set(PublicBusinessOut.model_fields) - {"verified", "rating", "reviews"}
+    fields = set(PublicBusinessOut.model_fields) - {
+        "verified",
+        "rating",
+        "reviews",
+        "whatsapp_updates",
+    }
     return PublicBusinessOut.model_validate(
         {
             **{f: getattr(business, f) for f in fields},
             "verified": _verified(business),
             "rating": (await reviews.ratings(db, [business.id])).get(business.id),
             "reviews": await reviews.newest(db, business),
+            "whatsapp_updates": whatsapp.offered(business),
         }
     )
 

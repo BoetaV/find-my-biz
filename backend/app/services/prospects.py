@@ -37,7 +37,7 @@ from app.schemas.prospect import (
     ProspectPage,
     StageCount,
 )
-from app.services import billing_admin, reports, reviews
+from app.services import billing_admin, reports, reviews, whatsapp
 from app.services.businesses import NotFoundError, RuleError
 
 PILOT_AREA = "nelson-mandela-bay"
@@ -260,6 +260,7 @@ async def overview(db: AsyncSession) -> OverviewOut:
         invoices_overdue=overdue,
         payments_to_check=to_check,
         reviews_reported=await reviews.reported_count(db),
+        whatsapp=await whatsapp.use(db),
         stages=[StageCount(stage=stage, count=stages.get(stage, 0)) for stage in S],
         towns=[NameCount(name=name, count=number) for name, number in by_town],
         core_trades=[trade.name for trade in core],
