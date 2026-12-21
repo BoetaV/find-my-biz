@@ -1,35 +1,16 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
-
-const password = process.env.SEED_DEMO_PASSWORD ?? "demo-password-1";
-
-async function logIn(page: Page, email: string, secret = password) {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(secret);
-  await page.getByRole("main").getByRole("button", { name: "Log in" }).click();
-}
-
-async function expectAccessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(violations).toEqual([]);
-}
+import { expect, test } from "@playwright/test";
+import { expectAccessible, expectNoOverflow, logIn } from "./helpers";
 
 for (const width of [360, 768, 1280]) {
   test(`public pages fit and are accessible at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/", "/login", "/register"]) {
+    for (const path of ["/", "/login", "/register", "/plumbers/gqeberha", "/b/demo-algoa-plumbing"]) {
       await page.goto(path);
       if (path === "/") await expect(page.getByText("Plumbers, Electricians")).toBeVisible();
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(overflow, path).toBe(0);
+      await expectNoOverflow(page);
       await expectAccessible(page);
       await page.screenshot({
-        path: `screenshots/${path.slice(1) || "home"}-${width}.png`,
+        path: `screenshots/${path.slice(1).replaceAll("/", "-") || "home"}-${width}.png`,
         fullPage: true,
       });
     }
@@ -67,8 +48,10 @@ test("an owner sees their own business and not the admin area", async ({ page })
 test("an admin sees every business, marked as demo", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await logIn(page, "admin@demo.example");
-  await expect(page.getByRole("article")).toHaveCount(3);
-  await expect(page.getByText("Demo", { exact: true })).toHaveCount(3);
+  for (const name of ["Demo Algoa Plumbing", "Demo Kariega Electrical", "Demo Bay Painters"]) {
+    const card = page.getByRole("article").filter({ hasText: name });
+    await expect(card.getByText("Demo", { exact: true })).toBeVisible();
+  }
   await expectAccessible(page);
   await page.screenshot({ path: "screenshots/admin-360.png", fullPage: true });
 });
