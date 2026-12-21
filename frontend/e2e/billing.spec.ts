@@ -5,8 +5,12 @@ test("the prices are public", async ({ page }) => {
   await page.setViewportSize(phone.viewport);
   await page.goto("/");
   await page.getByRole("contentinfo").getByRole("link", { name: "Pricing" }).click();
-  await expect(page.getByText(/R349\.00 a month/)).toBeVisible();
-  await expect(page.getByText(/R999\.00 a month/)).toBeVisible();
+  await expect(page).toHaveURL("/pricing");
+  // The home page shows the prices too, and stays in the document, hidden.
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "What it costs" })).toBeVisible();
+  await expect(main.getByText(/R349\.00 a month/)).toBeVisible();
+  await expect(main.getByText(/R999\.00 a month/)).toBeVisible();
   await expectAccessible(page);
   await expectNoOverflow(page);
   await page.screenshot({ path: "screenshots/pricing-360.png", fullPage: true });
