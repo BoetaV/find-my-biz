@@ -368,6 +368,41 @@
         }
       }
     },
+    "/api/v1/businesses/{slug}/share-image": {
+      "get": {
+        "tags": [
+          "directory"
+        ],
+        "summary": "Get Share Image",
+        "operationId": "getShareImage",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sitemap": {
       "get": {
         "tags": [
@@ -779,7 +814,6 @@
           "owner"
         ],
         "summary": "Add Photo",
-        "description": "The request body is the image file itself.",
         "operationId": "addPhoto",
         "requestBody": {
           "content": {
@@ -799,6 +833,189 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PhotoOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/pictures/{place}": {
+      "put": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Set Picture",
+        "description": "The logo or the price list. A new one takes the place of the old one.",
+        "operationId": "setPicture",
+        "parameters": [
+          {
+            "name": "place",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "logo",
+                "flyer"
+              ],
+              "type": "string",
+              "title": "Place"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/*": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Remove Picture",
+        "operationId": "removePicture",
+        "parameters": [
+          {
+            "name": "place",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "logo",
+                "flyer"
+              ],
+              "type": "string",
+              "title": "Place"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/services/{service_id}/picture": {
+      "put": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Set Service Picture",
+        "operationId": "setServicePicture",
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Service Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/*": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Remove Service Picture",
+        "operationId": "removeServicePicture",
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Service Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1767,6 +1984,46 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/links": {
+      "put": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Open Links",
+        "description": "Asking again gives the same links, with newer numbers.",
+        "operationId": "openLinks",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LinkOut"
+                  },
+                  "type": "array",
+                  "title": "Response Openlinks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/owner/links/qr.svg": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Get Qr Code",
+        "operationId": "getQrCode",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
           }
         }
       }
@@ -3958,6 +4215,26 @@
             "type": "array",
             "title": "Photos"
           },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flyer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "registrations": {
             "items": {
               "$ref": "#/components/schemas/RegistrationOut"
@@ -4011,6 +4288,8 @@
           "services",
           "hours",
           "photos",
+          "logo",
+          "flyer",
           "registrations",
           "missing",
           "owner_name",
@@ -4538,6 +4817,16 @@
               }
             ]
           },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "whatsapp_phone": {
             "anyOf": [
               {
@@ -4595,6 +4884,7 @@
           "is_demo",
           "areas",
           "photo",
+          "logo",
           "whatsapp_phone",
           "from_price_cents",
           "service",
@@ -4725,7 +5015,12 @@
             "title": "Is Demo"
           },
           "kind": {
-            "$ref": "#/components/schemas/CampaignKind"
+            "type": "string",
+            "enum": [
+              "ad",
+              "post"
+            ],
+            "title": "Kind"
           },
           "theme": {
             "$ref": "#/components/schemas/Theme"
@@ -4774,7 +5069,12 @@
             "$ref": "#/components/schemas/Channel"
           },
           "kind": {
-            "$ref": "#/components/schemas/CampaignKind",
+            "type": "string",
+            "enum": [
+              "ad",
+              "post"
+            ],
+            "title": "Kind",
             "default": "ad"
           },
           "theme": {
@@ -4839,7 +5139,12 @@
             "$ref": "#/components/schemas/Channel"
           },
           "kind": {
-            "$ref": "#/components/schemas/CampaignKind",
+            "type": "string",
+            "enum": [
+              "ad",
+              "post"
+            ],
+            "title": "Kind",
             "default": "ad"
           },
           "theme": {
@@ -4902,7 +5207,8 @@
         "type": "string",
         "enum": [
           "ad",
-          "post"
+          "post",
+          "link"
         ],
         "title": "CampaignKind"
       },
@@ -4915,6 +5221,10 @@
           "whatsapp_taps": {
             "type": "integer",
             "title": "Whatsapp Taps"
+          },
+          "booking_opens": {
+            "type": "integer",
+            "title": "Booking Opens"
           },
           "leads": {
             "type": "integer",
@@ -4937,7 +5247,12 @@
             "$ref": "#/components/schemas/Channel"
           },
           "kind": {
-            "$ref": "#/components/schemas/CampaignKind"
+            "type": "string",
+            "enum": [
+              "ad",
+              "post"
+            ],
+            "title": "Kind"
           },
           "theme": {
             "$ref": "#/components/schemas/Theme"
@@ -5061,6 +5376,7 @@
         "required": [
           "views",
           "whatsapp_taps",
+          "booking_opens",
           "leads",
           "bookings",
           "id",
@@ -5121,6 +5437,10 @@
             "type": "integer",
             "title": "Whatsapp Taps"
           },
+          "booking_opens": {
+            "type": "integer",
+            "title": "Booking Opens"
+          },
           "leads": {
             "type": "integer",
             "title": "Leads"
@@ -5159,6 +5479,7 @@
         "required": [
           "views",
           "whatsapp_taps",
+          "booking_opens",
           "leads",
           "bookings",
           "id",
@@ -5211,7 +5532,8 @@
           "facebook",
           "instagram",
           "qr",
-          "referral"
+          "referral",
+          "whatsapp"
         ],
         "title": "Channel",
         "description": "Where a campaign runs. Each value is also a LeadSource."
@@ -5399,6 +5721,10 @@
             ],
             "title": "Price Cents"
           },
+          "per_hour": {
+            "type": "boolean",
+            "title": "Per Hour"
+          },
           "callout_fee_cents": {
             "anyOf": [
               {
@@ -5482,6 +5808,7 @@
           "service_name",
           "price_type",
           "price_cents",
+          "per_hour",
           "callout_fee_cents",
           "starts_at",
           "ends_at",
@@ -6131,6 +6458,66 @@
         ],
         "title": "LeadStatusIn"
       },
+      "LinkOut": {
+        "properties": {
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "whatsapp_taps": {
+            "type": "integer",
+            "title": "Whatsapp Taps"
+          },
+          "booking_opens": {
+            "type": "integer",
+            "title": "Booking Opens"
+          },
+          "leads": {
+            "type": "integer",
+            "title": "Leads"
+          },
+          "bookings": {
+            "type": "integer",
+            "title": "Bookings"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "page_url": {
+            "type": "string",
+            "title": "Page Url"
+          },
+          "whatsapp_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "views",
+          "whatsapp_taps",
+          "booking_opens",
+          "leads",
+          "bookings",
+          "channel",
+          "code",
+          "page_url",
+          "whatsapp_url"
+        ],
+        "title": "LinkOut",
+        "description": "The owner's own link for one place, with everything it brought in so far."
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -6447,6 +6834,26 @@
             "type": "array",
             "title": "Photos"
           },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flyer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "registrations": {
             "items": {
               "$ref": "#/components/schemas/RegistrationOut"
@@ -6488,6 +6895,8 @@
           "services",
           "hours",
           "photos",
+          "logo",
+          "flyer",
           "registrations",
           "missing"
         ],
@@ -6572,6 +6981,10 @@
               }
             ],
             "title": "Price Cents"
+          },
+          "per_hour": {
+            "type": "boolean",
+            "title": "Per Hour"
           },
           "callout_fee_cents": {
             "anyOf": [
@@ -6662,6 +7075,7 @@
           "service_name",
           "price_type",
           "price_cents",
+          "per_hour",
           "callout_fee_cents",
           "starts_at",
           "ends_at",
@@ -6692,7 +7106,12 @@
             "$ref": "#/components/schemas/Channel"
           },
           "kind": {
-            "$ref": "#/components/schemas/CampaignKind"
+            "type": "string",
+            "enum": [
+              "ad",
+              "post"
+            ],
+            "title": "Kind"
           },
           "theme": {
             "$ref": "#/components/schemas/Theme"
@@ -7456,6 +7875,7 @@
           "support_office",
           "trade_body",
           "signage",
+          "own_page",
           "came_to_us"
         ],
         "title": "ProspectSource",
@@ -7545,6 +7965,26 @@
             "type": "array",
             "title": "Photos"
           },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flyer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "verified": {
             "items": {
               "$ref": "#/components/schemas/VerifiedOut"
@@ -7587,6 +8027,8 @@
           "other_jobs",
           "hours",
           "photos",
+          "logo",
+          "flyer",
           "verified",
           "rating",
           "reviews",
@@ -7817,6 +8259,10 @@
             "type": "integer",
             "title": "Whatsapp Taps"
           },
+          "booking_opens": {
+            "type": "integer",
+            "title": "Booking Opens"
+          },
           "leads": {
             "type": "integer",
             "title": "Leads"
@@ -7881,6 +8327,7 @@
         "required": [
           "views",
           "whatsapp_taps",
+          "booking_opens",
           "leads",
           "bookings",
           "id",
@@ -7932,6 +8379,10 @@
           "whatsapp_taps": {
             "type": "integer",
             "title": "Whatsapp Taps"
+          },
+          "booking_opens": {
+            "type": "integer",
+            "title": "Booking Opens"
           },
           "leads": {
             "type": "integer",
@@ -8001,6 +8452,7 @@
         "required": [
           "views",
           "whatsapp_taps",
+          "booking_opens",
           "leads",
           "bookings",
           "business_name",
@@ -8081,6 +8533,10 @@
             "type": "integer",
             "title": "Whatsapp Taps"
           },
+          "booking_opens": {
+            "type": "integer",
+            "title": "Booking Opens"
+          },
           "leads": {
             "type": "integer",
             "title": "Leads"
@@ -8132,6 +8588,7 @@
         "required": [
           "views",
           "whatsapp_taps",
+          "booking_opens",
           "leads",
           "bookings",
           "month",
@@ -8360,6 +8817,11 @@
             ],
             "title": "Price Cents"
           },
+          "per_hour": {
+            "type": "boolean",
+            "title": "Per Hour",
+            "default": false
+          },
           "callout_fee_cents": {
             "anyOf": [
               {
@@ -8380,6 +8842,11 @@
             "minimum": 15.0,
             "title": "Duration Minutes",
             "default": 60
+          },
+          "featured": {
+            "type": "boolean",
+            "title": "Featured",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -8427,6 +8894,10 @@
             ],
             "title": "Price Cents"
           },
+          "per_hour": {
+            "type": "boolean",
+            "title": "Per Hour"
+          },
           "callout_fee_cents": {
             "anyOf": [
               {
@@ -8441,6 +8912,20 @@
           "duration_minutes": {
             "type": "integer",
             "title": "Duration Minutes"
+          },
+          "featured": {
+            "type": "boolean",
+            "title": "Featured"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -8450,8 +8935,11 @@
           "name",
           "price_type",
           "price_cents",
+          "per_hour",
           "callout_fee_cents",
-          "duration_minutes"
+          "duration_minutes",
+          "featured",
+          "photo"
         ],
         "title": "ServiceOut"
       },

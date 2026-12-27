@@ -11,6 +11,8 @@ from app.models.marketing import CampaignKind, Channel, Theme
 from app.schemas.business import FromRow, PhotoOut, Strict
 from app.schemas.marketing import CampaignCounts, CampaignResult
 
+# An owner's own link has no approval, dates or money. See services/links.py.
+AdKind = Literal[CampaignKind.ad, CampaignKind.post]
 Rand = Annotated[int, Field(ge=0, le=100_000_000)]
 Count = Annotated[int, Field(ge=0, le=100_000_000)]
 Sentence = Annotated[str, StringConstraints(min_length=2, max_length=300)]
@@ -29,7 +31,7 @@ class CampaignState(StrEnum):
 class CampaignEdit(Strict):
     name: Annotated[str, StringConstraints(min_length=2, max_length=80)]
     channel: Channel
-    kind: CampaignKind = CampaignKind.ad
+    kind: AdKind = CampaignKind.ad
     theme: Theme = Theme.problem
     message: Annotated[str, StringConstraints(max_length=600)] = ""
     photo_id: uuid.UUID | None = None
@@ -70,7 +72,7 @@ class OwnerCampaignOut(FromRow):
     id: uuid.UUID
     name: str
     channel: Channel
-    kind: CampaignKind
+    kind: AdKind
     theme: Theme
     message: str
     photo: PhotoOut | None
@@ -121,7 +123,7 @@ class CalendarItem(FromRow):
     name: str
     business_name: str
     is_demo: bool
-    kind: CampaignKind
+    kind: AdKind
     theme: Theme
     channel: Channel
     starts_on: date

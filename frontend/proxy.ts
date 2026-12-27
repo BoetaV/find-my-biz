@@ -9,6 +9,15 @@ const ENGLISH_ONLY = /^\/(dashboard|admin)(\/|$)/;
  * "/pricing" shows app/en/pricing, and "/xh/pricing" is isiXhosa.
  */
 export function proxy(request: NextRequest) {
+  const response = route(request);
+  // The temporary address of a demo (see docs/demo.md) must never show up in a search engine.
+  if (request.headers.get("host")?.endsWith(".trycloudflare.com")) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return response;
+}
+
+function route(request: NextRequest) {
   const url = request.nextUrl.clone();
   const { language, rest } = splitPath(url.pathname);
   if (language === null) {

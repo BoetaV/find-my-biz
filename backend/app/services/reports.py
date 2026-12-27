@@ -76,6 +76,7 @@ async def _build(
         month=month,
         views=results.views,
         whatsapp_taps=results.whatsapp_taps,
+        booking_opens=results.booking_opens,
         leads=results.leads,
         bookings=results.bookings,
         ads=ads,

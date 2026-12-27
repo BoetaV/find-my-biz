@@ -54,13 +54,15 @@ def _card(
     service = next(
         (s for s in business.services if wanted and s.trade_service_id == wanted.id), None
     )
-    prices = [s.price_cents for s in business.services if s.price_cents is not None]
+    # A price per hour is not the price of a job, so "from" leaves it out.
+    prices = [s.price_cents for s in business.services if s.price_cents and not s.per_hour]
     return BusinessCard(
         slug=business.slug,
         name=business.name,
         is_demo=business.is_demo,
         areas=[a.name for a in business.areas],
         photo=PhotoOut.model_validate(business.photos[0]) if business.photos else None,
+        logo=PhotoOut.model_validate(business.logo) if business.logo else None,
         whatsapp_phone=business.whatsapp_phone,
         from_price_cents=min(prices, default=None),
         service=ServiceOut.model_validate(service) if service else None,

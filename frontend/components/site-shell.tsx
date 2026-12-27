@@ -39,7 +39,12 @@ export function SiteShell({ action, below, footer, wide, children }: Props) {
         </div>
       </header>
       {below}
-      <main id="content" className={wide ? "flex-1" : "container-page flex-1 py-8 md:py-12"}>
+      <main id="content" className={
+          wide
+            ? "flex-1"
+            : // A page marked .page-wide sets its own margins.
+              "container-page flex-1 py-8 has-[>.page-wide]:max-w-none has-[>.page-wide]:p-0 md:py-12"
+        }>
         {children}
       </main>
       {footer}

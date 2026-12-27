@@ -2,7 +2,7 @@
 API = docker compose exec -T api
 WEB = cd frontend && npm run -s
 
-.PHONY: up down migrate revision seed admin test test-api test-web e2e lint lint-api lint-web api-client translations emails
+.PHONY: demo demo-stop demo-clear up down migrate revision seed admin test test-api test-web e2e lint lint-api lint-web api-client translations emails
 
 up:
 	docker compose up -d --build --wait
@@ -31,8 +31,17 @@ test-web:
 	$(WEB) test
 
 # Browser tests against the running stack with demo data.
+e2e: export SEED_DEMO_PASSWORD ?= $(shell grep -E '^SEED_DEMO_PASSWORD=' .env | cut -d= -f2-)
 e2e:
 	$(WEB) test:e2e
+
+# Ivan's business on any phone, through a temporary public address. See docs/demo.md.
+demo:
+	bash scripts/demo.sh start
+demo-stop:
+	bash scripts/demo.sh stop
+demo-clear:
+	bash scripts/demo.sh clear
 
 lint: lint-api lint-web
 lint-api:

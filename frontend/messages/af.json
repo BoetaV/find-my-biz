@@ -189,7 +189,12 @@
     "newest": "Dit is die {count} nuutstes.",
     "bookService": "Bespreek: {service}",
     "other": "Is jou werk nie op die lys nie?",
-    "otherLink": "Beskryf dit en vra ’n kwotasie"
+    "otherLink": "Beskryf dit en vra ’n kwotasie",
+    "perHour": "{price} per uur",
+    "in": "{trades} in {areas}",
+    "moreServices": "Nog dienste",
+    "flyerAlt": "Pryslys van {name}",
+    "flyerOpen": "Maak die pryslys van {name} groter oop"
   },
   "Registration": {
     "electrical": "Geregistreerde elektriese kontrakteur",
@@ -354,7 +359,9 @@
       "fake": "Ons het hierdie resensie vir die publiek versteek omdat dit nie oor regte werk lyk te gaan nie."
     },
     "whatsappOn": "Ons stuur vir jou WhatsApp-boodskappe oor hierdie bespreking.",
-    "whatsappStop": "Stop WhatsApp-boodskappe"
+    "whatsappStop": "Stop WhatsApp-boodskappe",
+    "tellThem": "Wil jy seker wees hulle sien dit? Sê vir hulle op WhatsApp ook.",
+    "messageRequest": "Hallo {name}, ek het ’n bespreking op Khangela aangevra: {service}, {time}. Ref: {reference}"
   },
   "ReviewForm": {
     "rating": "Jou punt",

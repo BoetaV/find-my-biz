@@ -89,6 +89,8 @@ class SourceResult(FromRow):
 class CampaignCounts(FromRow):
     views: int
     whatsapp_taps: int
+    # How often somebody opened the booking form. Many of them do not send it.
+    booking_opens: int
     leads: int
     # Requests that the business confirmed. Never clicks or leads.
     bookings: int
@@ -101,6 +103,16 @@ class CampaignResult(CampaignCounts):
     channel: Channel
     starts_on: date
     ends_on: date
+
+
+class LinkOut(CampaignCounts):
+    """The owner's own link for one place, with everything it brought in so far."""
+
+    channel: Channel
+    code: str
+    # Both count where the visitor came from. The page, and straight into a WhatsApp chat.
+    page_url: str
+    whatsapp_url: str | None
 
 
 class ResultsOut(CampaignCounts):

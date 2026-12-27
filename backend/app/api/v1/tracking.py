@@ -15,11 +15,12 @@ from app.schemas.marketing import (
     LeadOut,
     LeadPage,
     LeadStatusIn,
+    LinkOut,
     ResultsOut,
     SearchIn,
 )
 from app.schemas.prospect import OverviewOut, ProspectIn, ProspectOut, ProspectPage
-from app.services import auth, leads, prospects, rate_limit, tracking
+from app.services import auth, leads, links, prospects, rate_limit, tracking
 
 router = APIRouter(tags=["tracking"])
 owner_router = APIRouter(prefix="/owner", tags=["owner"])
@@ -123,6 +124,21 @@ async def remove_lead(lead_id: uuid.UUID, owner: Owner, business: OwnBusiness, d
 @owner_router.get("/results", operation_id="getResults")
 async def get_results(business: OwnBusiness, db: Db, month: date | None = None) -> ResultsOut:
     return await leads.results(db, business, month)
+
+
+@owner_router.put("/links", operation_id="openLinks")
+async def open_links(business: OwnBusiness, db: Db) -> list[LinkOut]:
+    """Asking again gives the same links, with newer numbers."""
+    return await links.own_links(db, business)
+
+
+@owner_router.get("/links/qr.svg", operation_id="getQrCode", response_class=Response)
+async def get_qr_code(business: OwnBusiness, db: Db) -> Response:
+    return Response(
+        await links.qr_code(db, business),
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 # --- Admin ---

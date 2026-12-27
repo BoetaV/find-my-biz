@@ -160,6 +160,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/businesses/{slug}/share-image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Share Image */
+        get: operations["getShareImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sitemap": {
         parameters: {
             query?: never;
@@ -323,12 +340,48 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Add Photo
-         * @description The request body is the image file itself.
-         */
+        /** Add Photo */
         post: operations["addPhoto"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/pictures/{place}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Picture
+         * @description The logo or the price list. A new one takes the place of the old one.
+         */
+        put: operations["setPicture"];
+        post?: never;
+        /** Remove Picture */
+        delete: operations["removePicture"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/services/{service_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Service Picture */
+        put: operations["setServicePicture"];
+        post?: never;
+        /** Remove Service Picture */
+        delete: operations["removeServicePicture"];
         options?: never;
         head?: never;
         patch?: never;
@@ -634,6 +687,43 @@ export interface paths {
         };
         /** Get Results */
         get: operations["getResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Open Links
+         * @description Asking again gives the same links, with newer numbers.
+         */
+        put: operations["openLinks"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/links/qr.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Qr Code */
+        get: operations["getQrCode"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1382,6 +1472,8 @@ export interface components {
             hours: components["schemas"]["HoursOut"][];
             /** Photos */
             photos: components["schemas"]["PhotoOut"][];
+            logo: components["schemas"]["PhotoOut"] | null;
+            flyer: components["schemas"]["PhotoOut"] | null;
             /** Registrations */
             registrations: components["schemas"]["RegistrationOut"][];
             /** Missing */
@@ -1590,6 +1682,7 @@ export interface components {
             /** Areas */
             areas: string[];
             photo: components["schemas"]["PhotoOut"] | null;
+            logo: components["schemas"]["PhotoOut"] | null;
             /** Whatsapp Phone */
             whatsapp_phone: string | null;
             /** From Price Cents */
@@ -1645,7 +1738,11 @@ export interface components {
             business_name: string;
             /** Is Demo */
             is_demo: boolean;
-            kind: components["schemas"]["CampaignKind"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ad" | "post";
             theme: components["schemas"]["Theme"];
             channel: components["schemas"]["Channel"];
             /**
@@ -1665,8 +1762,12 @@ export interface components {
             /** Name */
             name: string;
             channel: components["schemas"]["Channel"];
-            /** @default ad */
-            kind: components["schemas"]["CampaignKind"];
+            /**
+             * Kind
+             * @default ad
+             * @enum {string}
+             */
+            kind: "ad" | "post";
             /** @default problem */
             theme: components["schemas"]["Theme"];
             /**
@@ -1697,8 +1798,12 @@ export interface components {
             /** Name */
             name: string;
             channel: components["schemas"]["Channel"];
-            /** @default ad */
-            kind: components["schemas"]["CampaignKind"];
+            /**
+             * Kind
+             * @default ad
+             * @enum {string}
+             */
+            kind: "ad" | "post";
             /** @default problem */
             theme: components["schemas"]["Theme"];
             /**
@@ -1733,13 +1838,15 @@ export interface components {
          * CampaignKind
          * @enum {string}
          */
-        CampaignKind: "ad" | "post";
+        CampaignKind: "ad" | "post" | "link";
         /** CampaignOut */
         CampaignOut: {
             /** Views */
             views: number;
             /** Whatsapp Taps */
             whatsapp_taps: number;
+            /** Booking Opens */
+            booking_opens: number;
             /** Leads */
             leads: number;
             /** Bookings */
@@ -1752,7 +1859,11 @@ export interface components {
             /** Name */
             name: string;
             channel: components["schemas"]["Channel"];
-            kind: components["schemas"]["CampaignKind"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ad" | "post";
             theme: components["schemas"]["Theme"];
             /** Message */
             message: string;
@@ -1813,6 +1924,8 @@ export interface components {
             views: number;
             /** Whatsapp Taps */
             whatsapp_taps: number;
+            /** Booking Opens */
+            booking_opens: number;
             /** Leads */
             leads: number;
             /** Bookings */
@@ -1859,7 +1972,7 @@ export interface components {
          * @description Where a campaign runs. Each value is also a LeadSource.
          * @enum {string}
          */
-        Channel: "facebook" | "instagram" | "qr" | "referral";
+        Channel: "facebook" | "instagram" | "qr" | "referral" | "whatsapp";
         /** CheckoutField */
         CheckoutField: {
             /** Name */
@@ -1927,6 +2040,8 @@ export interface components {
             price_type: components["schemas"]["PriceType"];
             /** Price Cents */
             price_cents: number | null;
+            /** Per Hour */
+            per_hour: boolean;
             /** Callout Fee Cents */
             callout_fee_cents: number | null;
             /**
@@ -2213,6 +2328,29 @@ export interface components {
             status: components["schemas"]["LeadStatus"];
             lost_reason?: components["schemas"]["LostReason"] | null;
         };
+        /**
+         * LinkOut
+         * @description The owner's own link for one place, with everything it brought in so far.
+         */
+        LinkOut: {
+            /** Views */
+            views: number;
+            /** Whatsapp Taps */
+            whatsapp_taps: number;
+            /** Booking Opens */
+            booking_opens: number;
+            /** Leads */
+            leads: number;
+            /** Bookings */
+            bookings: number;
+            channel: components["schemas"]["Channel"];
+            /** Code */
+            code: string;
+            /** Page Url */
+            page_url: string;
+            /** Whatsapp Url */
+            whatsapp_url: string | null;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -2320,6 +2458,8 @@ export interface components {
             hours: components["schemas"]["HoursOut"][];
             /** Photos */
             photos: components["schemas"]["PhotoOut"][];
+            logo: components["schemas"]["PhotoOut"] | null;
+            flyer: components["schemas"]["PhotoOut"] | null;
             /** Registrations */
             registrations: components["schemas"]["RegistrationOut"][];
             /** Missing */
@@ -2350,6 +2490,8 @@ export interface components {
             price_type: components["schemas"]["PriceType"];
             /** Price Cents */
             price_cents: number | null;
+            /** Per Hour */
+            per_hour: boolean;
             /** Callout Fee Cents */
             callout_fee_cents: number | null;
             /**
@@ -2400,7 +2542,11 @@ export interface components {
             /** Name */
             name: string;
             channel: components["schemas"]["Channel"];
-            kind: components["schemas"]["CampaignKind"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ad" | "post";
             theme: components["schemas"]["Theme"];
             /** Message */
             message: string;
@@ -2704,7 +2850,7 @@ export interface components {
          * @description Lawful ways to find a business. Scraped or bought lists have no value here on purpose.
          * @enum {string}
          */
-        ProspectSource: "referral" | "walk_in" | "supplier" | "chamber" | "support_office" | "trade_body" | "signage" | "came_to_us";
+        ProspectSource: "referral" | "walk_in" | "supplier" | "chamber" | "support_office" | "trade_body" | "signage" | "own_page" | "came_to_us";
         /**
          * ProspectStage
          * @enum {string}
@@ -2734,6 +2880,8 @@ export interface components {
             hours: components["schemas"]["HoursOut"][];
             /** Photos */
             photos: components["schemas"]["PhotoOut"][];
+            logo: components["schemas"]["PhotoOut"] | null;
+            flyer: components["schemas"]["PhotoOut"] | null;
             /** Verified */
             verified: components["schemas"]["VerifiedOut"][];
             rating: components["schemas"]["RatingOut"] | null;
@@ -2833,6 +2981,8 @@ export interface components {
             views: number;
             /** Whatsapp Taps */
             whatsapp_taps: number;
+            /** Booking Opens */
+            booking_opens: number;
             /** Leads */
             leads: number;
             /** Bookings */
@@ -2881,6 +3031,8 @@ export interface components {
             views: number;
             /** Whatsapp Taps */
             whatsapp_taps: number;
+            /** Booking Opens */
+            booking_opens: number;
             /** Leads */
             leads: number;
             /** Bookings */
@@ -2940,6 +3092,8 @@ export interface components {
             views: number;
             /** Whatsapp Taps */
             whatsapp_taps: number;
+            /** Booking Opens */
+            booking_opens: number;
             /** Leads */
             leads: number;
             /** Bookings */
@@ -3030,6 +3184,11 @@ export interface components {
             price_type: components["schemas"]["PriceType"];
             /** Price Cents */
             price_cents?: number | null;
+            /**
+             * Per Hour
+             * @default false
+             */
+            per_hour: boolean;
             /** Callout Fee Cents */
             callout_fee_cents?: number | null;
             /**
@@ -3037,6 +3196,11 @@ export interface components {
              * @default 60
              */
             duration_minutes: number;
+            /**
+             * Featured
+             * @default false
+             */
+            featured: boolean;
         };
         /** ServiceOut */
         ServiceOut: {
@@ -3052,10 +3216,15 @@ export interface components {
             price_type: components["schemas"]["PriceType"];
             /** Price Cents */
             price_cents: number | null;
+            /** Per Hour */
+            per_hour: boolean;
             /** Callout Fee Cents */
             callout_fee_cents: number | null;
             /** Duration Minutes */
             duration_minutes: number;
+            /** Featured */
+            featured: boolean;
+            photo: components["schemas"]["PhotoOut"] | null;
         };
         /** SitemapBusiness */
         SitemapBusiness: {
@@ -3559,6 +3728,35 @@ export interface operations {
             };
         };
     };
+    getShareImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getSitemap: {
         parameters: {
             query?: never;
@@ -3870,6 +4068,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PhotoOut"];
+                };
+            };
+        };
+    };
+    setPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place: "logo" | "flyer";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/*": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removePicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place: "logo" | "flyer";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setServicePicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/*": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    removeServicePicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -4503,6 +4829,44 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    openLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkOut"][];
+                };
+            };
+        };
+    };
+    getQrCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

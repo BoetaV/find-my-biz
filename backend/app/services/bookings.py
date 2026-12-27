@@ -82,7 +82,10 @@ async def _bookable(
     if business and service_id is None and business.other_jobs and business.services:
         # Not a row of its own, so it is never saved.
         return business, Service(
-            name=OTHER_JOB, price_type="quote", duration_minutes=OTHER_JOB_MINUTES
+            name=OTHER_JOB,
+            price_type="quote",
+            per_hour=False,
+            duration_minutes=OTHER_JOB_MINUTES,
         )
     if business and service_id:
         for service in business.services:
@@ -244,6 +247,7 @@ async def request_booking(
         service_name=service.name,
         price_type=service.price_type,
         price_cents=service.price_cents,
+        per_hour=service.per_hour,
         callout_fee_cents=service.callout_fee_cents,
         customer_name=data.name,
         customer_phone=data.phone,

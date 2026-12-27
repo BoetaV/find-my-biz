@@ -189,7 +189,12 @@
     "newest": "Ezi zezona zintsha zi-{count}.",
     "bookService": "Bhukisha: {service}",
     "other": "Umsebenzi wakho awukho kuluhlu?",
-    "otherLink": "Wuchaze uze ucele ixabiso"
+    "otherLink": "Wuchaze uze ucele ixabiso",
+    "perHour": "{price} ngeyure",
+    "in": "{trades}: {areas}",
+    "moreServices": "Ezinye iinkonzo",
+    "flyerAlt": "Uluhlu lwamaxabiso: {name}",
+    "flyerOpen": "Vula uluhlu lwamaxabiso ngobukhulu: {name}"
   },
   "Registration": {
     "electrical": "Ikontraka yombane ebhalisiweyo",
@@ -354,7 +359,9 @@
       "fake": "Olu luvo silufihlile kuluntu kuba akubonakali ngathi lumalunga nomsebenzi wokwenyani."
     },
     "whatsappOn": "Sikuthumelela imiyalezo ye-WhatsApp malunga noku kubhukisha.",
-    "whatsappStop": "Misa imiyalezo ye-WhatsApp"
+    "whatsappStop": "Misa imiyalezo ye-WhatsApp",
+    "tellThem": "Ufuna ukuqiniseka ukuba basibonile? Baxelele nangoWhatsApp.",
+    "messageRequest": "Molo {name}, ndikuthumelele isicelo sokubhukisha kwiKhangela: {service}, {time}. Ref: {reference}"
   },
   "ReviewForm": {
     "rating": "Amanqaku akho",

@@ -4,10 +4,14 @@ import { formatRand } from "@/lib/format";
 
 type Service = components["schemas"]["ServiceOut"];
 
-export function Price({ price_type, price_cents }: Pick<Service, "price_type" | "price_cents">) {
+type PriceProps = Pick<Service, "price_type" | "price_cents" | "per_hour">;
+
+export function Price({ price_type, price_cents, per_hour }: PriceProps) {
   const t = useTranslations("Profile");
   if (price_cents === null) return t("quote");
-  const amount = formatRand(price_cents);
+  const amount = per_hour
+    ? t("perHour", { price: formatRand(price_cents) })
+    : formatRand(price_cents);
   return price_type === "from" ? t("from", { price: amount }) : amount;
 }
 

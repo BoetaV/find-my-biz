@@ -21,6 +21,7 @@ from app.models import (
     CampaignStatus,
     Job,
     Photo,
+    PhotoKind,
     User,
 )
 from app.schemas.promotion import (
@@ -42,6 +43,8 @@ from app.services.businesses import NotFoundError, RuleError
 S = CampaignStatus
 # A week can cross into the next month, by up to six days.
 _WEEK = timedelta(days=6)
+# The owner's own links need no approval, dates or money, so they are not in these lists.
+_ads = Campaign.kind != CampaignKind.link
 _loaded = (joinedload(Campaign.business), joinedload(Campaign.photo))
 
 
@@ -134,7 +137,7 @@ async def get(db: AsyncSession, campaign_id: uuid.UUID) -> CampaignOut:
     fresh = await db.scalar(
         select(Campaign)
         .options(*_loaded)
-        .where(Campaign.id == campaign_id)
+        .where(Campaign.id == campaign_id, _ads)
         .execution_options(populate_existing=True)
     )
     if fresh is None:
@@ -145,7 +148,7 @@ async def get(db: AsyncSession, campaign_id: uuid.UUID) -> CampaignOut:
 async def _locked(
     db: AsyncSession, campaign_id: uuid.UUID, business: Business | None = None
 ) -> Campaign:
-    query = select(Campaign).options(*_loaded).where(Campaign.id == campaign_id)
+    query = select(Campaign).options(*_loaded).where(Campaign.id == campaign_id, _ads)
     if business:
         query = query.where(Campaign.business_id == business.id)
     campaign: Campaign | None = await db.scalar(
@@ -166,7 +169,7 @@ async def list_campaigns(
     limit: int,
     offset: int,
 ) -> CampaignPage:
-    where = []
+    where = [_ads]
     if status:
         where.append(Campaign.status == status)
     if business_id:
@@ -186,7 +189,11 @@ async def list_campaigns(
 async def _check_photo(db: AsyncSession, business_id: uuid.UUID, data: CampaignEdit) -> None:
     """Only the business's own photos: never a stock photo passed off as their work."""
     if data.photo_id and not await db.scalar(
-        select(Photo.id).where(Photo.id == data.photo_id, Photo.business_id == business_id)
+        select(Photo.id).where(
+            Photo.id == data.photo_id,
+            Photo.business_id == business_id,
+            Photo.kind == PhotoKind.work,
+        )
     ):
         raise RuleError("Choose one of this business's own photos")
 
@@ -296,6 +303,7 @@ async def calendar(db: AsyncSession, month: date | None) -> list[CalendarItem]:
             Campaign.starts_on < next_month(first) + _WEEK,
             Campaign.ends_on >= first - _WEEK,
             Campaign.status != S.stopped,
+            _ads,
         )
         .order_by(Campaign.starts_on, Campaign.name)
         .limit(1000)
@@ -324,6 +332,7 @@ async def list_for_owner(db: AsyncSession, business: Business) -> list[OwnerCamp
         .options(joinedload(Campaign.photo))
         .where(
             Campaign.business_id == business.id,
+            _ads,
             or_(Campaign.sent_at.is_not(None), Campaign.approved_at.is_not(None)),
         )
         .order_by((Campaign.status == S.sent).desc(), Campaign.starts_on.desc())

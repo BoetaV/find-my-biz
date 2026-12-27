@@ -260,7 +260,12 @@
     "newest": "These are the {count} newest.",
     "bookService": "Book: {service}",
     "other": "Is your job not in the list?",
-    "otherLink": "Describe it and ask for a quote"
+    "otherLink": "Describe it and ask for a quote",
+    "perHour": "{price} an hour",
+    "in": "{trades} in {areas}",
+    "moreServices": "More services",
+    "flyerAlt": "Price list of {name}",
+    "flyerOpen": "Open the price list of {name}, larger"
   },
   "Registration": {
     "electrical": "Registered electrical contractor",
@@ -362,7 +367,10 @@
     "servicesFirst": "Choose your trade first. Its list of jobs then shows here.",
     "listOf": "Jobs for {trade}",
     "otherJobs": "Customers may also ask for something else",
-    "otherJobsHint": "They describe the job and ask for a quote. We keep one hour free for it."
+    "otherJobsHint": "They describe the job and ask for a quote. We keep one hour free for it.",
+    "perHour": "This is what I charge for one hour",
+    "featured": "Show this one large at the top of my page",
+    "featuredHint": "Works once you add a picture of it on your dashboard. Choose one service only."
   },
   "Book": {
     "title": "Book {name}",
@@ -460,7 +468,9 @@
       "fake": "We hid this review from the public because it does not seem to be about a real job."
     },
     "whatsappOn": "We send you WhatsApp messages about this booking.",
-    "whatsappStop": "Stop WhatsApp messages"
+    "whatsappStop": "Stop WhatsApp messages",
+    "tellThem": "Do you want to be sure they see it? Tell them on WhatsApp too.",
+    "messageRequest": "Hi {name}, I sent you a booking request on Khangela: {service}, {time}. Ref: {reference}"
   },
   "Overview": {
     "heading": "Bookings today",
@@ -475,7 +485,8 @@
     "ads": "Ads and posts",
     "reports": "Reports",
     "billing": "Plan and invoices",
-    "reviews": "Reviews"
+    "reviews": "Reviews",
+    "links": "Your links and QR code"
   },
   "Bookings": {
     "title": "Bookings",
@@ -655,11 +666,12 @@
     "bookings": "Confirmed bookings",
     "explain": "A tap means someone opened a WhatsApp chat. It is not a lead until you add it, and not a booking until you confirm one.",
     "sourceLine": "{leads, plural, one {# lead} other {# leads}}, {bookings, plural, one {# confirmed booking} other {# confirmed bookings}}",
-    "ads": "Your ads and posts this month",
-    "adLine": "{views, plural, one {# page view} other {# page views}}, {taps, plural, one {# WhatsApp tap} other {# WhatsApp taps}}, {leads, plural, one {# lead} other {# leads}}, {bookings, plural, one {# confirmed booking} other {# confirmed bookings}}",
+    "ads": "Your ads, posts and links this month",
+    "adLine": "{views, plural, one {# page view} other {# page views}}, {taps, plural, one {# WhatsApp tap} other {# WhatsApp taps}}, {opens, plural, one {# booking form opened} other {# booking forms opened}}, {leads, plural, one {# lead} other {# leads}}, {bookings, plural, one {# confirmed booking} other {# confirmed bookings}}",
     "reply": "You usually answer within {time} (last 30 days, {count, plural, one {# lead} other {# leads}}).",
     "minutes": "{count, plural, one {# minute} other {# minutes}}",
-    "hours": "{count, plural, one {# hour} other {# hours}}"
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "booking_opens": "Booking forms opened"
   },
   "AdminNav": {
     "label": "Admin pages",
@@ -811,6 +823,7 @@
       "support_office": "SMME support office",
       "trade_body": "Trade body",
       "signage": "Sign or vehicle branding",
+      "own_page": "Their own website or page",
       "came_to_us": "They came to us"
     },
     "consents": {
@@ -1261,5 +1274,53 @@
       "title": "Your personal information",
       "text": "Ask us what we have about you, or ask us to correct or delete it. Correcting and deleting cost nothing, and we answer within 30 days."
     }
+  },
+  "Pictures": {
+    "heading": "Logo and pictures",
+    "hint": "These show what you offer. They are not shown as photos of your work. Use only pictures that you may use.",
+    "logo": "Your logo",
+    "flyer": "Your price list or advert",
+    "service": "Picture of: {name}",
+    "none": "No picture yet",
+    "add": "Add",
+    "replace": "Replace",
+    "remove": "Remove",
+    "adding": "Adding…",
+    "addLabel": "Add picture: {what}",
+    "replaceLabel": "Replace picture: {what}",
+    "removeLabel": "Remove picture: {what}",
+    "clear": "A PNG with a clear background looks best."
+  },
+  "Links": {
+    "title": "Your links and QR code",
+    "back": "Back to dashboard",
+    "loading": "Loading your links…",
+    "intro": "Use a different link in each place. Then you see which place brings you customers.",
+    "notLive": "Your links appear here once your listing is live.",
+    "channels": {
+      "facebook": {
+        "title": "Facebook page",
+        "how": "On your Facebook page, add an action button, choose Contact us or Learn more, and paste this link. Facebook's own Book now button does not accept your link. Also put it in your posts."
+      },
+      "whatsapp": {
+        "title": "WhatsApp groups and status",
+        "how": "Send this link in groups you belong to, or put it on your status. It opens your page with a picture."
+      },
+      "qr": {
+        "title": "QR code",
+        "how": "Print it on your price list, your vehicle or your invoices. People point their phone camera at it."
+      }
+    },
+    "page": "Link to your page",
+    "chat": "Link straight into a WhatsApp chat with you",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyLabel": "Copy: {label}",
+    "share": "Share on WhatsApp",
+    "shareText": "See our services and prices, and book a time: {link}",
+    "download": "Download QR code",
+    "qrAlt": "QR code that opens your page",
+    "soFar": "So far:",
+    "local": "These links only work on this computer. Start the demo to get links that work on any phone. See docs/demo.md."
   }
 }

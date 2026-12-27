@@ -7,6 +7,7 @@ import { BookingsOverview } from "@/components/bookings-overview";
 import { BusinessSummary } from "@/components/business-summary";
 import { MonthResults } from "@/components/month-results";
 import { PhotoManager } from "@/components/photo-manager";
+import { PictureManager } from "@/components/picture-manager";
 import { SubmitListing } from "@/components/submit-listing";
 import { buttonVariants } from "@/components/ui/button";
 import { getOverview, getOwnBusiness, requireRole } from "@/lib/api/server";
@@ -86,6 +87,7 @@ async function OwnBusiness() {
           >
             {t("edit")}
           </Link>
+          <PictureManager business={business} />
           <PhotoManager photos={business.photos} />
         </>
       ) : (

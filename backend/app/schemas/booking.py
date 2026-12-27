@@ -48,6 +48,7 @@ class _BookingFields(FromRow):
     service_name: str
     price_type: PriceType
     price_cents: int | None
+    per_hour: bool
     callout_fee_cents: int | None
     starts_at: datetime
     ends_at: datetime

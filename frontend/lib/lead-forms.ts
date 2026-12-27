@@ -13,7 +13,7 @@ export const LOST_REASONS = [
 ] as const;
 /** What an owner can choose. The booking form and ads fill in the others. */
 export const LEAD_SOURCES = ["whatsapp", "call", "referral", "direct"] as const;
-export const CHANNELS = ["facebook", "instagram", "qr", "referral"] as const;
+export const CHANNELS = ["facebook", "instagram", "qr", "referral", "whatsapp"] as const;
 export const KINDS = ["ad", "post"] as const;
 export const THEMES = ["problem", "finished_job", "offer", "team", "tip"] as const;
 
@@ -38,6 +38,7 @@ export const PROSPECT_SOURCES = [
   "support_office",
   "trade_body",
   "signage",
+  "own_page",
   "came_to_us",
 ] as const;
 export const CONSENTS = ["unknown", "asked", "given", "refused"] as const;

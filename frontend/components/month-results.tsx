@@ -3,7 +3,7 @@ import type { components } from "@/lib/api/schema";
 
 type Results = components["schemas"]["ResultsOut"];
 
-const COUNTS = ["views", "whatsapp_taps", "leads", "bookings"] as const;
+const COUNTS = ["views", "whatsapp_taps", "booking_opens", "leads", "bookings"] as const;
 
 /** Clicks, leads and bookings always stand apart: a tap is not a booking. */
 export function MonthResults({ results }: { results: Results }) {
@@ -18,7 +18,7 @@ export function MonthResults({ results }: { results: Results }) {
           month: format.dateTime(new Date(`${results.month}T12:00:00Z`), { month: "long" }),
         })}
       </h2>
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         {COUNTS.map((key) => (
           <div key={key} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-muted-foreground">{t(key)}</dt>
@@ -52,6 +52,7 @@ export function MonthResults({ results }: { results: Results }) {
                   {t("adLine", {
                     views: ad.views,
                     taps: ad.whatsapp_taps,
+                    opens: ad.booking_opens,
                     leads: ad.leads,
                     bookings: ad.bookings,
                   })}

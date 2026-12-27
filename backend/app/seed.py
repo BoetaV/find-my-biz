@@ -4,12 +4,12 @@ import asyncio
 import os
 from datetime import time
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import get_engine, get_sessionmaker
-from app.core.security import hash_password
+from app.core.security import hash_password, verify_password
 from app.core.text import slugify
 from app.models import (
     AvailabilityRule,
@@ -21,6 +21,7 @@ from app.models import (
     TradeCategory,
     TradeService,
     User,
+    UserSession,
 )
 from app.seed_data import DEMO_BUSINESSES, DISTRICTS, PROVINCE, SERVICES, TRADES
 
@@ -80,7 +81,7 @@ async def seed_places(db: AsyncSession) -> None:
                 await _place(db, f"{town.slug}-{slugify(suburb)}", suburb, "suburb", town, [])
 
 
-async def _demo_user(db: AsyncSession, email: str, name: str, role: Role, password: str) -> User:
+async def demo_user(db: AsyncSession, email: str, name: str, role: Role, password: str) -> User:
     user = await db.scalar(select(User).where(User.email == email))
     if user is None:
         user = User(
@@ -92,14 +93,18 @@ async def _demo_user(db: AsyncSession, email: str, name: str, role: Role, passwo
         )
         db.add(user)
         await db.flush()
+    elif not verify_password(password, user.password_hash):
+        # The password in .env has changed. Whoever still knows the old one is signed out.
+        user.password_hash = hash_password(password)
+        await db.execute(delete(UserSession).where(UserSession.user_id == user.id))
     return user
 
 
 async def seed_demo(db: AsyncSession, password: str) -> None:
-    await _demo_user(db, "admin@demo.example", "Demo Admin", Role.admin, password)
+    await demo_user(db, "admin@demo.example", "Demo Admin", Role.admin, password)
     for number, demo in enumerate(DEMO_BUSINESSES, start=1):
         name, trades, places, status, services = demo
-        owner = await _demo_user(
+        owner = await demo_user(
             db, f"owner{number}@demo.example", f"Demo Owner {number}", Role.owner, password
         )
         business = await db.scalar(select(Business).where(Business.owner_id == owner.id))

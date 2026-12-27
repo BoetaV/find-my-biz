@@ -64,6 +64,7 @@ class Booking(IdMixin, TimestampMixin, Base):
     service_name: Mapped[str] = mapped_column(String(80))
     price_type: Mapped[str] = mapped_column(String(8))
     price_cents: Mapped[int | None]
+    per_hour: Mapped[bool] = mapped_column(default=False, server_default="false")
     callout_fee_cents: Mapped[int | None]
 
     reference: Mapped[str] = mapped_column(String(8), unique=True, default=new_reference)

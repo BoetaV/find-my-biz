@@ -32,6 +32,11 @@ Browser tests create a few accounts, and sign-ups are limited to 10 per address 
 To run backend tests faster, give each part its own database, for example
 `TEST_DATABASE_NAME=khangela_test_a pytest tests/test_auth.py`.
 
+## Show it to someone
+
+`make demo` adds Ivan's business and gives it a temporary public address that works on any phone.
+The steps, and what to show, are in [docs/demo.md](docs/demo.md).
+
 ## Production notes
 
 - Set `ENVIRONMENT=production`, `ALLOWED_ORIGINS`, `SITE_URL` and a strong `POSTGRES_PASSWORD`.

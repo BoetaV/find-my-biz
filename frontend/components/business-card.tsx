@@ -29,6 +29,13 @@ export function BusinessCard({ business }: { business: components["schemas"]["Bu
           sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
           className="aspect-video w-full object-cover"
         />
+      ) : business.logo ? (
+        <Photo
+          photo={business.logo}
+          alt=""
+          sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
+          className="aspect-video w-full object-contain p-6"
+        />
       ) : (
         <div className="grid aspect-video place-items-center bg-muted text-sm text-muted-foreground">
           {t("noPhoto")}

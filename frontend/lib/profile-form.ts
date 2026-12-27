@@ -36,7 +36,9 @@ export const profileSchema = z
             name: z.string().trim().min(2, "serviceName").max(80, "serviceName"),
             price_type: z.enum(["fixed", "from", "quote"]),
             price: amount,
+            per_hour: z.boolean(),
             duration: z.string(),
+            featured: z.boolean(),
             callout: amount.refine((value) => !value || parseRand(value) !== null, "callout"),
           })
           .refine((s) => s.price_type === "quote" || (parseRand(s.price) ?? 0) > 0, {
@@ -78,7 +80,9 @@ export const emptyService = {
   name: "",
   price_type: "from",
   price: "",
+  per_hour: false,
   duration: "60",
+  featured: false,
   callout: "",
 } satisfies ProfileValues["services"][number];
 
@@ -100,7 +104,9 @@ export function toFormValues(business: Business | null): ProfileValues {
         name: service.name,
         price_type: service.price_type,
         price: centsToInput(service.price_cents),
+        per_hour: service.per_hour,
         duration: String(service.duration_minutes),
+        featured: service.featured,
         callout: centsToInput(service.callout_fee_cents),
       })) ?? [],
     at_once: String(business?.bookings_at_once ?? 1),
@@ -136,7 +142,9 @@ export function toRequestBody(values: ProfileValues): ProfileBody {
       name: service.name,
       price_type: service.price_type,
       price_cents: service.price_type === "quote" ? null : parseRand(service.price),
+      per_hour: service.price_type !== "quote" && service.per_hour,
       duration_minutes: Number(service.duration),
+      featured: service.featured,
       callout_fee_cents: service.callout ? parseRand(service.callout) : null,
     })),
     bookings_at_once: Number(values.at_once),
