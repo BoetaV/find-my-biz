@@ -13,7 +13,7 @@ import { api } from "@/lib/api/client";
 import { loginSchema, registerSchema } from "@/lib/validation";
 import type messages from "@/messages/en.json";
 
-type ErrorKey = keyof (typeof messages)["Form"]["errors"];
+export type ErrorKey = keyof (typeof messages)["Form"]["errors"];
 
 function useAuthSubmit() {
   const router = useRouter();
@@ -43,12 +43,12 @@ function useAuthSubmit() {
   return { error, submit };
 }
 
-function useFieldMessage() {
+export function useFieldMessage() {
   const t = useTranslations("Form.errors");
   return (key?: string) => key && t(key as ErrorKey);
 }
 
-function FormError({ message }: { message?: string }) {
+export function FormError({ message }: { message?: string }) {
   return (
     <div role="alert">
       {message && (

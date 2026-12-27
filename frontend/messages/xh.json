@@ -106,15 +106,36 @@
       "emailTaken": "Loo imeyile sele ineakhawunti. Endaweni yoko ngena.",
       "tooMany": "Uzame kaninzi. Nceda ulinde imizuzu embalwa uze uzame kwakhona.",
       "network": "Asikwazanga ukufikelela kwiKhangela. Jonga uqhagamshelwano lwakho uze uzame kwakhona.",
-      "generic": "Ayiphumelelanga loo nto. Nceda uzame kwakhona."
-    }
+      "generic": "Ayiphumelelanga loo nto. Nceda uzame kwakhona.",
+      "badLink": "Eli khonkco alisasebenzi. Cela elitsha."
+    },
+    "newPassword": "Iphasiwedi entsha"
   },
   "Login": {
     "heading": "Ngena",
     "submit": "Ngena",
     "submitting": "Uyangena…",
     "switch": "Umtsha kwiKhangela?",
-    "switchLink": "Yenza iakhawunti"
+    "switchLink": "Yenza iakhawunti",
+    "forgot": "Ulibele iphasiwedi yakho?"
+  },
+  "ForgotPassword": {
+    "heading": "Ulibele iphasiwedi yakho?",
+    "intro": "Faka i-imeyile yeakhawunti yakho. Siza kukuthumelela ikhonkco lokukhetha iphasiwedi entsha.",
+    "submit": "Thumela ikhonkco",
+    "submitting": "Iyathunyelwa…",
+    "sent": "Jonga i-imeyile yakho",
+    "sentText": "Ukuba le dilesi ineakhawunti, uza kufumana i-imeyile kwimizuzu embalwa. Ikhonkco lisebenza iyure enye. Jonga nakwifolda yespam.",
+    "back": "Buyela ekungeneni"
+  },
+  "ResetPassword": {
+    "heading": "Khetha iphasiwedi entsha",
+    "submit": "Gcina iphasiwedi",
+    "submitting": "Iyagcinwa…",
+    "done": "Iphasiwedi yakho igciniwe",
+    "doneText": "Sizikhuphile zonke izixhobo zakho. Ngena ngephasiwedi yakho entsha.",
+    "login": "Ngena",
+    "again": "Cela ikhonkco elitsha"
   },
   "Register": {
     "heading": "Yenza iakhawunti yeshishini lakho",

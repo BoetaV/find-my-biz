@@ -37,6 +37,27 @@ def build(kind: str, booking: Booking) -> Email | None:
     return _to_customer(kind, booking) if booking.customer_email else None
 
 
+def password_link(token: str, email: str) -> Email:
+    # The token stands after the #, so browsers never send it to a server or write it in a log.
+    return Email(
+        email,
+        "Choose a new password for Khangela",
+        "You asked to choose a new password. Open this link within one hour. It works once.\n\n"
+        f"{_site()}/reset-password#{token}\n\n"
+        "Was this not you? Then ignore this email. Your password stays the same.\n",
+    )
+
+
+def password_changed(email: str) -> Email:
+    return Email(
+        email,
+        "Your Khangela password was changed",
+        "Your password was changed and all your devices were logged out. "
+        f"Log in with the new password: {_site()}/login\n\n"
+        f"Was this not you? Choose a new password at once: {_site()}/forgot-password\n",
+    )
+
+
 def lead_waiting(lead: Lead, owner_email: str) -> Email | None:
     """Reminds the owner of a customer who has waited an hour. Has no customer details."""
     if lead.status != LeadStatus.new:

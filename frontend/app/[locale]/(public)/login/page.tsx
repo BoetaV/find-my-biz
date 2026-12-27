@@ -14,6 +14,12 @@ export default function LoginPage() {
     <div className="mx-auto grid max-w-md gap-6">
       <h1 className="text-3xl">{t("heading")}</h1>
       <LoginForm />
+      <Link
+        href="/forgot-password"
+        className="inline-flex min-h-11 items-center justify-self-start text-primary underline"
+      >
+        {t("forgot")}
+      </Link>
       <p>
         {t("switch")}{" "}
         <Link href="/register" className="inline-flex min-h-11 items-center text-primary underline">

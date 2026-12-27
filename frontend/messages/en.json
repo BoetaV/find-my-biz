@@ -102,15 +102,36 @@
       "emailTaken": "That email already has an account. Log in instead.",
       "tooMany": "Too many attempts. Please wait a few minutes and try again.",
       "network": "We could not reach Khangela. Check your connection and try again.",
-      "generic": "That did not work. Please try again."
-    }
+      "generic": "That did not work. Please try again.",
+      "badLink": "This link no longer works. Ask for a new one."
+    },
+    "newPassword": "New password"
   },
   "Login": {
     "heading": "Log in",
     "submit": "Log in",
     "submitting": "Logging in…",
     "switch": "New to Khangela?",
-    "switchLink": "Create an account"
+    "switchLink": "Create an account",
+    "forgot": "Forgot your password?"
+  },
+  "ForgotPassword": {
+    "heading": "Forgot your password?",
+    "intro": "Give the email address of your account. We send you a link to choose a new password.",
+    "submit": "Send the link",
+    "submitting": "Sending…",
+    "sent": "Check your email",
+    "sentText": "If this address has an account, you get an email within a few minutes. The link works for one hour. Also look in your spam folder.",
+    "back": "Back to log in"
+  },
+  "ResetPassword": {
+    "heading": "Choose a new password",
+    "submit": "Save password",
+    "submitting": "Saving…",
+    "done": "Your password is saved",
+    "doneText": "We logged out all your devices. Log in with your new password.",
+    "login": "Log in",
+    "again": "Ask for a new link"
   },
   "Register": {
     "heading": "Create your business account",

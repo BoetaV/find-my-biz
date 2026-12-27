@@ -46,7 +46,7 @@ from app.models.messaging import Consent, MessageStatus, WhatsappMessage
 from app.models.prospect import Prospect, ProspectConsent, ProspectStage, SearchMiss
 from app.models.review import HiddenFor, Review
 from app.models.system import AuditLog, RateLimit
-from app.models.user import Role, User, UserSession
+from app.models.user import PasswordReset, Role, User, UserSession
 
 __all__ = [
     "PLANS",
@@ -76,6 +76,7 @@ __all__ = [
     "LeadStatus",
     "LostReason",
     "MessageStatus",
+    "PasswordReset",
     "Payment",
     "PaymentMethod",
     "PaymentProblem",

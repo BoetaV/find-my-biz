@@ -8,6 +8,8 @@ for (const width of [360, 768, 1280]) {
       "/",
       "/login",
       "/register",
+      "/forgot-password",
+      "/reset-password",
       "/pricing",
       "/privacy",
       "/terms",
@@ -94,4 +96,21 @@ test("the privacy notice, terms and contact page are one tap away", async ({ pag
   for (const path of ["/privacy", "/terms", "/contact"]) {
     expect(await (await page.request.get(path)).text()).toContain('content="noindex, follow"');
   }
+});
+
+test("a forgotten password can be replaced through a link", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Forgot your password?" }).click();
+  await expect(page.getByRole("heading", { name: "Forgot your password?" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Email" }).fill(`nobody-${Date.now()}@example.com`);
+  await page.getByRole("button", { name: "Send the link" }).click();
+  // The same answer for every address.
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+
+  await page.goto("/reset-password#an-old-link-that-was-used");
+  await page.getByLabel("New password").fill("a-brand-new-password");
+  await page.getByRole("button", { name: "Save password" }).click();
+  await expect(page.getByText("This link no longer works. Ask for a new one.")).toBeVisible();
+  await page.getByRole("link", { name: "Ask for a new link" }).click();
+  await expect(page).toHaveURL("/forgot-password");
 });

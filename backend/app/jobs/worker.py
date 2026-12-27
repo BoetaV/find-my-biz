@@ -23,18 +23,21 @@ from app.models import (
     Invoice,
     Job,
     Lead,
+    PasswordReset,
     Report,
     Review,
     User,
     UserSession,
 )
-from app.services import billing, prospects, whatsapp
+from app.services import auth, billing, prospects, whatsapp
 from app.services.notifications import (
     Email,
     ad_waiting,
     build,
     invoice_news,
     lead_waiting,
+    password_changed,
+    password_link,
     report_ready,
     review_news,
 )
@@ -59,6 +62,13 @@ async def _with_owner(db: AsyncSession, model: Any, key: uuid.UUID) -> Any:
 
 
 async def _email_for(db: AsyncSession, job: Job) -> Email | None:
+    if job.user_id:
+        user = await db.get(User, job.user_id)
+        if user is None or not user.is_active:
+            return None
+        if job.kind == "password_changed":
+            return password_changed(user.email)
+        return password_link(await auth.new_reset_token(db, user), user.email)
     if job.lead_id:
         row = await _with_owner(db, Lead, job.lead_id)
         return lead_waiting(*row) if row else None
@@ -129,6 +139,7 @@ async def run_next(db: AsyncSession, sender: EmailSender) -> bool:
 async def clean_up(db: AsyncSession) -> None:
     await db.execute(delete(Job).where(Job.finished_at < utc_now() - KEEP_FINISHED))
     await db.execute(delete(UserSession).where(UserSession.expires_at < utc_now()))
+    await db.execute(delete(PasswordReset).where(PasswordReset.expires_at < utc_now()))
     await prospects.forget_quiet(db)
     await db.commit()
 

@@ -22,6 +22,19 @@ class RegisterIn(BaseModel):
     password: str = Field(min_length=10, max_length=128)
 
 
+class ForgotPasswordIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: Email
+
+
+class ResetPasswordIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    token: str = Field(min_length=20, max_length=100)
+    password: str = Field(min_length=10, max_length=128)
+
+
 class LoginIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

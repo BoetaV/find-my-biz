@@ -12,6 +12,12 @@ export const loginSchema = z.object({
   password: z.string().min(1, "passwordRequired").max(128),
 });
 
+export const forgotPasswordSchema = loginSchema.pick({ email: true });
+
+export const resetPasswordSchema = z.object({
+  password: z.string().min(10, "password").max(128, "password"),
+});
+
 export const registerSchema = z.object({
   name: z.string().trim().min(2, "name").max(120, "name"),
   email: z.string().trim().pipe(z.email("email")),
