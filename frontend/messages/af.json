@@ -85,7 +85,8 @@
       "leads": "Navrae",
       "bookings": "Bevestigde besprekings",
       "note": "Ons tel nooit ’n tik as ’n bespreking nie."
-    }
+    },
+    "allServices": "Sien elke werk wat jy kan bespreek"
   },
   "Form": {
     "name": "Jou naam",
@@ -139,6 +140,14 @@
     "notFoundHeading": "Ons kon nie daardie plek vind nie",
     "notFoundBody": "Gaan die spelling na, of probeer die naam van die naaste dorp. Ou en nuwe dorpsname werk albei.",
     "unavailable": "Jy kan nie nou soek nie. Verfris asseblief die bladsy."
+  },
+  "Services": {
+    "title": "Elke werk wat jy kan bespreek",
+    "intro": "Kies wat gedoen moet word. Elke ambag wys die werk wat sy besighede doen. Tik Vind een naby jou, en sê dan waar jy is.",
+    "groups": "Groepe ambagte",
+    "find": "Vind een naby jou",
+    "loading": "Laai tans…",
+    "error": "Ons kon nie die lys werk laai nie. Herlaai asseblief die bladsy."
   },
   "Results": {
     "title": "{trade} in {place}",

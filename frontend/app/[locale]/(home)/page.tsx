@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { PlanCards } from "@/components/plan-cards";
 import { SearchForm } from "@/components/search-form";
 import { buttonVariants } from "@/components/ui/button";
@@ -46,7 +46,17 @@ async function Trades() {
         <section key={category.slug} className="border-t-3 border-primary pt-4">
           <h3 className="mb-2 text-xl font-bold">{tradeName(language, category)}</h3>
           <p className="leading-normal text-muted-foreground">
-            {category.trades.map((trade) => tradeName(language, trade)).join(", ")}
+            {category.trades.map((trade, index) => (
+              <Fragment key={trade.slug}>
+                {index > 0 && ", "}
+                <Link
+                  href={`/services#${trade.slug}`}
+                  className="underline decoration-border underline-offset-4 hover:text-primary hover:decoration-primary"
+                >
+                  {tradeName(language, trade)}
+                </Link>
+              </Fragment>
+            ))}
           </p>
         </section>
       ))}
@@ -161,6 +171,12 @@ export default function HomePage() {
         <Suspense fallback={<p className="min-h-96">{t("loading")}</p>}>
           <Trades />
         </Suspense>
+        <Link
+          href="/services"
+          className={buttonVariants({ variant: "outline", className: "justify-self-start" })}
+        >
+          {t("allServices")}
+        </Link>
       </section>
 
       <section className="bg-muted">

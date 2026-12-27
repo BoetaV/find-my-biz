@@ -72,3 +72,29 @@ test("a customer asks for a job that is not in the list", async ({ browser }) =>
   await expect(owner.getByText("The outside tap broke off the wall")).toBeVisible();
   await close();
 });
+
+test("every trade on the home page opens its list of jobs, ready to search", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await page.locator("#trades").getByRole("link", { name: "Plumbers", exact: true }).click();
+  await expect(page).toHaveURL("/services#plumbers");
+  const plumbers = page.locator("#plumbers");
+  await expect(plumbers.getByRole("heading", { name: "Plumbers" })).toBeVisible();
+  await expect(plumbers.getByText("Unblock toilet or drain")).toBeVisible();
+  await expectAccessible(page);
+  await expectNoOverflow(page);
+  await page.screenshot({ path: "screenshots/services-360.png", fullPage: false });
+
+  await plumbers.getByRole("link", { name: "Find one near you (Plumbers)" }).click();
+  await expect(page).toHaveURL("/services?trade=plumbers#search");
+  await expect(page.getByLabel("What do you need?")).toHaveValue("plumbers");
+  await page.getByLabel("Where are you?").fill("Kariega");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page).toHaveURL("/plumbers/kariega");
+
+  await page.goto("/services?trade=not-a-trade");
+  await expect(page.getByLabel("What do you need?")).toHaveValue("");
+  await page.goto("/");
+  await page.getByRole("link", { name: "See every job you can book" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every job you can book");
+});

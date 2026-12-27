@@ -85,7 +85,8 @@
       "leads": "Imibuzo",
       "bookings": "Ukubhukisha okuqinisekisiweyo",
       "note": "Asikubali ukucofa njengokubhukisha."
-    }
+    },
+    "allServices": "Bona yonke imisebenzi onokuyibhukisha"
   },
   "Form": {
     "name": "Igama lakho",
@@ -139,6 +140,14 @@
     "notFoundHeading": "Asiyifumananga loo ndawo",
     "notFoundBody": "Jonga upelo, okanye uzame igama ledolophu ekufutshane. Amagama amadala namatsha eedolophu ayasebenza omabini.",
     "unavailable": "Ukukhangela akusebenzi ngoku. Nceda uvule iphepha kwakhona."
+  },
+  "Services": {
+    "title": "Yonke imisebenzi onokuyibhukisha",
+    "intro": "Khetha into efuna ukwenziwa. Urhwebo ngalunye lubonisa imisebenzi eyenziwa ngamashishini alo. Cofa ethi Fumana omnye okufutshane, uze uchaze ukuba uphi.",
+    "groups": "Amaqela orhwebo",
+    "find": "Fumana omnye okufutshane",
+    "loading": "Iyalayisha…",
+    "error": "Asikwazanga ukulayisha uluhlu lwemisebenzi. Nceda uhlaziye iphepha."
   },
   "Results": {
     "title": "{trade}: {place}",
