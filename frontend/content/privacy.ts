@@ -54,7 +54,7 @@ export const privacy: Section[] = [
     id: "businesses",
     heading: "When you list your business",
     body: [
-      "We ask for your name, email address, cellphone number and a password. We need these to run your account. We store the password only in a scrambled form that we cannot read.",
+      "We ask for your name, email address, cellphone number and a password. We need these to run your account. We store the password only in a scrambled form that we cannot read. If you forget it, we email you a link to choose a new one.",
       "Your page shows what you add to it: the business name, description, trades, services, prices, logo, price list, pictures, photos, opening hours and the areas you serve. The WhatsApp number is used for the button on your page. If you give a registration number, we check it against the official register and record who checked it, when, and when it expires.",
       "If you take a paid plan, we also keep your invoices, payments and advertising money. Card details go to PayFast and never to us. If you agree to pay automatically, PayFast gives us a code that lets us charge that card for your invoices. You can remove it on your billing page.",
       "We keep a record of important steps, such as approving a page, an ad or a payment, and who took them.",

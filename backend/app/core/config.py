@@ -50,6 +50,7 @@ class Settings(BaseSettings):
     login_attempts_per_account: int = 5
     login_attempts_per_ip: int = 30
     register_attempts_per_ip: int = 10
+    reset_emails_per_account: int = 3
     rate_window_minutes: int = 15
 
     @model_validator(mode="after")

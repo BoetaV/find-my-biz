@@ -4,7 +4,7 @@ from app.api.deps import CurrentUser, client_ip
 from app.core.config import get_settings
 from app.core.db import Db
 from app.models import Role, User
-from app.schemas.auth import LoginIn, RegisterIn, UserOut
+from app.schemas.auth import ForgotPasswordIn, LoginIn, RegisterIn, ResetPasswordIn, UserOut
 from app.services import auth, rate_limit
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -50,6 +50,31 @@ async def login(data: LoginIn, request: Request, response: Response, db: Db) -> 
     await rate_limit.clear(db, "login-account", data.email)
     await _log_in(response, db, user)
     return UserOut.model_validate(user)
+
+
+@router.post(
+    "/forgot-password", status_code=status.HTTP_204_NO_CONTENT, operation_id="forgotPassword"
+)
+async def forgot_password(data: ForgotPasswordIn, request: Request, db: Db) -> None:
+    """The same answer for every address, so nobody can find out who has an account."""
+    settings = get_settings()
+    await rate_limit.hit(db, "forgot-ip", client_ip(request), settings.login_attempts_per_ip)
+    await rate_limit.hit(db, "forgot-account", data.email, settings.reset_emails_per_account)
+    await auth.ask_reset(db, data.email)
+
+
+@router.post(
+    "/reset-password", status_code=status.HTTP_204_NO_CONTENT, operation_id="resetPassword"
+)
+async def reset_password(data: ResetPasswordIn, request: Request, db: Db) -> None:
+    await rate_limit.hit(db, "reset-ip", client_ip(request), get_settings().login_attempts_per_ip)
+    try:
+        user = await auth.reset_password(db, data.token, data.password)
+    except auth.ResetLinkError as exc:
+        raise HTTPException(
+            status.HTTP_410_GONE, "This link no longer works. Ask for a new one"
+        ) from exc
+    await rate_limit.clear(db, "login-account", user.email)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, operation_id="logout")

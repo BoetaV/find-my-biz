@@ -106,15 +106,36 @@
       "emailTaken": "Daardie e-posadres het reeds ’n rekening. Meld eerder aan.",
       "tooMany": "Te veel pogings. Wag asseblief ’n paar minute en probeer weer.",
       "network": "Ons kon nie Khangela bereik nie. Gaan jou verbinding na en probeer weer.",
-      "generic": "Dit het nie gewerk nie. Probeer asseblief weer."
-    }
+      "generic": "Dit het nie gewerk nie. Probeer asseblief weer.",
+      "badLink": "Hierdie skakel werk nie meer nie. Vra ’n nuwe een."
+    },
+    "newPassword": "Nuwe wagwoord"
   },
   "Login": {
     "heading": "Meld aan",
     "submit": "Meld aan",
     "submitting": "Meld tans aan…",
     "switch": "Nuut by Khangela?",
-    "switchLink": "Skep ’n rekening"
+    "switchLink": "Skep ’n rekening",
+    "forgot": "Wagwoord vergeet?"
+  },
+  "ForgotPassword": {
+    "heading": "Wagwoord vergeet?",
+    "intro": "Gee die e-posadres van jou rekening. Ons stuur vir jou ’n skakel om ’n nuwe wagwoord te kies.",
+    "submit": "Stuur die skakel",
+    "submitting": "Stuur tans…",
+    "sent": "Kyk in jou e-pos",
+    "sentText": "As hierdie adres ’n rekening het, kry jy binne ’n paar minute ’n e-pos. Die skakel werk vir een uur. Kyk ook in jou gemorspos.",
+    "back": "Terug na aanmeld"
+  },
+  "ResetPassword": {
+    "heading": "Kies ’n nuwe wagwoord",
+    "submit": "Stoor wagwoord",
+    "submitting": "Stoor tans…",
+    "done": "Jou wagwoord is gestoor",
+    "doneText": "Ons het al jou toestelle afgemeld. Meld aan met jou nuwe wagwoord.",
+    "login": "Meld aan",
+    "again": "Vra ’n nuwe skakel"
   },
   "Register": {
     "heading": "Skep jou besigheidsrekening",

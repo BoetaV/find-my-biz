@@ -146,6 +146,7 @@ docker compose exec -T api python -m app.add_prospects  # put the businesses we 
 - Every owner query is scoped by `business_id` from the session, never from the request body. Test that Business A cannot read Business B.
 - httpOnly secure cookies, rate limits on login, booking and click endpoints, validated image uploads.
 - No secrets in code. Never log full phone numbers or tokens.
+- Password reset: the emailed link works once, for one hour, and only the newest one. Store only the hash of its token, give the same answer for every address, and log out all devices after a change. The live site needs SMTP for this.
 
 **Trust**
 - A business is public only while `active`. Admins approve, send back, suspend and restore through the business service, which logs each change. The name is locked after approval.

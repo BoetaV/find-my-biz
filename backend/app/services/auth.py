@@ -7,12 +7,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.security import hash_password, hash_token, new_token, verify_password
-from app.models import AuditLog, Role, User, UserSession
+from app.models import AuditLog, Job, PasswordReset, Role, User, UserSession
 from app.schemas.auth import RegisterIn
+
+RESET_LASTS = timedelta(hours=1)
 
 
 class EmailTakenError(Exception):
     pass
+
+
+class ResetLinkError(Exception):
+    """The link is wrong, used, replaced by a newer one, or too old."""
 
 
 async def create_user(db: AsyncSession, data: RegisterIn, role: Role) -> User:
@@ -77,3 +83,55 @@ async def user_for_token(db: AsyncSession, token: str) -> User | None:
 async def end_session(db: AsyncSession, token: str) -> None:
     await db.execute(delete(UserSession).where(UserSession.token_hash == hash_token(token)))
     await db.commit()
+
+
+async def ask_reset(db: AsyncSession, email: str) -> None:
+    """Queue the email with the link. Says nothing about whether the account exists."""
+    user = await db.scalar(select(User).where(User.email == email, User.is_active))
+    if user:
+        db.add(Job(kind="password_reset", user_id=user.id))
+        await db.commit()
+
+
+async def new_reset_token(db: AsyncSession, user: User) -> str:
+    """Made while the email is being sent, so the link itself is never stored. The old one stops."""
+    token = new_token()
+    await db.merge(
+        PasswordReset(
+            user_id=user.id,
+            token_hash=hash_token(token),
+            expires_at=datetime.now(UTC) + RESET_LASTS,
+        )
+    )
+    return token
+
+
+async def reset_password(db: AsyncSession, token: str, password: str) -> User:
+    password_hash = await asyncio.to_thread(hash_password, password)
+    # Deleting it first means that the same link can never be used twice, not even at once.
+    user_id = await db.scalar(
+        delete(PasswordReset)
+        .where(
+            PasswordReset.token_hash == hash_token(token),
+            PasswordReset.expires_at > datetime.now(UTC),
+        )
+        .returning(PasswordReset.user_id)
+    )
+    user = await db.get(User, user_id) if user_id else None
+    if user is None or not user.is_active:
+        await db.rollback()
+        raise ResetLinkError
+    user.password_hash = password_hash
+    await db.execute(delete(UserSession).where(UserSession.user_id == user.id))
+    db.add(Job(kind="password_changed", user_id=user.id))
+    db.add(
+        AuditLog(
+            actor_id=user.id,
+            action="user.password_reset",
+            entity_type="user",
+            entity_id=str(user.id),
+            detail={},
+        )
+    )
+    await db.commit()
+    return user

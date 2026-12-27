@@ -122,7 +122,7 @@ class Job(IdMixin, Base):
     __table_args__ = (
         CheckConstraint("status IN ('queued', 'done', 'failed')", name="status"),
         CheckConstraint(
-            "num_nonnulls(booking_id, lead_id, campaign_id, report_id, invoice_id) = 1",
+            "num_nonnulls(booking_id, lead_id, campaign_id, report_id, invoice_id, user_id) = 1",
             name="one_subject",
         ),
         Index("ix_jobs_due", "run_at", postgresql_where=text("status = 'queued'")),
@@ -143,6 +143,9 @@ class Job(IdMixin, Base):
     )
     invoice_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("invoices.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     run_at: Mapped[datetime] = mapped_column(server_default=func.now())
     status: Mapped[str] = mapped_column(String(8), default="queued", server_default="queued")
