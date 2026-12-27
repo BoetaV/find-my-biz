@@ -9,7 +9,7 @@ import { Link } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 const MENU = [
-  { href: "/#trades", text: "find" },
+  { href: "/services", text: "find" },
   { href: "/#business", text: "business" },
   { href: "/pricing", text: "pricing" },
 ] as const;

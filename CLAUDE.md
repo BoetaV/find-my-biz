@@ -125,6 +125,7 @@ docker compose exec -T api python -m app.add_prospects  # put the businesses we 
 - General maintenance is for small jobs. Never put electrical or gas work in its list: that needs a registered person.
 - Search by job is a filter (`?service=`) on the trade and town page, and is not indexed.
 - An owner chooses the towns or suburbs they work in, or a whole metro, district or province. A search in a town shows those who chose that town first, then those who cover the area around it. Customers choose a province, then a town or suburb.
+- `/services` ("Find a service") is browsing by town: the customer chooses a town on the right (first on a phone), sees in the middle only the trades with live businesses there and how many, and each opens `/[trade]/[town]`.
 - Customers can ask for "Something else" with a description, unless the owner turned it off. It holds one hour and is always by quote.
 
 **Bookings**

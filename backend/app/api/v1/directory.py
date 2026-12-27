@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse
 
 from app.core.db import Db
 from app.integrations.storage import get_storage
-from app.schemas.business import PublicBusinessOut, SearchOut, SitemapOut
+from app.schemas.business import PlaceTradesOut, PublicBusinessOut, SearchOut, SitemapOut
 from app.services import directory, share_image
 from app.services.businesses import NotFoundError
 
@@ -23,6 +23,12 @@ async def search(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> SearchOut:
     return await directory.search(db, trade, place, service, limit, offset)
+
+
+@router.get("/places/{slug}/trades", operation_id="tradesInPlace")
+async def trades_in_place(slug: str, db: Db) -> PlaceTradesOut:
+    """The trades a customer can find in this town or suburb, with how many businesses each."""
+    return await directory.trades_in(db, slug)
 
 
 @router.get("/businesses/{slug}", operation_id="getBusiness")

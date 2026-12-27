@@ -86,7 +86,7 @@
       "bookings": "Ukubhukisha okuqinisekisiweyo",
       "note": "Asikubali ukucofa njengokubhukisha."
     },
-    "allServices": "Bona yonke imisebenzi onokuyibhukisha"
+    "allServices": "Bona iinkonzo kwidolophu yakho"
   },
   "Form": {
     "name": "Igama lakho",
@@ -165,12 +165,19 @@
     "unavailable": "Ukukhangela akusebenzi ngoku. Nceda uvule iphepha kwakhona."
   },
   "Services": {
-    "title": "Yonke imisebenzi onokuyibhukisha",
-    "intro": "Khetha into efuna ukwenziwa. Urhwebo ngalunye lubonisa imisebenzi eyenziwa ngamashishini alo. Cofa ethi Fumana omnye okufutshane, uze uchaze ukuba uphi.",
-    "groups": "Amaqela orhwebo",
-    "find": "Fumana omnye okufutshane",
+    "title": "Iinkonzo kwidolophu yakho",
+    "intro": "Khetha idolophu yakho, ubone iinkonzo ezidweliswe apho, uze ukhethe ishishini ubhukishe.",
+    "whereHeading": "Uphi?",
+    "town": "Idolophu",
+    "townPlaceholder": "Khetha idolophu yakho",
+    "show": "Bonisa iinkonzo",
+    "chooseHeading": "Qala ngokukhetha idolophu yakho",
+    "chooseText": "Emva koko uya kubona yonke inkonzo enoshishino olusebenza kwidolophu yakho.",
+    "inTown": "Iinkonzo e{town}",
+    "count": "{count, plural, one {# ishishini} other {# amashishini}}",
+    "empty": "Akukho mntu udwelisiweyo e{town} okwangoku. Zama idolophu ekufutshane.",
     "loading": "Iyalayisha…",
-    "error": "Asikwazanga ukulayisha uluhlu lwemisebenzi. Nceda uhlaziye iphepha."
+    "error": "Asikwazanga ukulayisha iinkonzo. Nceda uhlaziye iphepha."
   },
   "Results": {
     "title": "{trade}: {place}",

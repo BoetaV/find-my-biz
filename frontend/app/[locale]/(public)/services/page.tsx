@@ -3,12 +3,12 @@ import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { SearchForm } from "@/components/search-form";
-import { getSearchOptions } from "@/lib/api/server";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { getSearchOptions, getTradesIn } from "@/lib/api/server";
 import { alternates } from "@/lib/alternates";
-import { languageOf } from "@/lib/languages";
+import { languageOf, pathIn } from "@/lib/languages";
 import { Link } from "@/lib/navigation";
-import { serviceName } from "@/lib/service-names";
 import { tradeName } from "@/lib/trade-names";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,76 +16,143 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("title"),
     description: t("intro"),
+    // Every town is one address, so search engines keep only the page itself.
     alternates: alternates(languageOf(await getLocale()), "/services"),
   };
 }
 
-type Props = { searchParams: Promise<{ trade?: string }> };
+type Props = { searchParams: Promise<{ province?: string; town?: string }> };
+
+const select = "h-12 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base";
 
 // The API is not running while the site is being built, so this loads on request.
-async function Catalogue({ searchParams }: Props) {
+async function Browse({ searchParams }: Props) {
   await connection();
   const t = await getTranslations("Services");
+  const ts = await getTranslations("Search");
   const language = languageOf(await getLocale());
   const options = await getSearchOptions().catch(() => null);
   if (!options) return <p role="alert">{t("error")}</p>;
-  const asked = (await searchParams).trade;
-  // Only a trade we know fills in the form.
-  const trade = options.categories
-    .flatMap((category) => category.trades)
-    .find((item) => item.slug === asked)?.slug;
+  const { places } = options;
+  const query = await searchParams;
+  const town = places.find(({ slug, kind }) => slug === query.town && kind === "town");
+  const provinces = places.filter(({ kind }) => kind === "province");
+  const province =
+    town?.province ??
+    provinces.find(({ slug }) => slug === query.province)?.slug ??
+    (provinces.length === 1 ? provinces[0]?.slug : undefined);
+  const districts = places.filter(
+    ({ kind, province: inside }) =>
+      (kind === "metro" || kind === "district") && (!province || inside === province),
+  );
+  const towns = Object.groupBy(
+    places.filter(({ kind }) => kind === "town"),
+    ({ parent_slug }) => parent_slug ?? "",
+  );
+  const found = town ? await getTradesIn(town.slug).catch(() => undefined) : null;
+
   return (
-    <>
-      <div id="search" className="scroll-mt-4">
-        <SearchForm key={trade ?? ""} {...options} trade={trade} />
-      </div>
-      <nav aria-label={t("groups")} className="flex flex-wrap gap-x-5 gap-y-1">
-        {options.categories.map((category) => (
-          <a
-            key={category.slug}
-            href={`#${category.slug}`}
-            className="inline-flex min-h-11 items-center text-primary underline"
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      {/* First on a phone, on the right on a wide screen. */}
+      <form
+        action={pathIn(language, "/services")}
+        className="grid gap-3.5 rounded-xl bg-muted p-5 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1"
+      >
+        <h2 className="text-xl font-bold">{t("whereHeading")}</h2>
+        <div className="grid gap-2">
+          <Label htmlFor="province" className="font-semibold">
+            {ts("province")}
+          </Label>
+          <select
+            id="province"
+            name="province"
+            required
+            defaultValue={province ?? ""}
+            className={select}
           >
-            {tradeName(language, category)}
-          </a>
-        ))}
-      </nav>
-      {options.categories.map((category) => (
-        <section key={category.slug} id={category.slug} className="grid scroll-mt-4 gap-6">
-          <h2 className="border-t-3 border-primary pt-4 text-3xl">
-            {tradeName(language, category)}
-          </h2>
-          <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {category.trades.map((item) => {
-              const name = tradeName(language, item);
-              return (
-                <section
-                  key={item.slug}
-                  id={item.slug}
-                  className="grid scroll-mt-4 content-start gap-2"
-                >
-                  <h3 className="text-xl font-bold">{name}</h3>
-                  {item.services.length > 0 && (
-                    <ul className="grid list-disc gap-1 pl-5 leading-normal text-muted-foreground">
-                      {item.services.map((service) => (
-                        <li key={service.id}>{serviceName(language, service.name)}</li>
-                      ))}
-                    </ul>
-                  )}
-                  <Link
-                    href={`/services?trade=${item.slug}#search`}
-                    className="inline-flex min-h-11 items-center justify-self-start font-semibold text-primary underline"
-                  >
-                    {t("find")}
-                    <span className="sr-only"> ({name})</span>
-                  </Link>
-                </section>
-              );
-            })}
+            <option value="" disabled>
+              {ts("provincePlaceholder")}
+            </option>
+            {provinces.map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="town" className="font-semibold">
+            {t("town")}
+          </Label>
+          <select
+            key={town?.slug ?? ""}
+            id="town"
+            name="town"
+            required
+            defaultValue={town?.slug ?? ""}
+            className={select}
+          >
+            <option value="" disabled>
+              {t("townPlaceholder")}
+            </option>
+            {districts.map((district) => (
+              <optgroup key={district.slug} label={district.name}>
+                {(towns[district.slug] ?? []).map((item) => (
+                  <option key={item.slug} value={item.slug}>
+                    {item.aliases[0] ? `${item.name} (${item.aliases[0]})` : item.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+        <Button type="submit" variant="highlight">
+          {t("show")}
+        </Button>
+      </form>
+
+      <section aria-live="polite" className="grid gap-6 lg:col-start-1 lg:row-start-1">
+        {!town || found === null ? (
+          <div className="grid gap-2">
+            <h2 className="text-2xl">{t("chooseHeading")}</h2>
+            <p className="text-muted-foreground">{t("chooseText")}</p>
           </div>
-        </section>
-      ))}
-    </>
+        ) : found === undefined ? (
+          <p role="alert">{t("error")}</p>
+        ) : found.categories.length === 0 ? (
+          <div className="grid gap-2">
+            <h2 className="text-2xl">{t("inTown", { town: town.name })}</h2>
+            <p>{t("empty", { town: town.name })}</p>
+          </div>
+        ) : (
+          <>
+            <h2 className="text-2xl">{t("inTown", { town: town.name })}</h2>
+            {found.categories.map((category) => (
+              <section key={category.slug} className="grid gap-3">
+                <h3 className="border-t-3 border-primary pt-3 text-xl font-bold">
+                  {tradeName(language, category)}
+                </h3>
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {category.trades.map((trade) => (
+                    <li key={trade.slug}>
+                      <Link
+                        href={`/${trade.slug}/${town.slug}`}
+                        className="flex min-h-14 items-center justify-between gap-3 rounded-lg border bg-background px-4 py-3 font-semibold hover:border-primary hover:text-primary"
+                      >
+                        {tradeName(language, trade)}
+                        <span className="shrink-0 text-sm font-normal text-muted-foreground">
+                          {t("count", { count: trade.count })}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </>
+        )}
+      </section>
+    </div>
   );
 }
 
@@ -98,7 +165,7 @@ export default function ServicesPage(props: Props) {
         <p className="text-lg text-muted-foreground">{t("intro")}</p>
       </div>
       <Suspense fallback={<p className="min-h-96">{t("loading")}</p>}>
-        <Catalogue {...props} />
+        <Browse {...props} />
       </Suspense>
     </div>
   );

@@ -73,31 +73,31 @@ test("a customer asks for a job that is not in the list", async ({ browser }) =>
   await close();
 });
 
-test("every trade on the home page opens its list of jobs, ready to search", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
+test("a customer chooses a town, then a trade, then a business", async ({ browser }) => {
+  test.setTimeout(90_000);
+  const { name, close } = await liveBusiness(browser);
+  const page = await (await browser.newContext(phone)).newPage();
   await page.goto("/");
-  await page.locator("#trades").getByRole("link", { name: "Plumbers", exact: true }).click();
-  await expect(page).toHaveURL("/services#plumbers");
-  const plumbers = page.locator("#plumbers");
-  await expect(plumbers.getByRole("heading", { name: "Plumbers" })).toBeVisible();
-  await expect(plumbers.getByText("Unblock toilet or drain")).toBeVisible();
+  await page.getByRole("link", { name: "See the services in your town" }).click();
+  await expect(page).toHaveURL("/services");
+  await expect(page.getByRole("heading", { name: "Choose your town first" })).toBeVisible();
+  await expect(page.getByLabel("Province")).toHaveValue("eastern-cape");
+  await page.getByLabel("Town").selectOption({ label: "Despatch" });
+  await page.getByRole("button", { name: "Show services" }).click();
+  await expect(page).toHaveURL("/services?province=eastern-cape&town=despatch");
+  await expect(page.getByRole("heading", { name: "Services in Despatch" })).toBeVisible();
+  await expect(page.getByLabel("Town")).toHaveValue("despatch");
   await expectAccessible(page);
   await expectNoOverflow(page);
-  await page.screenshot({ path: "screenshots/services-360.png", fullPage: false });
+  await page.screenshot({ path: "screenshots/services-360.png", fullPage: true });
 
-  await plumbers.getByRole("link", { name: "Find one near you (Plumbers)" }).click();
-  await expect(page).toHaveURL("/services?trade=plumbers#search");
-  await expect(page.getByLabel("What do you need?")).toHaveValue("plumbers");
-  await expect(page.getByLabel("Province")).toHaveValue("eastern-cape");
-  await page.getByLabel("Where are you?").fill("Kariega");
-  await page.getByRole("button", { name: "Search" }).click();
-  await expect(page).toHaveURL("/plumbers/kariega");
-
-  await page.goto("/services?trade=not-a-trade");
-  await expect(page.getByLabel("What do you need?")).toHaveValue("");
-  await page.goto("/");
-  await page.getByRole("link", { name: "See every job you can book" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every job you can book");
+  await page.getByRole("link", { name: /^Plumbers \d+ business/ }).click();
+  await expect(page).toHaveURL("/plumbers/despatch");
+  await expect(page.getByRole("link", { name }).first()).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/services?town=despatch");
+  await page.screenshot({ path: "screenshots/services-1280.png" });
+  await close();
 });
 
 test("a business that works in the whole province shows in every town", async ({ browser }) => {

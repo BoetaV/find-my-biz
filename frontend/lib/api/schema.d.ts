@@ -183,6 +183,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/places/{slug}/trades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trades In Place
+         * @description The trades a customer can find in this town or suburb, with how many businesses each.
+         */
+        get: operations["tradesInPlace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{slug}": {
         parameters: {
             query?: never;
@@ -2007,6 +2027,15 @@ export interface components {
          * @enum {string}
          */
         CardCharge: "started" | "paid" | "failed";
+        /** CategoryCount */
+        CategoryCount: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Trades */
+            trades: components["schemas"]["TradeCount"][];
+        };
         /**
          * Channel
          * @description Where a campaign runs. Each value is also a LeadSource.
@@ -2730,6 +2759,15 @@ export interface components {
             name: string;
         };
         /**
+         * PlaceTradesOut
+         * @description The trades a customer can find in one town or suburb.
+         */
+        PlaceTradesOut: {
+            place: components["schemas"]["PlaceOut"];
+            /** Categories */
+            categories: components["schemas"]["CategoryCount"][];
+        };
+        /**
          * Plan
          * @description Paid plans. A business without one is on the free plan.
          * @enum {string}
@@ -3414,6 +3452,15 @@ export interface components {
             /** Trades */
             trades: components["schemas"]["TradeWithServices"][];
         };
+        /** TradeCount */
+        TradeCount: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Count */
+            count: number;
+        };
         /** TradeOut */
         TradeOut: {
             /** Slug */
@@ -3806,6 +3853,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tradesInPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceTradesOut"];
                 };
             };
             /** @description Validation Error */

@@ -267,6 +267,22 @@ class BusinessCard(BaseModel):
     rating: RatingOut | None
 
 
+class TradeCount(TradeOut):
+    # Live businesses of this trade that work in the place.
+    count: int
+
+
+class CategoryCount(TradeOut):
+    trades: list[TradeCount]
+
+
+class PlaceTradesOut(BaseModel):
+    """The trades a customer can find in one town or suburb."""
+
+    place: PlaceOut
+    categories: list[CategoryCount]
+
+
 class SearchOut(BaseModel):
     trade: TradeOut
     place: PlaceOut

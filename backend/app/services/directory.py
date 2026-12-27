@@ -13,13 +13,16 @@ from app.models import (
     Place,
     Service,
     Trade,
+    TradeCategory,
     TradeService,
     VerificationStatus,
 )
 from app.models.business import business_trades, service_areas
 from app.schemas.business import (
     BusinessCard,
+    CategoryCount,
     PhotoOut,
+    PlaceTradesOut,
     PublicBusinessOut,
     RatingOut,
     SearchOut,
@@ -27,6 +30,7 @@ from app.schemas.business import (
     SitemapBusiness,
     SitemapOut,
     SitemapPage,
+    TradeCount,
     VerifiedOut,
 )
 from app.schemas.catalog import PlaceRef, TradeOut, TradeServiceOut
@@ -112,6 +116,38 @@ async def _serves(db: AsyncSession, place: Place) -> ColumnElement[bool]:
     return _local(place) | Business.areas.any(Place.id.in_(wider))
 
 
+async def _searchable(db: AsyncSession, slug: str) -> Place:
+    place = await db.scalar(
+        select(Place)
+        .options(joinedload(Place.parent))
+        .where(Place.slug == slug, Place.kind.in_(("town", "suburb")))
+    )
+    if place is None:
+        raise NotFoundError
+    return place
+
+
+async def trades_in(db: AsyncSession, place_slug: str) -> PlaceTradesOut:
+    """Every trade with at least one live business that works in this town or suburb."""
+    place = await _searchable(db, place_slug)
+    rows = await db.execute(
+        select(TradeCategory, Trade, func.count(Business.id))
+        .join(Trade, Trade.category_id == TradeCategory.id)
+        .join(business_trades, business_trades.c.trade_id == Trade.id)
+        .join(Business, Business.id == business_trades.c.business_id)
+        .where(_active, Trade.is_active, await _serves(db, place))
+        .group_by(TradeCategory.id, Trade.id)
+        .order_by(TradeCategory.position, Trade.position)
+    )
+    categories: dict[uuid.UUID, CategoryCount] = {}
+    for category, trade, count in rows:
+        group = categories.setdefault(
+            category.id, CategoryCount(slug=category.slug, name=category.name, trades=[])
+        )
+        group.trades.append(TradeCount(slug=trade.slug, name=trade.name, count=count))
+    return PlaceTradesOut(place=place_out(place), categories=list(categories.values()))
+
+
 async def search(
     db: AsyncSession,
     trade_slug: str,
@@ -121,13 +157,9 @@ async def search(
     offset: int,
 ) -> SearchOut:
     trade = await db.scalar(select(Trade).where(Trade.slug == trade_slug, Trade.is_active))
-    place = await db.scalar(
-        select(Place)
-        .options(joinedload(Place.parent))
-        .where(Place.slug == place_slug, Place.kind.in_(("town", "suburb")))
-    )
-    if trade is None or place is None:
+    if trade is None:
         raise NotFoundError
+    place = await _searchable(db, place_slug)
     matches = [_active, Business.trades.any(Trade.id == trade.id), await _serves(db, place)]
     offered = await db.scalars(
         select(TradeService)
