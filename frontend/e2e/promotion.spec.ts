@@ -35,7 +35,7 @@ test("an ad goes from draft to the owner's approval and into a report", async ({
   await expect(admin.getByText("has R0.00 paid in and free for ads")).toBeVisible();
   await payIn(admin, id);
   await admin.getByRole("button", { name: "Send to the owner" }).click();
-  await expect(admin.getByText("Waiting for the owner")).toBeVisible();
+  await expect(admin.getByText("Waiting for the owner").filter({ visible: true })).toBeVisible();
 
   // The owner finds a mistake first, and approves the corrected version.
   await owner.goto("/dashboard");
@@ -57,7 +57,7 @@ test("an ad goes from draft to the owner's approval and into a report", async ({
   await admin.getByLabel("Text").fill("Tap dripping in Despatch? From R450.");
   await admin.getByRole("button", { name: "Save changes" }).click();
   await admin.getByRole("button", { name: "Send to the owner" }).click();
-  await expect(admin.getByText("Waiting for the owner")).toBeVisible();
+  await expect(admin.getByText("Waiting for the owner").filter({ visible: true })).toBeVisible();
   await owner.reload();
   await expect(owner.getByText("From R450.")).toBeVisible();
   await owner.getByRole("button", { name: "Approve" }).click();
