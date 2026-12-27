@@ -8,7 +8,10 @@ export async function GET(request: Request, { params }: RouteContext<"/[locale]/
   const query = new URL(request.url).searchParams;
   const trade = query.get("trade") ?? "";
   const text = (query.get("place") ?? "").trim().slice(0, 80);
-  const place = text.length >= 2 ? await findPlace(text) : undefined;
+  const asked = query.get("province") ?? "";
+  // Only a town in the chosen province. An old link without one still searches everywhere.
+  const province = /^[a-z0-9-]{1,120}$/.test(asked) ? asked : undefined;
+  const place = text.length >= 2 ? await findPlace(text, province) : undefined;
   // The target is built from checked values only, so this cannot redirect to another site.
   const ok = place && /^[a-z0-9-]+$/.test(trade);
   if (ok) {

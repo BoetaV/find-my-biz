@@ -140,7 +140,10 @@ async def save_profile(db: AsyncSession, owner: User, data: ProfileIn) -> Busine
     second = await _trade(db, data.second_trade) if data.second_trade else None
     areas = (
         await db.scalars(
-            select(Place).where(Place.slug.in_(data.areas), Place.kind.in_(("town", "suburb")))
+            select(Place).where(
+                Place.slug.in_(data.areas),
+                Place.kind.in_(("town", "suburb", "metro", "district", "province")),
+            )
         )
     ).all()
     if len(areas) != len(data.areas):

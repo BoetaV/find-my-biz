@@ -81,7 +81,8 @@
       "leads": "Enquiries",
       "bookings": "Confirmed bookings",
       "note": "We never count a tap as a booking."
-    }
+    },
+    "allServices": "See every job you can book"
   },
   "Form": {
     "name": "Your name",
@@ -225,12 +226,22 @@
   "Search": {
     "trade": "What do you need?",
     "tradePlaceholder": "Choose a trade",
+    "province": "Province",
+    "provincePlaceholder": "Choose a province",
     "place": "Where are you?",
     "placeHint": "Town or suburb",
     "submit": "Search",
     "notFoundHeading": "We could not find that place",
     "notFoundBody": "Check the spelling, or try the name of the nearest town. Old and new town names both work.",
     "unavailable": "Search is not available right now. Please refresh the page."
+  },
+  "Services": {
+    "title": "Every job you can book",
+    "intro": "Choose what needs doing. Each trade lists the jobs its businesses take on. Tap Find one near you, then say where you are.",
+    "groups": "Groups of trades",
+    "find": "Find one near you",
+    "loading": "Loading…",
+    "error": "We could not load the list of jobs. Please refresh the page."
   },
   "Results": {
     "title": "{trade} in {place}",
@@ -329,7 +340,9 @@
     "tradesHint": "Choose the one trade you are known for. Do you do many small jobs? Choose General maintenance. It leaves out electrical and gas work, because that needs a registered person.",
     "chosen": "{count, plural, =0 {} other {# chosen}}",
     "areas": "Where do you work?",
-    "areasHint": "Choose every town you travel to. Tap a district to open it.",
+    "areasHint": "Choose every town you travel to. Tap a district to open it. If you work everywhere in it, choose the whole district or the whole province. Customers in a town see those who chose that town first.",
+    "wholeArea": "All of {area}",
+    "wholeProvince": "Anywhere in {area}",
     "services": "Services and prices",
     "servicesHint": "Tick each job you do, then give its price and how long it takes. Customers search by these jobs.",
     "service": "Service {number}",

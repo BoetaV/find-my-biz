@@ -30,6 +30,9 @@ class PlaceOut(BaseModel):
     kind: str
     aliases: list[str]
     parent_name: str | None
+    parent_slug: str | None = None
+    # The slug of the province it lies in. A province is in itself.
+    province: str | None = None
 
 
 class PlaceRef(BaseModel):

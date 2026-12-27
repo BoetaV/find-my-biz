@@ -20,19 +20,27 @@ async function Editor() {
   ]);
   const towns = Object.groupBy(
     places.filter((place) => place.kind === "town"),
-    (place) => place.parent_name ?? "",
+    (place) => place.parent_slug ?? "",
   );
   // The pilot area comes first.
-  const districts = Object.entries(towns).sort(
-    ([a], [b]) => Number(b === PILOT_AREA) - Number(a === PILOT_AREA) || a.localeCompare(b),
-  );
+  const districts = places
+    .filter(({ kind }) => kind === "metro" || kind === "district")
+    .sort(
+      (a, b) =>
+        Number(b.name === PILOT_AREA) - Number(a.name === PILOT_AREA) ||
+        a.name.localeCompare(b.name),
+    );
   return (
     <ProfileForm
       business={business}
       categories={categories}
-      areaGroups={districts.map(([name, items = []]) => ({
+      provinces={places
+        .filter(({ kind }) => kind === "province")
+        .map(({ slug, name }) => ({ slug, name }))}
+      areaGroups={districts.map(({ slug, name }) => ({
+        slug,
         name,
-        options: items.map(({ slug, name, aliases }) => ({
+        options: (towns[slug] ?? []).map(({ slug, name, aliases }) => ({
           slug,
           name: aliases[0] ? `${name} (${aliases[0]})` : name,
         })),

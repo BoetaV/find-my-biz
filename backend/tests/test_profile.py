@@ -51,7 +51,7 @@ async def test_bad_profiles_are_refused(client: AsyncClient, changes: dict[str, 
     assert (await client.put("/owner/business", json=profile(**changes))).status_code == 422
 
 
-@pytest.mark.parametrize("changes", [{"trade": "wizards"}, {"areas": ["eastern-cape"]}])
+@pytest.mark.parametrize("changes", [{"trade": "wizards"}, {"areas": ["atlantis"]}])
 async def test_choices_must_exist(client: AsyncClient, changes: dict[str, Any]) -> None:
     await register_owner(client)
     assert (await client.put("/owner/business", json=profile(**changes))).status_code == 409

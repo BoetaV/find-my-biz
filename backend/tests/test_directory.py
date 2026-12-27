@@ -72,3 +72,36 @@ async def test_unknown_trade_or_place_is_404(client: AsyncClient) -> None:
 async def test_place_list_has_towns_first(client: AsyncClient) -> None:
     kinds = [p["kind"] for p in (await client.get("/places/all")).json()]
     assert kinds == sorted(kinds, reverse=True)
+
+
+async def test_a_whole_metro_or_province_matches_every_town_in_it(client: AsyncClient) -> None:
+    # Plasterers in no other test: a business in the whole province shows in all their searches.
+    local = await live_business(client, trade="plasterers", areas=["despatch"])
+    metro = await live_business(client, trade="plasterers", areas=["nelson-mandela-bay"])
+    province = await live_business(client, trade="plasterers", areas=["eastern-cape"])
+    elsewhere = await live_business(client, trade="plasterers", areas=["kariega"])
+
+    despatch = await search(client, "plasterers", "despatch")
+    found = [b["slug"] for b in despatch["businesses"]]
+    # Who chose the town comes first. The rest work in the whole area.
+    assert found[0] == local["slug"]
+    assert set(found) == {local["slug"], metro["slug"], province["slug"]}
+    assert elsewhere["slug"] not in found
+
+    walmer = {
+        b["slug"] for b in (await search(client, "plasterers", "gqeberha-walmer"))["businesses"]
+    }
+    assert walmer == {metro["slug"], province["slug"]}
+    mthatha = {b["slug"] for b in (await search(client, "plasterers", "mthatha"))["businesses"]}
+    assert mthatha == {province["slug"]}
+
+
+async def test_places_know_their_province(client: AsyncClient) -> None:
+    places = {p["slug"]: p for p in (await client.get("/places/all")).json()}
+    assert places["despatch"]["province"] == "eastern-cape"
+    assert places["despatch"]["parent_slug"] == "nelson-mandela-bay"
+    assert places["eastern-cape"]["kind"] == "province"
+    found = await client.get("/places", params={"q": "despatch", "province": "eastern-cape"})
+    assert [p["slug"] for p in found.json()] == ["despatch"]
+    elsewhere = await client.get("/places", params={"q": "despatch", "province": "gauteng"})
+    assert elsewhere.json() == []

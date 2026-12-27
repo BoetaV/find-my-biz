@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     siteUrl() + (path === "/" && language === "en" ? "" : pathIn(language, path));
   return LOCALES.filter(isChecked).flatMap((language) => [
     { url: url(language, "/") },
+    { url: url(language, "/services") },
     { url: url(language, "/pricing") },
     ...(LEGAL_REVIEWED ? ["/privacy", "/terms", "/contact"] : []).map((path) => ({
       url: url(language, path),

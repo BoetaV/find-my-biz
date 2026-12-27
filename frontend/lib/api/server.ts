@@ -81,9 +81,9 @@ export async function lookUpBooking(token: string) {
   return data ?? null;
 }
 
-export async function findPlace(q: string) {
+export async function findPlace(q: string, province?: string) {
   const { data } = await publicApi().GET("/api/v1/places", {
-    params: { query: { q, limit: 1 } },
+    params: { query: { q, limit: 1, province } },
     cache: "no-store",
   });
   return data?.[0];

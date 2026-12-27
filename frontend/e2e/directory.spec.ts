@@ -31,7 +31,7 @@ test("from sign-up to a live listing, and off again", async ({ browser, page }) 
   await page.getByLabel("Repair leak").check();
   await page.getByLabel("Main trade").selectOption({ label: "Carpet & upholstery cleaning" });
   await expect(page.getByRole("group", { name: "Repair leak" })).toHaveCount(0);
-  await page.getByText("Nelson Mandela Bay").click();
+  await page.getByText("Nelson Mandela Bay", { exact: true }).click();
   await page.getByLabel("Kariega (Uitenhage)").check();
   await page.getByLabel("Clean couch").check();
   await page
