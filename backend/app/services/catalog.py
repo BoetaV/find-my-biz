@@ -1,3 +1,4 @@
+import uuid
 from collections.abc import Sequence
 
 from sqlalchemy import case, func, select
@@ -77,15 +78,37 @@ async def add_service(db: AsyncSession, admin: User, data: TradeServiceIn) -> Tr
     return row
 
 
-async def search_places(db: AsyncSession, query: str, limit: int) -> list[PlaceOut]:
+# Where a customer can say they are. Owners can also choose a whole metro, district or province.
+SEARCHABLE = ("town", "suburb")
+
+
+async def provinces(db: AsyncSession) -> dict[uuid.UUID, str]:
+    """The slug of the province of every place. The table is small, so it is read at once."""
+    rows = (await db.execute(select(Place.id, Place.parent_id, Place.slug))).all()
+    parent = {row.id: row.parent_id for row in rows}
+    slug = {row.id: row.slug for row in rows}
+    found: dict[uuid.UUID, str] = {}
+    for place_id in parent:
+        top = place_id
+        while parent[top] is not None:
+            top = parent[top]
+        found[place_id] = slug[top]
+    return found
+
+
+async def search_places(
+    db: AsyncSession, query: str, limit: int, province: str | None = None
+) -> list[PlaceOut]:
     """Match current names, former names and small typing mistakes."""
     q = " ".join(query.lower().split())
+    within = await provinces(db)
+    inside = [i for i, p in within.items() if province is None or p == province]
     similarity = func.word_similarity(q, Place.search_text)
     contains = Place.search_text.contains(q, autoescape=True)
     places = await db.scalars(
         select(Place)
         .options(joinedload(Place.parent))
-        .where(Place.kind.in_(("town", "suburb")), contains | (similarity > 0.5))
+        .where(Place.kind.in_(SEARCHABLE), Place.id.in_(inside), contains | (similarity > 0.5))
         .order_by(
             case((Place.search_text.startswith(q, autoescape=True), 0), (contains, 1), else_=2),
             case((Place.kind == "town", 0), else_=1),
@@ -94,10 +117,10 @@ async def search_places(db: AsyncSession, query: str, limit: int) -> list[PlaceO
         )
         .limit(limit)
     )
-    return [place_out(p) for p in places]
+    return [place_out(p, within) for p in places]
 
 
-def place_out(place: Place) -> PlaceOut:
+def place_out(place: Place, within: dict[uuid.UUID, str] | None = None) -> PlaceOut:
     """Needs `place.parent` to be loaded."""
     return PlaceOut(
         slug=place.slug,
@@ -105,14 +128,14 @@ def place_out(place: Place) -> PlaceOut:
         kind=place.kind,
         aliases=place.aliases,
         parent_name=place.parent.name if place.parent else None,
+        parent_slug=place.parent.slug if place.parent else None,
+        province=within.get(place.id) if within else None,
     )
 
 
 async def list_places(db: AsyncSession) -> list[PlaceOut]:
     places = await db.scalars(
-        select(Place)
-        .options(joinedload(Place.parent))
-        .where(Place.kind.in_(("town", "suburb")))
-        .order_by(Place.kind.desc(), Place.name)
+        select(Place).options(joinedload(Place.parent)).order_by(Place.kind.desc(), Place.name)
     )
-    return [place_out(p) for p in places]
+    within = await provinces(db)
+    return [place_out(p, within) for p in places]

@@ -161,7 +161,13 @@ export default async function ResultsPage(props: Props) {
 
       <section className="grid gap-4">
         <h2 className="text-2xl">{t("again")}</h2>
-        <SearchForm key={path} {...options} trade={trade.slug} place={place.name} />
+        <SearchForm
+          key={path}
+          {...options}
+          trade={trade.slug}
+          place={place.name}
+          province={options.places.find(({ slug }) => slug === place.slug)?.province ?? undefined}
+        />
       </section>
     </div>
   );

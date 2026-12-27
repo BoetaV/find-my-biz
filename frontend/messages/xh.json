@@ -134,6 +134,8 @@
   "Search": {
     "trade": "Udinga ntoni?",
     "tradePlaceholder": "Khetha inkonzo",
+    "province": "Iphondo",
+    "provincePlaceholder": "Khetha iphondo",
     "place": "Uphi?",
     "placeHint": "Idolophu okanye ihlomela",
     "submit": "Khangela",

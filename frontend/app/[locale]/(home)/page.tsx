@@ -158,7 +158,7 @@ export default function HomePage() {
           <div className="grid min-w-0 gap-6">
             <h1 className="text-[clamp(2.5rem,6.2vw,4.625rem)] leading-none">{t("heading")}</h1>
             <p className="max-w-xl text-lg text-on-primary-soft">{t("intro")}</p>
-            <Suspense fallback={<p className={cn(box, "min-h-65 md:min-h-31")}>{t("loading")}</p>}>
+            <Suspense fallback={<p className={cn(box, "min-h-85 md:min-h-48.5")}>{t("loading")}</p>}>
               <Search />
             </Suspense>
           </div>

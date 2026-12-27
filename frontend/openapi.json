@@ -153,6 +153,7 @@
           "catalog"
         ],
         "summary": "Search Places",
+        "description": "Towns and suburbs, in one province if it is given.",
         "operationId": "searchPlaces",
         "parameters": [
           {
@@ -176,6 +177,23 @@
               "minimum": 1,
               "default": 8,
               "title": "Limit"
+            }
+          },
+          {
+            "name": "province",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Province"
             }
           }
         ],
@@ -213,7 +231,7 @@
           "catalog"
         ],
         "summary": "List Places",
-        "description": "Every town, then every suburb.",
+        "description": "Every place: towns, suburbs, metros, districts and provinces.",
         "operationId": "listPlaces",
         "responses": {
           "200": {
@@ -7447,6 +7465,28 @@
               }
             ],
             "title": "Parent Name"
+          },
+          "parent_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Slug"
+          },
+          "province": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Province"
           }
         },
         "type": "object",

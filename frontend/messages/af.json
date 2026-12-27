@@ -134,6 +134,8 @@
   "Search": {
     "trade": "Wat het jy nodig?",
     "tradePlaceholder": "Kies ’n diens",
+    "province": "Provinsie",
+    "provincePlaceholder": "Kies 'n provinsie",
     "place": "Waar is jy?",
     "placeHint": "Dorp of voorstad",
     "submit": "Soek",

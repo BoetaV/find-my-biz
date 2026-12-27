@@ -1,5 +1,7 @@
 """What the public can see. Every query here is limited to active businesses."""
 
+import uuid
+
 from sqlalchemy import ColumnElement, String, cast, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased, joinedload
@@ -92,12 +94,22 @@ async def get_public(db: AsyncSession, slug: str) -> PublicBusinessOut:
     )
 
 
-def _serves(place: Place) -> ColumnElement[bool]:
+def _local(place: Place) -> ColumnElement[bool]:
     """A town also matches its suburbs, and a suburb also matches its town."""
     related = (Place.id == place.id) | (Place.parent_id == place.id)
     if place.kind == "suburb":
         related = related | (Place.id == place.parent_id)
     return Business.areas.any(related)
+
+
+async def _serves(db: AsyncSession, place: Place) -> ColumnElement[bool]:
+    """Local businesses, and those that work in the whole metro, district or province."""
+    wider: list[uuid.UUID] = []
+    parent_id = place.parent_id
+    while parent_id is not None:
+        wider.append(parent_id)
+        parent_id = await db.scalar(select(Place.parent_id).where(Place.id == parent_id))
+    return _local(place) | Business.areas.any(Place.id.in_(wider))
 
 
 async def search(
@@ -116,7 +128,7 @@ async def search(
     )
     if trade is None or place is None:
         raise NotFoundError
-    matches = [_active, Business.trades.any(Trade.id == trade.id), _serves(place)]
+    matches = [_active, Business.trades.any(Trade.id == trade.id), await _serves(db, place)]
     offered = await db.scalars(
         select(TradeService)
         .where(
@@ -149,11 +161,15 @@ async def search(
             .where(*matches)
         )
     ).one()
-    # The order changes every day, so no business is always first. It is not a ranking.
+    # Those who chose this town come before those who work in the whole area. Within each, the
+    # order changes every day, so no business is always first. It is not a ranking.
     found = await db.scalars(
         select(Business)
         .where(*matches)
-        .order_by(func.md5(cast(Business.id, String) + local_today().isoformat()))
+        .order_by(
+            _local(place).desc(),
+            func.md5(cast(Business.id, String) + local_today().isoformat()),
+        )
         .limit(limit)
         .offset(offset)
     )

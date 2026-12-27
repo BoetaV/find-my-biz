@@ -96,7 +96,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search Places */
+        /**
+         * Search Places
+         * @description Towns and suburbs, in one province if it is given.
+         */
         get: operations["searchPlaces"];
         put?: never;
         post?: never;
@@ -115,7 +118,7 @@ export interface paths {
         };
         /**
          * List Places
-         * @description Every town, then every suburb.
+         * @description Every place: towns, suburbs, metros, districts and provinces.
          */
         get: operations["listPlaces"];
         put?: never;
@@ -2669,6 +2672,10 @@ export interface components {
             aliases: string[];
             /** Parent Name */
             parent_name: string | null;
+            /** Parent Slug */
+            parent_slug?: string | null;
+            /** Province */
+            province?: string | null;
         };
         /** PlaceRef */
         PlaceRef: {
@@ -3615,6 +3622,7 @@ export interface operations {
             query: {
                 q: string;
                 limit?: number;
+                province?: string | null;
             };
             header?: never;
             path?: never;

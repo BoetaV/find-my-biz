@@ -19,11 +19,13 @@ async def search_places(
     db: Db,
     q: Annotated[str, Query(min_length=2, max_length=80)],
     limit: Annotated[int, Query(ge=1, le=20)] = 8,
+    province: Annotated[str | None, Query(max_length=120)] = None,
 ) -> list[PlaceOut]:
-    return await catalog.search_places(db, q, limit)
+    """Towns and suburbs, in one province if it is given."""
+    return await catalog.search_places(db, q, limit, province)
 
 
 @router.get("/places/all", operation_id="listPlaces")
 async def list_places(db: Db) -> list[PlaceOut]:
-    """Every town, then every suburb."""
+    """Every place: towns, suburbs, metros, districts and provinces."""
     return await catalog.list_places(db)

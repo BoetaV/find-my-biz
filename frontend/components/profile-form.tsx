@@ -22,16 +22,19 @@ import {
   toRequestBody,
 } from "@/lib/profile-form";
 import { useReady } from "@/lib/use-ready";
+import { cn } from "@/lib/utils";
 import { WEEKDAYS } from "@/lib/weekdays";
 import type messages from "@/messages/en.json";
 
 type ErrorKey = keyof (typeof messages)["ProfileForm"]["errors"];
-type Group = { name: string; options: { slug: string; name: string }[] };
+type Area = { slug: string; name: string };
+type Group = Area & { options: Area[] };
 
 type Props = {
   business: components["schemas"]["OwnBusinessOut"] | null;
   categories: components["schemas"]["TradeCategoryOut"][];
   areaGroups: Group[];
+  provinces: Area[];
 };
 
 const selectClass = "h-11 w-full rounded-lg border border-input bg-background px-3 text-base";
@@ -57,17 +60,18 @@ function Section({
   );
 }
 
-export function ProfileForm({ business, categories, areaGroups }: Props) {
+export function ProfileForm({ business, categories, areaGroups, provinces }: Props) {
   const t = useTranslations();
   const tf = useTranslations("ProfileForm");
   const router = useRouter();
   const ready = useReady();
   const [failure, setFailure] = useState<string>();
   const [saved] = useState(() => toFormValues(business));
-  const { control, register, handleSubmit, getValues, setValue, formState } = useForm<ProfileValues>({
-    resolver: zodResolver(profileSchema),
-    defaultValues: saved,
-  });
+  const { control, register, handleSubmit, getValues, setValue, formState } =
+    useForm<ProfileValues>({
+      resolver: zodResolver(profileSchema),
+      defaultValues: saved,
+    });
   const services = useFieldArray({ control, name: "services", keyName: "key" });
   const watched = useWatch({
     control,
@@ -133,33 +137,41 @@ export function ProfileForm({ business, categories, areaGroups }: Props) {
       </optgroup>
     ));
 
+  const areaBox = (area: Area, text: string, strong = false) => (
+    <label
+      key={area.slug}
+      className={cn("flex min-h-11 items-center gap-3", strong && "font-semibold")}
+    >
+      <input
+        type="checkbox"
+        value={area.slug}
+        className="size-5 shrink-0 accent-primary"
+        {...register("areas")}
+      />
+      {text}
+    </label>
+  );
+
   const areaBoxes = areaGroups.map((group) => (
     // Closed groups keep the form short on a phone. Groups with a saved choice start open.
     <details
-      key={group.name}
-      open={group.options.some(({ slug }) => saved.areas.includes(slug))}
+      key={group.slug}
+      open={[group, ...group.options].some(({ slug }) => saved.areas.includes(slug))}
       className="rounded-lg border px-4"
     >
       <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-semibold">
         {group.name}
         <span className="font-normal text-muted-foreground">
           {tf("chosen", {
-            count: group.options.filter(({ slug }) => watched[4].includes(slug)).length,
+            count: [group, ...group.options].filter(({ slug }) => watched[4].includes(slug)).length,
           })}
         </span>
       </summary>
       <div className="grid gap-x-4 pb-2 sm:grid-cols-2 md:grid-cols-3">
-        {group.options.map((option) => (
-          <label key={option.slug} className="flex min-h-11 items-center gap-3">
-            <input
-              type="checkbox"
-              value={option.slug}
-              className="size-5 shrink-0 accent-primary"
-              {...register("areas")}
-            />
-            {option.name}
-          </label>
-        ))}
+        <div className="sm:col-span-2 md:col-span-3">
+          {areaBox(group, tf("wholeArea", { area: group.name }), true)}
+        </div>
+        {group.options.map((option) => areaBox(option, option.name))}
       </div>
     </details>
   ));
@@ -241,6 +253,9 @@ export function ProfileForm({ business, categories, areaGroups }: Props) {
         </Section>
 
         <Section title={tf("areas")} hint={tf("areasHint")} error={message(errors.areas?.message)}>
+          {provinces.map((province) =>
+            areaBox(province, tf("wholeProvince", { area: province.name }), true),
+          )}
           {areaBoxes}
         </Section>
 

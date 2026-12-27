@@ -88,6 +88,7 @@ test("every trade on the home page opens its list of jobs, ready to search", asy
   await plumbers.getByRole("link", { name: "Find one near you (Plumbers)" }).click();
   await expect(page).toHaveURL("/services?trade=plumbers#search");
   await expect(page.getByLabel("What do you need?")).toHaveValue("plumbers");
+  await expect(page.getByLabel("Province")).toHaveValue("eastern-cape");
   await page.getByLabel("Where are you?").fill("Kariega");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL("/plumbers/kariega");
@@ -97,4 +98,25 @@ test("every trade on the home page opens its list of jobs, ready to search", asy
   await page.goto("/");
   await page.getByRole("link", { name: "See every job you can book" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every job you can book");
+});
+
+test("a business that works in the whole province shows in every town", async ({ browser }) => {
+  test.setTimeout(90_000);
+  const { owner, name, close } = await liveBusiness(browser, { trade: "plasterers" });
+  await owner.goto("/dashboard/profile");
+  await owner.getByLabel("Anywhere in Eastern Cape").check();
+  await expectAccessible(owner);
+  await owner.getByRole("button", { name: "Save profile" }).click();
+  await expect(owner).toHaveURL("/dashboard");
+
+  const customer = await (await browser.newContext(phone)).newPage();
+  await customer.goto("/");
+  await customer.getByLabel("What do you need?").selectOption({ label: "Plasterers" });
+  await expect(customer.getByLabel("Province")).toHaveValue("eastern-cape");
+  await customer.getByLabel("Where are you?").fill("Mthatha");
+  await customer.getByRole("button", { name: "Search" }).click();
+  await expect(customer).toHaveURL("/plasterers/mthatha");
+  await expect(customer.getByRole("link", { name }).first()).toBeVisible();
+  await expectNoOverflow(customer);
+  await close();
 });

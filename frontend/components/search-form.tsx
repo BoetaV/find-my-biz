@@ -12,19 +12,24 @@ type Props = {
   places: components["schemas"]["PlaceOut"][];
   trade?: string;
   place?: string;
+  province?: string;
   className?: string;
 };
 
 /** A plain HTML form, so search works before (or without) JavaScript. */
-export function SearchForm({ categories, places, trade, place, className }: Props) {
+export function SearchForm({ categories, places, trade, place, province, className }: Props) {
   const t = useTranslations("Search");
   const language = languageOf(useLocale());
+  const provinces = places.filter(({ kind }) => kind === "province");
+  // Customers say which town or suburb they are in. A whole district is too big to search.
+  const towns = places.filter(({ kind }) => kind === "town" || kind === "suburb");
+  const chosen = province ?? (provinces.length === 1 ? provinces[0]?.slug : undefined);
   return (
     <form
       action={pathIn(language, "/find")}
       role="search"
       className={cn(
-        "grid gap-3.5 rounded-xl bg-muted p-5 md:grid-cols-[1fr_1fr_auto] md:items-end",
+        "grid gap-3.5 rounded-xl bg-muted p-5 md:grid-cols-2 md:items-end",
         className,
       )}
     >
@@ -54,6 +59,27 @@ export function SearchForm({ categories, places, trade, place, className }: Prop
         </select>
       </div>
       <div className="grid gap-2">
+        <Label htmlFor="province" className="font-semibold">
+          {t("province")}
+        </Label>
+        <select
+          id="province"
+          name="province"
+          required
+          defaultValue={chosen ?? ""}
+          className="h-12 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base"
+        >
+          <option value="" disabled>
+            {t("provincePlaceholder")}
+          </option>
+          {provinces.map((item) => (
+            <option key={item.slug} value={item.slug}>
+              {item.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="grid gap-2">
         <Label htmlFor="place" className="font-semibold">
           {t("place")}
         </Label>
@@ -70,7 +96,7 @@ export function SearchForm({ categories, places, trade, place, className }: Prop
           className="bg-background"
         />
         <datalist id="places">
-          {places.flatMap((item) => [
+          {towns.flatMap((item) => [
             <option key={item.slug} value={item.name} label={item.parent_name ?? undefined} />,
             ...item.aliases.map((alias) => (
               <option key={`${item.slug}-${alias}`} value={alias} label={item.name} />
