@@ -82,7 +82,7 @@
       "bookings": "Confirmed bookings",
       "note": "We never count a tap as a booking."
     },
-    "allServices": "See every job you can book"
+    "allServices": "See the services in your town"
   },
   "Form": {
     "name": "Your name",
@@ -236,12 +236,19 @@
     "unavailable": "Search is not available right now. Please refresh the page."
   },
   "Services": {
-    "title": "Every job you can book",
-    "intro": "Choose what needs doing. Each trade lists the jobs its businesses take on. Tap Find one near you, then say where you are.",
-    "groups": "Groups of trades",
-    "find": "Find one near you",
+    "title": "Services in your town",
+    "intro": "Choose your town, see the services listed there, then pick a business and book.",
+    "whereHeading": "Where are you?",
+    "town": "Town",
+    "townPlaceholder": "Choose your town",
+    "show": "Show services",
+    "chooseHeading": "Choose your town first",
+    "chooseText": "Then you see every service that has a business working in your town.",
+    "inTown": "Services in {town}",
+    "count": "{count, plural, one {# business} other {# businesses}}",
+    "empty": "Nobody is listed in {town} yet. Try a town nearby.",
     "loading": "Loading…",
-    "error": "We could not load the list of jobs. Please refresh the page."
+    "error": "We could not load the services. Please refresh the page."
   },
   "Results": {
     "title": "{trade} in {place}",

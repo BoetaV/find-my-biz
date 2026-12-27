@@ -105,3 +105,26 @@ async def test_places_know_their_province(client: AsyncClient) -> None:
     assert [p["slug"] for p in found.json()] == ["despatch"]
     elsewhere = await client.get("/places", params={"q": "despatch", "province": "gauteng"})
     assert elsewhere.json() == []
+
+
+async def test_a_town_lists_only_the_trades_that_work_there(client: AsyncClient) -> None:
+    # Boreholes and pools are in no other test, so the counts are exact.
+    await live_business(client, trade="boreholes-tanks", areas=["humansdorp"])
+    await live_business(client, trade="boreholes-tanks", areas=["sarah-baartman"])
+    await live_business(client, trade="pools", areas=["makhanda"])
+
+    async def counts(place: str) -> dict[str, int]:
+        response = await client.get(f"/places/{place}/trades")
+        assert response.status_code == 200
+        return {
+            t["slug"]: t["count"]
+            for c in response.json()["categories"]
+            for t in c["trades"]
+            if t["slug"] in {"boreholes-tanks", "pools"}
+        }
+
+    assert await counts("humansdorp") == {"boreholes-tanks": 2}
+    assert await counts("makhanda") == {"boreholes-tanks": 1, "pools": 1}
+    assert await counts("kariega") == {}
+    assert (await client.get("/places/eastern-cape/trades")).status_code == 404
+    assert (await client.get("/places/atlantis/trades")).status_code == 404

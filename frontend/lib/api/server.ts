@@ -81,6 +81,17 @@ export async function lookUpBooking(token: string) {
   return data ?? null;
 }
 
+/** The trades with businesses in one town or suburb. Null for a place we do not know. */
+export async function getTradesIn(place: string) {
+  const { data, response } = await publicApi().GET("/api/v1/places/{slug}/trades", {
+    params: { path: { slug: place } },
+    cache: "no-store",
+  });
+  if (response.status === 404) return null;
+  if (!data) throw new Error("Trades request failed");
+  return data;
+}
+
 export async function findPlace(q: string, province?: string) {
   const { data } = await publicApi().GET("/api/v1/places", {
     params: { query: { q, limit: 1, province } },

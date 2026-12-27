@@ -86,7 +86,7 @@
       "bookings": "Bevestigde besprekings",
       "note": "Ons tel nooit ’n tik as ’n bespreking nie."
     },
-    "allServices": "Sien elke werk wat jy kan bespreek"
+    "allServices": "Sien die dienste in jou dorp"
   },
   "Form": {
     "name": "Jou naam",
@@ -165,12 +165,19 @@
     "unavailable": "Jy kan nie nou soek nie. Verfris asseblief die bladsy."
   },
   "Services": {
-    "title": "Elke werk wat jy kan bespreek",
-    "intro": "Kies wat gedoen moet word. Elke ambag wys die werk wat sy besighede doen. Tik Vind een naby jou, en sê dan waar jy is.",
-    "groups": "Groepe ambagte",
-    "find": "Vind een naby jou",
+    "title": "Dienste in jou dorp",
+    "intro": "Kies jou dorp, sien die dienste wat daar gelys is, kies dan 'n besigheid en bespreek.",
+    "whereHeading": "Waar is jy?",
+    "town": "Dorp",
+    "townPlaceholder": "Kies jou dorp",
+    "show": "Wys dienste",
+    "chooseHeading": "Kies eers jou dorp",
+    "chooseText": "Dan sien jy elke diens met 'n besigheid wat in jou dorp werk.",
+    "inTown": "Dienste in {town}",
+    "count": "{count, plural, one {# besigheid} other {# besighede}}",
+    "empty": "Niemand is nog in {town} gelys nie. Probeer 'n dorp naby.",
     "loading": "Laai tans…",
-    "error": "Ons kon nie die lys werk laai nie. Herlaai asseblief die bladsy."
+    "error": "Ons kon nie die dienste laai nie. Herlaai asseblief die bladsy."
   },
   "Results": {
     "title": "{trade} in {place}",

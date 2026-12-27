@@ -413,6 +413,49 @@
         }
       }
     },
+    "/api/v1/places/{slug}/trades": {
+      "get": {
+        "tags": [
+          "directory"
+        ],
+        "summary": "Trades In Place",
+        "description": "The trades a customer can find in this town or suburb, with how many businesses each.",
+        "operationId": "tradesInPlace",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceTradesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/businesses/{slug}": {
       "get": {
         "tags": [
@@ -5613,6 +5656,32 @@
         "title": "CardCharge",
         "description": "One try per invoice. \"started\" with no result means: look it up at the provider."
       },
+      "CategoryCount": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "trades": {
+            "items": {
+              "$ref": "#/components/schemas/TradeCount"
+            },
+            "type": "array",
+            "title": "Trades"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "trades"
+        ],
+        "title": "CategoryCount"
+      },
       "Channel": {
         "type": "string",
         "enum": [
@@ -7601,6 +7670,27 @@
         ],
         "title": "PlaceRef"
       },
+      "PlaceTradesOut": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/PlaceOut"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryCount"
+            },
+            "type": "array",
+            "title": "Categories"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "categories"
+        ],
+        "title": "PlaceTradesOut",
+        "description": "The trades a customer can find in one town or suburb."
+      },
       "Plan": {
         "type": "string",
         "enum": [
@@ -9396,6 +9486,29 @@
           "trades"
         ],
         "title": "TradeCategoryOut"
+      },
+      "TradeCount": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "count"
+        ],
+        "title": "TradeCount"
       },
       "TradeOut": {
         "properties": {
