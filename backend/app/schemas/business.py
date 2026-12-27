@@ -47,13 +47,18 @@ class ServiceIn(Strict):
     name: Annotated[str, StringConstraints(min_length=2, max_length=80)]
     price_type: PriceType
     price_cents: Cents | None = None
+    per_hour: bool = False
     callout_fee_cents: Annotated[int, Field(ge=0, le=100_000_000)] | None = None
     duration_minutes: Annotated[int, Field(ge=15, le=720, multiple_of=15)] = 60
+    # Shown large at the top of the page.
+    featured: bool = False
 
     @model_validator(mode="after")
     def price_matches_type(self) -> Self:
         if (self.price_type is PriceType.quote) != (self.price_cents is None):
             raise ValueError("Give a price, or choose quote and leave the price out")
+        if self.per_hour and self.price_cents is None:
+            raise ValueError("A price per hour needs a price")
         return self
 
 
@@ -96,10 +101,18 @@ class ProfileIn(Strict):
             raise ValueError("Give each registration once")
         if self.second_trade == self.trade:
             raise ValueError("The second trade must be another one")
+        if sum(s.featured for s in self.services) > 1:
+            raise ValueError("Only one service can stand at the top")
         listed = [s.trade_service_id for s in self.services if s.trade_service_id]
         if len(set(listed)) != len(listed):
             raise ValueError("Give each service once")
         return self
+
+
+class PhotoOut(FromRow):
+    id: uuid.UUID
+    width: int
+    height: int
 
 
 class ServiceOut(FromRow):
@@ -108,20 +121,18 @@ class ServiceOut(FromRow):
     name: str
     price_type: PriceType
     price_cents: int | None
+    per_hour: bool
     callout_fee_cents: int | None
     duration_minutes: int
+    featured: bool
+    # A picture of what the service is about. It is not a photo of a job they did.
+    photo: PhotoOut | None
 
 
 class HoursOut(FromRow):
     weekday: int
     opens: time
     closes: time
-
-
-class PhotoOut(FromRow):
-    id: uuid.UUID
-    width: int
-    height: int
 
 
 class RegistrationOut(FromRow):
@@ -163,6 +174,8 @@ class OwnBusinessOut(BusinessListItem):
     services: list[ServiceOut]
     hours: list[HoursOut]
     photos: list[PhotoOut]
+    logo: PhotoOut | None
+    flyer: PhotoOut | None
     registrations: list[RegistrationOut]
     # Parts still needed before the listing can be sent for approval.
     missing: list[Literal["whatsapp", "services", "hours"]]
@@ -228,6 +241,9 @@ class PublicBusinessOut(FromRow):
     other_jobs: bool
     hours: list[HoursOut]
     photos: list[PhotoOut]
+    logo: PhotoOut | None
+    # Their price list or advert.
+    flyer: PhotoOut | None
     verified: list[VerifiedOut]
     rating: RatingOut | None
     # The newest ones.
@@ -242,6 +258,7 @@ class BusinessCard(BaseModel):
     is_demo: bool
     areas: list[str]
     photo: PhotoOut | None
+    logo: PhotoOut | None
     whatsapp_phone: str | None
     from_price_cents: int | None
     # The service that was searched for, with the price of this business.

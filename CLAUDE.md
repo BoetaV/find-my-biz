@@ -74,14 +74,18 @@ Keep this list accurate. On Windows run them in Git Bash or WSL, with `make` ins
 make up          # start everything
 make migrate     # alembic upgrade head
 make revision m="message"
-make seed        # trades and their jobs, Eastern Cape places, demo businesses
+make seed        # trades and their jobs, Eastern Cape places, demo businesses and their password
 make admin       # create an admin account
 make test        # backend + frontend unit and API tests
 make e2e         # browser tests against the running stack
 make lint        # ruff, mypy, eslint, tsc
 make emails      # show the latest booking emails (development)
 make api-client  # regenerate frontend client from OpenAPI
+make demo        # Ivan's business on a temporary public address, to show it (docs/demo.md)
+make demo-stop   # take that address away
+make demo-clear  # remove the bookings, leads and clicks of the demo business
 make translations # write the texts to spreadsheets for a fluent speaker to check
+docker compose exec -T api python -m app.add_prospects  # put the businesses we want to invite on the private admin list
 ```
 
 ## Core data model
@@ -89,13 +93,14 @@ make translations # write the texts to spreadsheets for a fluent speaker to chec
 - `User` – role, phone (E.164), email
 - `Business` – slug, status (`draft|pending|active|suspended`), WhatsApp number, plan
 - `Trade`, `TradeService` (one job in the list of a trade), `Place` (province > district/metro > town > suburb), `BusinessTrade`, `ServiceArea`
-- `Service` – what one business offers: a listed job or its own words, duration, price type (`fixed|from|quote`), call-out fee
+- `Service` – what one business offers: a listed job or its own words, duration, price type (`fixed|from|quote`), whether the price is per hour, call-out fee, picture, and whether it stands large at the top
+- `Photo` – kind `work|logo|flyer|service`. Only `work` shows as photos of their work
 - `Verification` – type, registration number, document, expiry, checked by
 - `AvailabilityRule`, `TimeOff`
 - `Booking` – customer details, time range, status, source, campaign
 - `Lead` – a **customer** enquiry for a business
 - `Prospect` – a **business** we want to sign up. Never mix with `Lead`
-- `Campaign` – one ad or post: business, channel, text, photo, dates, budget, status, short code
+- `Campaign` – one ad, post or link of the owner: business, channel, text, photo, dates, budget, status, short code
 - `CampaignFigures` – spend, reach and link clicks of one ad in one month
 - `Report` – one business and month: what worked, what changes next, when published
 - `ClickEvent` – append-only: business, campaign, type (`view|whatsapp|call|book`), timestamp
@@ -114,6 +119,9 @@ make translations # write the texts to spreadsheets for a fluent speaker to chec
 - A business has one main trade, locked after approval. A second trade counts only after an admin approves it. `business_trades` holds only trades that count: change it only through the business service.
 - Every trade has a list of jobs in `backend/app/service_lists.json`. Owners tick what they do and set their own price. An owner may type a job that is not in the list; an admin can add it to the list from the overview.
 - The seed adds missing jobs and never renames or removes one. A new or changed name also goes in `frontend/messages/services.json`.
+- A price per hour always says so, and never counts as the "from" price of a business in search.
+- A picture of a service shows what it is about. Never show it, a logo or a price list as a photo of their work, and never use one in an ad.
+- One service can stand large at the top of the page. It needs a picture.
 - General maintenance is for small jobs. Never put electrical or gas work in its list: that needs a registered person.
 - Search by job is a filter (`?service=`) on the trade and town page, and is not indexed.
 - Customers can ask for "Something else" with a description, unless the owner turned it off. It holds one hour and is always by quote.
@@ -151,6 +159,7 @@ make translations # write the texts to spreadsheets for a fluent speaker to chec
 - An average is always shown with the number of reviews.
 
 **Privacy (POPIA)**
+- A business we found online goes on the private prospect list (`python -m app.add_prospects`, from `backend/private/prospects.json`, never committed). It gets a public page only when its owner signs up. Public information is still personal information under POPIA, and a company is protected too.
 - "Do not contact" on a prospect is permanent, and its number cannot be added again. The worker deletes prospects that showed no interest for 12 months.
 - Collect the minimum, state the purpose at collection, support access, correction and deletion.
 - Marketing by WhatsApp, SMS, email or call needs recorded opt-in consent. A pre-ticked box or "reply STOP" is not consent.
@@ -163,6 +172,10 @@ make translations # write the texts to spreadsheets for a fluent speaker to chec
 
 - **Phase 1:** `https://wa.me/<number>?text=<message>` links to the owner's own WhatsApp Business app. No API cost.
 - Our posts use a tracked link: `/w/{slug}?c={code}` logs the click, then redirects to WhatsApp. `/b/{slug}?c={code}` opens the booking page.
+- **The owner's own links** (`services/links.py`): one each for Facebook, WhatsApp and a QR code, on `/dashboard/links`. They are campaigns of kind `link`, so clicks, leads and bookings count the same way. They have no approval, dates or money, and stay out of the lists of ads. Their codes never change, because they are printed and shared.
+- Facebook's own "Book now" button does not take our link (December 2026). Owners use "Contact us" or "Learn more".
+- A shared link shows a picture made from the logo and the first service (`share_image.py`).
+- After a booking request, the customer can also send it to the owner on WhatsApp with one tap. That works without Meta's API.
 - Build the redirect target from the database only, never from a URL parameter.
 - Meta's native click-to-WhatsApp ads skip our link, so put the reference in the pre-filled text: `Hi, I'd like to book. Ref: {code}`.
 - A click is **not** a booking. We cannot see chats in the owner's app, so the owner marks the lead's outcome. Label clicks, leads and bookings separately in reports.
@@ -199,7 +212,8 @@ make translations # write the texts to spreadsheets for a fluent speaker to chec
 - Orange with navy text (`highlight`) is the customer's next step: Search, Book, Send request. Blue is for everything else, green outline only for WhatsApp.
 - Mobile first at 360px on slow, costly data. Public pages: LCP under 2.5s on 4G, compressed images, minimal JavaScript.
 - Server Components by default; `"use client"` only for interaction.
-- Business profile: **Book** and **WhatsApp** buttons always visible on mobile.
+- Business profile: **Book** and **WhatsApp** buttons always visible on mobile. Order: logo or name, trade, areas and buttons beside the large service, then services with pictures, other services, work photos, price list, hours, areas, checks and reviews. It must also look right without a logo or pictures.
+- A page marked `.page-wide` sets its own margins inside the public layout.
 - Booking takes 4 steps or fewer: service, time, details, confirm.
 - SEO: server-rendered `/[trade]/[town]` pages, `LocalBusiness` structured data, sitemap, and Open Graph images for Facebook and WhatsApp previews. Do not index pages with no businesses.
 - WCAG 2.2 AA. Plain English, with strings in translation files.
@@ -210,6 +224,17 @@ make translations # write the texts to spreadsheets for a fluent speaker to chec
 - Changing an English public text means changing it in both other languages, and having them checked again.
 - Public pages link with `Link` from `@/lib/navigation`, and write dates with `lib/dates`, because many phones do not know isiXhosa month names. Dashboard and admin pages use `next/link`.
 - A sentence of the API that customers can see needs an entry in `lib/api-message.ts`.
+
+## Demo
+
+- `make demo` uses a Cloudflare quick tunnel. It is only for showing the site, never for going live: the address is random and changes every time.
+- `backend/app/demo.py` adds Ivan's business through the normal sign-up and approval. It refuses to run in production. His pictures are in `backend/private/demo/ivan/`, never committed. The towns and hours are samples until he gives his own.
+- While the tunnel runs, the demo accounts can be reached from the internet, so they get a random password in `.env`. Temporary addresses are never indexed.
+- Never fill the demo with invented clicks, leads, bookings or reviews. Make real ones on a phone.
+
+## Clients
+
+Potential clients, decisions, messages and materials are in `backend/private/client-hub.md`, never committed. Read it before any discussion about a client, ad or pitch, and update it afterwards.
 
 ## Skills
 

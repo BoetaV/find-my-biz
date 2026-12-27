@@ -231,7 +231,10 @@
     "Service aircon",
     "Repair aircon",
     "Regas aircon",
-    "Repair cold room or display fridge"
+    "Repair cold room or display fridge",
+    "Supply and install new aircon",
+    "Service beverage cooler",
+    "Service cold room or freezer room"
   ],
   "Cellphone & computer repair": [
     "Replace phone screen",

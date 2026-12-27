@@ -64,7 +64,7 @@ export function ProfileForm({ business, categories, areaGroups }: Props) {
   const ready = useReady();
   const [failure, setFailure] = useState<string>();
   const [saved] = useState(() => toFormValues(business));
-  const { control, register, handleSubmit, getValues, formState } = useForm<ProfileValues>({
+  const { control, register, handleSubmit, getValues, setValue, formState } = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: saved,
   });
@@ -312,6 +312,16 @@ export function ProfileForm({ business, categories, areaGroups }: Props) {
                     {...register(`services.${index}.price`)}
                   />
                 )}
+                {watched[0][index]?.price_type !== "quote" && (
+                  <label className="flex min-h-11 items-center gap-3 sm:col-span-2">
+                    <input
+                      type="checkbox"
+                      className="size-5 shrink-0 accent-primary"
+                      {...register(`services.${index}.per_hour`)}
+                    />
+                    {tf("perHour")}
+                  </label>
+                )}
                 <div className="grid content-start gap-2">
                   <Label htmlFor={`service-${index}-duration`} className="text-base">
                     {tf("duration")}
@@ -345,6 +355,27 @@ export function ProfileForm({ business, categories, areaGroups }: Props) {
                   error={message(problems?.callout?.message)}
                   {...register(`services.${index}.callout`)}
                 />
+                <label className="flex min-h-11 items-start gap-3 sm:col-span-2">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 size-5 shrink-0 accent-primary"
+                    {...register(`services.${index}.featured`, {
+                      // Only one service stands at the top.
+                      onChange: (event: { target: { checked: boolean } }) => {
+                        if (!event.target.checked) return;
+                        getValues("services").forEach((_, other) => {
+                          if (other !== index) setValue(`services.${other}.featured`, false);
+                        });
+                      },
+                    })}
+                  />
+                  <span>
+                    {tf("featured")}
+                    <span className="block text-sm text-muted-foreground">
+                      {tf("featuredHint")}
+                    </span>
+                  </span>
+                </label>
                 <Button
                   variant="outline"
                   className="self-end justify-self-start"

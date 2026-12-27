@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import LOCAL, local_today
 from app.models import AuditLog, Booking, Job
-from tests.conftest import live_business, profile, register_owner
+from tests.conftest import as_input, live_business, profile, register_owner
 
 EVERY_DAY = [{"weekday": d, "opens": "08:00", "closes": "12:00"} for d in range(7)]
 
@@ -164,7 +164,10 @@ async def test_fewer_chairs_keeps_bookings_and_stops_new_ones(client: AsyncClien
     await book(client, shop, at(9))
     await book(client, shop, at(9))
     changed = profile(
-        name=shop["name"], hours=EVERY_DAY, services=shop["services"], bookings_at_once=1
+        name=shop["name"],
+        hours=EVERY_DAY,
+        services=[as_input(s) for s in shop["services"]],
+        bookings_at_once=1,
     )
     assert (await client.put("/owner/business", json=changed)).status_code == 200
     assert (await client.get("/owner/bookings")).json()["total"] == 2

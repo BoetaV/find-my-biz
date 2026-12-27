@@ -1,22 +1,25 @@
 """Owner profiles and the approval flow. Status changes happen only here, and are logged."""
 
+import asyncio
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from typing import Any, Literal
 
-from sqlalchemy import ColumnElement, false, func, or_, select
+from sqlalchemy import ColumnElement, delete, false, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from app.core.clock import local_today
 from app.core.text import slugify
+from app.integrations.storage import get_storage
 from app.models import (
     AuditLog,
     AvailabilityRule,
     Business,
     BusinessStatus,
+    Photo,
     Place,
     SecondTradeStatus,
     Service,
@@ -155,7 +158,9 @@ async def save_profile(db: AsyncSession, owner: User, data: ProfileIn) -> Busine
         business.second_trade_status = SecondTradeStatus.pending if second else None
     _sync_trades(business)
     business.areas = sorted(areas, key=lambda a: a.name)
+    before = {s.photo_id for s in business.services if s.photo_id}
     _sync_services(business, data, await _listed_services(db, business))
+    unused = before - {s.photo_id for s in business.services}
     _sync_hours(business, data)
     _sync_registrations(business, data)
     # Last, because a query would write a new business before it is complete.
@@ -164,8 +169,13 @@ async def save_profile(db: AsyncSession, owner: User, data: ProfileIn) -> Busine
         await db.flush()
     except IntegrityError as exc:  # two first saves at the same moment
         raise RuleError("Your business was just saved. Refresh the page and try again") from exc
+    if unused:
+        await db.execute(delete(Photo).where(Photo.id.in_(unused)))
     log(db, owner, "business.created" if created else "business.updated", business)
     await db.commit()
+    for photo_id in unused:
+        await asyncio.to_thread(get_storage().delete, photo_id)
+    await db.refresh(business, ["logo", "flyer"])
     return business
 
 
@@ -205,16 +215,18 @@ def _sync_services(
     for position, item in enumerate(data.services):
         # An id from another business is not in `existing`, so it can never be changed here.
         service = existing.pop(item.id, None) if item.id else None
-        service = service or Service(id=uuid.uuid4())
+        service = service or Service(id=uuid.uuid4(), photo=None)
         if item.trade_service_id and item.trade_service_id not in listed:
             raise RuleError("Choose services from the list of your trade")
         service.trade_service_id = item.trade_service_id
         service.name = listed[item.trade_service_id].name if item.trade_service_id else item.name
         service.price_type = item.price_type
         service.price_cents = item.price_cents
+        service.per_hour = item.per_hour
         service.callout_fee_cents = item.callout_fee_cents
         service.duration_minutes = item.duration_minutes
         service.position = position
+        service.featured = item.featured
         services.append(service)
     business.services = services
 

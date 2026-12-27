@@ -959,6 +959,14 @@
     "xh": "Ukusevisa i-aircon",
     "af": "Diens lugversorger"
   },
+  "Service beverage cooler": {
+    "xh": "Ukusevisa ifriji yeziselo",
+    "af": "Diens drankkoeler"
+  },
+  "Service cold room or freezer room": {
+    "xh": "Ukusevisa igumbi elibandayo okanye lesikhenkcisi",
+    "af": "Diens koelkamer of vrieskamer"
+  },
   "Set up Wi-Fi": {
     "xh": "Ukulungiselela i-Wi-Fi",
     "af": "Stel Wi-Fi op"
@@ -1006,6 +1014,10 @@
   "Stove or oven": {
     "xh": "Isitovu okanye i-oveni",
     "af": "Stoof of oond"
+  },
+  "Supply and install new aircon": {
+    "xh": "Ukuthenga nokufaka i-aircon entsha",
+    "af": "Verskaf en installeer nuwe lugversorger"
   },
   "TV": {
     "xh": "Umabonakude",

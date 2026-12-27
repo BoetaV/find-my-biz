@@ -69,7 +69,7 @@ test("an ad is followed from click to cost per booking", async ({ browser }) => 
   await expect(owner.getByText("tell them on WhatsApp")).toBeVisible();
   await owner.goto("/dashboard");
   await expect(
-    owner.getByText("1 page view, 1 WhatsApp tap, 2 leads, 1 confirmed booking"),
+    owner.getByText("1 page view, 1 WhatsApp tap, 1 booking form opened, 2 leads, 1 confirmed booking"),
   ).toBeVisible();
   await expectAccessible(owner);
   await expectNoOverflow(owner);

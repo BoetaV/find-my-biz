@@ -1,13 +1,13 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 from fastapi.responses import FileResponse
 
 from app.core.db import Db
 from app.integrations.storage import get_storage
 from app.schemas.business import PublicBusinessOut, SearchOut, SitemapOut
-from app.services import directory
+from app.services import directory, share_image
 from app.services.businesses import NotFoundError
 
 router = APIRouter(tags=["directory"])
@@ -28,6 +28,15 @@ async def search(
 @router.get("/businesses/{slug}", operation_id="getBusiness")
 async def get_business(slug: str, db: Db) -> PublicBusinessOut:
     return await directory.get_public(db, slug)
+
+
+@router.get("/businesses/{slug}/share-image", operation_id="getShareImage", response_class=Response)
+async def get_share_image(slug: str, db: Db) -> Response:
+    return Response(
+        await share_image.make(db, slug),
+        media_type="image/jpeg",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
 
 
 @router.get("/sitemap", operation_id="getSitemap")

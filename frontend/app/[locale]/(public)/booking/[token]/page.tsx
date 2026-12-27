@@ -35,6 +35,7 @@ export default async function BookingPage({ params }: PageProps<"/[locale]/booki
   const t = await getTranslations("Booking");
   const dates = makeDates(await getTranslations("Dates"));
   const name = booking.business_name;
+  const service = serviceName(languageOf(await getLocale()), booking.service_name);
   const { review } = booking;
   const open = booking.status === "requested" || booking.status === "confirmed";
   return (
@@ -61,7 +62,7 @@ export default async function BookingPage({ params }: PageProps<"/[locale]/booki
         </dd>
         <dt>{t("service")}</dt>
         <dd>
-          {serviceName(languageOf(await getLocale()), booking.service_name)}, <Price {...booking} />
+          {service}, <Price {...booking} />
           {!!booking.callout_fee_cents && (
             <span className="block text-sm text-muted-foreground">
               <CalloutFee {...booking} />
@@ -86,12 +87,22 @@ export default async function BookingPage({ params }: PageProps<"/[locale]/booki
           <StopWhatsapp token={token} />
         </div>
       )}
+      {booking.status === "requested" && booking.business_phone && <p>{t("tellThem")}</p>}
       <div className="flex flex-wrap gap-2">
         {booking.business_phone && (
           <WhatsappButton
             name={name}
             phone={booking.business_phone}
-            message={t("message", { name, reference: booking.reference })}
+            message={
+              booking.status === "requested"
+                ? t("messageRequest", {
+                    name,
+                    service,
+                    time: `${dates.day(booking.starts_at)}, ${formatTime(booking.starts_at)}`,
+                    reference: booking.reference,
+                  })
+                : t("message", { name, reference: booking.reference })
+            }
           />
         )}
         {!open && <BookButton name={name} slug={booking.business_slug} />}

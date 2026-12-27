@@ -8,16 +8,16 @@ const filled = {
   trade: "plumbers",
   areas: ["gqeberha"],
   services: [
-    { name: "Fix a leak", price_type: "from" as const, price: "R1 250,50", duration: "90", callout: "" },
-    { listed: "job-1", name: "Replace geyser", price_type: "quote" as const, price: "99", duration: "60", callout: "300" },
+    { name: "Fix a leak", price_type: "from" as const, price: "R1 250,50", per_hour: true, featured: true, duration: "90", callout: "" },
+    { listed: "job-1", name: "Replace geyser", price_type: "quote" as const, price: "99", per_hour: true, featured: false, duration: "60", callout: "300" },
   ],
 };
 
 it("sends whole cents, and no price for a quote", () => {
   const body = toRequestBody(profileSchema.parse(filled));
   expect(body.services).toEqual([
-    { id: null, trade_service_id: null, name: "Fix a leak", price_type: "from", price_cents: 125050, duration_minutes: 90, callout_fee_cents: null },
-    { id: null, trade_service_id: "job-1", name: "Replace geyser", price_type: "quote", price_cents: null, duration_minutes: 60, callout_fee_cents: 30000 },
+    { id: null, trade_service_id: null, name: "Fix a leak", price_type: "from", price_cents: 125050, per_hour: true, featured: true, duration_minutes: 90, callout_fee_cents: null },
+    { id: null, trade_service_id: "job-1", name: "Replace geyser", price_type: "quote", price_cents: null, per_hour: false, featured: false, duration_minutes: 60, callout_fee_cents: 30000 },
   ]);
 });
 

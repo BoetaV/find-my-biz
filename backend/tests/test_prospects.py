@@ -7,8 +7,10 @@ from httpx import AsyncClient
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import add_prospects
 from app.core.clock import local_today
-from app.models import Lead, Prospect
+from app.models import Business, Lead, Prospect, User
+from app.schemas.prospect import ProspectIn
 from app.services.prospects import forget_quiet
 from tests.conftest import live_business, log_in, register_owner
 
@@ -162,3 +164,37 @@ async def test_overview(client: AsyncClient) -> None:
     counts = dict(zip(seen["core_trades"], despatch["counts"], strict=True))
     assert counts["Painters"] >= 1
     assert counts["Cleaners"] == 0
+
+
+async def test_private_list_can_be_loaded_twice(client: AsyncClient, db: AsyncSession) -> None:
+    boss = await db.scalar(select(User).where(User.email == "admin@demo.example"))
+    assert boss
+    name = f"Own Page Plumbing {uuid.uuid4().hex[:6]}"
+    rows = [
+        ProspectIn.model_validate(
+            prospect(business_name=name, trade="plumbers", source="own_page", notes="Their website")
+        )
+    ]
+    assert await add_prospects.add(db, boss, rows) == (1, 0)
+    assert await add_prospects.add(db, boss, rows) == (0, 1)
+    saved = await db.scalar(select(Prospect).where(Prospect.phone == rows[0].phone))
+    assert saved
+    assert (saved.stage, saved.consent) == ("identified", "unknown")
+    # It is on our list only: the public finds nothing.
+    assert await db.scalar(select(Business.id).where(Business.name == name)) is None
+    found = await client.get("/search", params={"trade": "plumbers", "place": "despatch"})
+    assert found.status_code == 200
+    assert name not in found.text
+
+
+async def test_loading_leaves_do_not_contact_alone(admin: AsyncClient, db: AsyncSession) -> None:
+    known = await add(admin)
+    stop = prospect(phone=known["phone"], stage="do_not_contact", next_action_on=None)
+    assert (await admin.put(f"/admin/prospects/{known['id']}", json=stop)).status_code == 200
+    boss = await db.scalar(select(User).where(User.email == "admin@demo.example"))
+    assert boss
+    again = ProspectIn.model_validate(prospect(phone=known["phone"], source="own_page"))
+    assert await add_prospects.add(db, boss, [again]) == (0, 1)
+    row = await db.scalar(select(Prospect).where(Prospect.phone == known["phone"]))
+    assert row
+    assert row.stage == "do_not_contact"

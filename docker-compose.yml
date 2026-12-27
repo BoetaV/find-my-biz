@@ -24,6 +24,7 @@ services:
       ENVIRONMENT: ${ENVIRONMENT:-development}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-["http://localhost:3100"]}
       SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+      DEMO_WHATSAPP: ${DEMO_WHATSAPP:-}
       # The API is reachable only from this machine and the web container.
       FORWARDED_ALLOW_IPS: "*"
       MEDIA_DIR: /media-files
@@ -87,6 +88,15 @@ services:
     mem_limit: 512m
     depends_on:
       api: { condition: service_healthy }
+
+  # Only for a demo: a temporary public address, so a phone can open the site. See docs/demo.md.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: ["demo"]
+    command: tunnel --no-autoupdate --url http://web:3000
+    mem_limit: 128m
+    depends_on:
+      web: { condition: service_started }
 
 volumes:
   db-data:

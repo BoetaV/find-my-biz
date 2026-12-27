@@ -3,7 +3,7 @@ import type { components } from "@/lib/api/schema";
 import { formatRand } from "@/lib/format";
 import { formatMonth } from "@/lib/month";
 
-const COUNTS = ["views", "whatsapp_taps", "leads", "bookings"] as const;
+const COUNTS = ["views", "whatsapp_taps", "booking_opens", "leads", "bookings"] as const;
 
 /** One phone screen: the numbers, each ad, and two plain sentences. */
 export function MonthReport({ report }: { report: components["schemas"]["ReportOut"] }) {
@@ -14,7 +14,7 @@ export function MonthReport({ report }: { report: components["schemas"]["ReportO
   return (
     <section className="grid gap-5 rounded-xl border p-5">
       <h2 className="text-2xl">{t("heading", { month: formatMonth(report.month) })}</h2>
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         {COUNTS.map((key) => (
           <div key={key} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-muted-foreground">{tm(key)}</dt>
@@ -58,6 +58,7 @@ export function MonthReport({ report }: { report: components["schemas"]["ReportO
                   tm("adLine", {
                     views: ad.views,
                     taps: ad.whatsapp_taps,
+                    opens: ad.booking_opens,
                     leads: ad.leads,
                     bookings: ad.bookings,
                   }),

@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import local_today
 from app.models import AuditLog, Verification
-from tests.conftest import live_business, log_in, profile, register_owner
+from tests.conftest import as_input, live_business, log_in, profile, register_owner
 
 
 async def test_save_keeps_service_ids_and_exact_cents(client: AsyncClient) -> None:
@@ -21,7 +21,7 @@ async def test_save_keeps_service_ids_and_exact_cents(client: AsyncClient) -> No
     assert first["services"][0]["price_cents"] == 45050
 
     quote = {"name": "New geyser", "price_type": "quote"}
-    renamed = {**first["services"][0], "name": "Fix a tap"}
+    renamed = {**as_input(first["services"][0]), "name": "Fix a tap"}
     second = (
         await client.put("/owner/business", json={**body, "services": [quote, renamed]})
     ).json()

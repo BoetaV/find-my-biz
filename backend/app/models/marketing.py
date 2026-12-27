@@ -14,6 +14,7 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -28,11 +29,13 @@ class Channel(StrEnum):
     instagram = "instagram"
     qr = "qr"
     referral = "referral"
+    whatsapp = "whatsapp"  # a link shared in a WhatsApp group or status
 
 
 class CampaignKind(StrEnum):
     ad = "ad"  # paid
     post = "post"  # free, on the business's own page
+    link = "link"  # the owner's own link, which always works. See services/links.py
 
 
 class Theme(StrEnum):
@@ -116,6 +119,13 @@ class Campaign(IdMixin, TimestampMixin, Base):
         _one_of("kind", CampaignKind),
         _one_of("theme", Theme),
         _one_of("status", CampaignStatus),
+        Index(
+            "uq_campaigns_own_link",
+            "business_id",
+            "channel",
+            unique=True,
+            postgresql_where=text("kind = 'link'"),
+        ),
     )
 
     business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"), index=True)

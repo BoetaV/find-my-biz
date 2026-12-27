@@ -33,6 +33,9 @@ ATTRIBUTION_DAYS = 7
 # A booking counts once the business has accepted it, also when the customer then stays away.
 CONFIRMED = (BookingStatus.confirmed, BookingStatus.completed, BookingStatus.no_show)
 
+CLICKS = {"view": "views", "whatsapp": "whatsapp_taps", "book": "booking_opens"}
+COUNTED = (*CLICKS.values(), "leads", "bookings")
+
 # Facebook and WhatsApp open every link to make a preview. "Cubot" is a phone, not a robot.
 _ROBOT = re.compile(
     r"(?<!cu)bot\b|crawl|spider|slurp|preview|facebookexternalhit|facebookcatalog"
@@ -121,16 +124,14 @@ async def count_by_campaign(
     def within(at: Any) -> list[Any]:
         return [at >= between[0], at < between[1]] if between else []
 
-    counts = {
-        key: {"views": 0, "whatsapp_taps": 0, "leads": 0, "bookings": 0} for key in campaign_ids
-    }
+    counts = {key: dict.fromkeys(COUNTED, 0) for key in campaign_ids}
     clicks = await db.execute(
         select(ClickEvent.campaign_id, ClickEvent.type, func.count())
         .where(ClickEvent.campaign_id.in_(campaign_ids), *within(ClickEvent.at))
         .group_by(ClickEvent.campaign_id, ClickEvent.type)
     )
     for key, kind, number in clicks:
-        if key and (name := {"view": "views", "whatsapp": "whatsapp_taps"}.get(kind)):
+        if key and (name := CLICKS.get(kind)):
             counts[key][name] = number
     leads = await db.execute(
         select(Lead.campaign_id, func.count())

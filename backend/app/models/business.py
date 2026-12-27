@@ -2,7 +2,16 @@ import uuid
 from datetime import date, datetime, time
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, Column, ForeignKey, String, Table, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    Column,
+    ForeignKey,
+    Index,
+    String,
+    Table,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, IdMixin, TimestampMixin
@@ -21,6 +30,15 @@ class PriceType(StrEnum):
     fixed = "fixed"
     starting = "from"
     quote = "quote"
+
+
+class PhotoKind(StrEnum):
+    """Only `work` stands under "Photos of our work". The others say nothing about jobs done."""
+
+    work = "work"
+    logo = "logo"
+    flyer = "flyer"  # a price list or advert
+    service = "service"  # what a service is about, such as a picture of an aircon
 
 
 class RegistrationType(StrEnum):
@@ -64,6 +82,7 @@ class Service(IdMixin, Base):
         CheckConstraint("price_type IN ('fixed', 'from', 'quote')", name="price_type"),
         CheckConstraint("(price_type = 'quote') = (price_cents IS NULL)", name="price_given"),
         CheckConstraint("price_cents > 0", name="price_positive"),
+        CheckConstraint("NOT per_hour OR price_type <> 'quote'", name="per_hour_has_price"),
         CheckConstraint("callout_fee_cents >= 0", name="callout_fee_not_negative"),
         CheckConstraint("duration_minutes BETWEEN 15 AND 720", name="duration_minutes"),
     )
@@ -78,9 +97,18 @@ class Service(IdMixin, Base):
     name: Mapped[str] = mapped_column(String(80))
     price_type: Mapped[str] = mapped_column(String(8))
     price_cents: Mapped[int | None]
+    # The price is for one hour of work, not for the whole job.
+    per_hour: Mapped[bool] = mapped_column(default=False, server_default="false")
     callout_fee_cents: Mapped[int | None]
     duration_minutes: Mapped[int] = mapped_column(default=60, server_default="60")
     position: Mapped[int]
+    # Shown large at the top of the page. At most one for each business.
+    featured: Mapped[bool] = mapped_column(default=False, server_default="false")
+    photo_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("photos.id", ondelete="SET NULL"), index=True
+    )
+
+    photo: Mapped["Photo | None"] = relationship(lazy="selectin")
 
 
 class AvailabilityRule(IdMixin, Base):
@@ -101,12 +129,24 @@ class AvailabilityRule(IdMixin, Base):
 
 class Photo(IdMixin, TimestampMixin, Base):
     __tablename__ = "photos"
+    __table_args__ = (
+        CheckConstraint("kind IN ('work', 'logo', 'flyer', 'service')", name="kind"),
+        # One logo and one price list for each business.
+        Index(
+            "uq_photos_business_id_kind",
+            "business_id",
+            "kind",
+            unique=True,
+            postgresql_where=text("kind IN ('logo', 'flyer')"),
+        ),
+    )
 
     business_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("businesses.id", ondelete="CASCADE"), index=True
     )
     width: Mapped[int]
     height: Mapped[int]
+    kind: Mapped[str] = mapped_column(String(16), default="work", server_default="work")
 
 
 class Verification(IdMixin, TimestampMixin, Base):
@@ -187,8 +227,22 @@ class Business(IdMixin, TimestampMixin, Base):
     hours: Mapped[list[AvailabilityRule]] = relationship(
         lazy="selectin", cascade="all, delete-orphan", order_by=AvailabilityRule.weekday
     )
+    # Photos of their own jobs. The logo, price list and pictures of services are not among them.
     photos: Mapped[list[Photo]] = relationship(
-        lazy="selectin", cascade="all, delete-orphan", order_by=Photo.created_at
+        lazy="selectin",
+        cascade="all, delete-orphan",
+        order_by=Photo.created_at,
+        primaryjoin=lambda: (Photo.business_id == Business.id) & (Photo.kind == PhotoKind.work),
+    )
+    logo: Mapped[Photo | None] = relationship(
+        lazy="selectin",
+        viewonly=True,
+        primaryjoin=lambda: (Photo.business_id == Business.id) & (Photo.kind == PhotoKind.logo),
+    )
+    flyer: Mapped[Photo | None] = relationship(
+        lazy="selectin",
+        viewonly=True,
+        primaryjoin=lambda: (Photo.business_id == Business.id) & (Photo.kind == PhotoKind.flyer),
     )
     registrations: Mapped[list[Verification]] = relationship(
         lazy="selectin", cascade="all, delete-orphan", order_by=Verification.type

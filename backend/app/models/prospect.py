@@ -34,6 +34,8 @@ class ProspectSource(StrEnum):
     support_office = "support_office"
     trade_body = "trade_body"
     signage = "signage"
+    # Read by a person on the business's own website, page or advert. Not a scraped directory.
+    own_page = "own_page"
     came_to_us = "came_to_us"
 
 

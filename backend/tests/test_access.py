@@ -1,7 +1,7 @@
 import pytest
 from httpx import AsyncClient
 
-from tests.conftest import live_business, log_in, profile, register_owner
+from tests.conftest import as_input, live_business, log_in, profile, register_owner
 from tests.test_photos import image_bytes
 
 
@@ -52,7 +52,7 @@ async def test_owner_cannot_change_another_business(client: AsyncClient) -> None
     first_cookies = dict(client.cookies)
 
     await register_owner(client)
-    service = {**first["services"][0], "name": "Taken over"}
+    service = {**as_input(first["services"][0]), "name": "Taken over"}
     second = (await client.put("/owner/business", json=profile(services=[service]))).json()
     assert second["id"] != first["id"]
     assert second["services"][0]["id"] != first["services"][0]["id"]

@@ -56,6 +56,7 @@ export function BookingForm({ slug, name, services: listed, otherJobs, whatsapp 
             name: t("other"),
             price_type: "quote" as const,
             price_cents: null,
+            per_hour: false,
             callout_fee_cents: null,
           },
         ]

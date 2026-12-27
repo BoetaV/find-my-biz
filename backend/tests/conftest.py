@@ -120,3 +120,8 @@ async def live_business(client: AsyncClient, **changes: Any) -> dict[str, Any]:
     client.cookies.update(owner_cookies)
     result: dict[str, Any] = saved.json()
     return result
+
+
+def as_input(service: dict[str, Any]) -> dict[str, Any]:
+    """A service as the API gave it, ready to send back. Pictures are sent on their own."""
+    return {key: value for key, value in service.items() if key != "photo"}

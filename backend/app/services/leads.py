@@ -359,6 +359,7 @@ async def results(db: AsyncSession, business: Business, month: date | None) -> R
         month=first,
         views=clicks.get("view", 0),
         whatsapp_taps=clicks.get("whatsapp", 0),
+        booking_opens=clicks.get("book", 0),
         leads=sum(leads.values()),
         bookings=sum(bookings.values()),
         sources=[

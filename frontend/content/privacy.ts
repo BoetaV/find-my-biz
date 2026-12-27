@@ -55,7 +55,7 @@ export const privacy: Section[] = [
     heading: "When you list your business",
     body: [
       "We ask for your name, email address, cellphone number and a password. We need these to run your account. We store the password only in a scrambled form that we cannot read.",
-      "Your page shows what you add to it: the business name, description, trades, services, prices, photos, opening hours and the areas you serve. The WhatsApp number is used for the button on your page. If you give a registration number, we check it against the official register and record who checked it, when, and when it expires.",
+      "Your page shows what you add to it: the business name, description, trades, services, prices, logo, price list, pictures, photos, opening hours and the areas you serve. The WhatsApp number is used for the button on your page. If you give a registration number, we check it against the official register and record who checked it, when, and when it expires.",
       "If you take a paid plan, we also keep your invoices, payments and advertising money. Card details go to PayFast and never to us. If you agree to pay automatically, PayFast gives us a code that lets us charge that card for your invoices. You can remove it on your billing page.",
       "We keep a record of important steps, such as approving a page, an ad or a payment, and who took them.",
     ],
@@ -64,7 +64,7 @@ export const privacy: Section[] = [
     id: "prospects",
     heading: "When we want to invite your business",
     body: [
-      "We keep a small list of businesses we would like to invite: the business name, trade, town, contact person, phone number, where and when we found it, and whether you agreed to hear from us. We find them through referrals, visits, suppliers, business organisations and signs in public.",
+      "We keep a small list of businesses we would like to invite: the business name, trade, town, contact person, phone number, where and when we found it, and whether you agreed to hear from us. We find them through referrals, visits, suppliers, business organisations, signs in public, and the website, social media page or adverts of the business itself.",
       "If you show no interest, we delete this after 12 months. If you ask us not to contact you, we keep only the business name, trade, town, phone number, and where and when we found it. We keep that for one reason: to make sure that we never contact you again.",
     ],
   },
